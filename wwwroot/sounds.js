@@ -106,6 +106,15 @@
       tone("triangle", [1900, 700], { length: 0.06, volume: 0.6, attack: 0.001 });
       noise({ at: 0.15, length: 1.9, volume: 0.22, attack: 0.5, release: 1.2, filter: "bandpass", cutoff: 3200 });
     },
+    drill() {
+      for (const [at, length] of [[0, 0.8], [0.95, 0.5], [1.6, 1.3]]) {
+        const hammer = Array.from({ length: Math.round(length * 60) }, (_, i) => i % 2 ? 210 : 130);
+        const burst = { at, length, attack: 0.06, release: 0.12 };
+        tone("sawtooth", hammer, { ...burst, volume: 0.16, filter: "lowpass", cutoff: 2000 });
+        tone("square", hammer.map(pitch => pitch * 3.02), { ...burst, volume: 0.05, filter: "lowpass", cutoff: 3000 });
+        noise({ ...burst, volume: 0.16, filter: "bandpass", cutoff: 2600 });
+      }
+    },
     pig() {
       playClip("pig", { length: 2.75, volume: 0.4, release: 0.3 });
     },

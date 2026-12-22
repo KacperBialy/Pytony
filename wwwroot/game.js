@@ -237,6 +237,7 @@ function announceEffects(before, after) {
   if (after & ~before & PENDOLINO) playSound("pendolino");
   if (after & ~before & GRANNY) playSound("granny");
   if (after & ~before & NOKIA) playSound("nokia");
+  if (after & ~before & DRILL) playSound("drill");
 }
 
 function pickSound(previous, next) {
