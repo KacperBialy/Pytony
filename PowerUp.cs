@@ -21,7 +21,7 @@ public enum PowerUpKind
     LeftHandTraffic,
     Drill,
     Pig,
-    Scythe,
+    Snap,
     RadomLady,
     Relocation,
     Captcha

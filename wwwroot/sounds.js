@@ -101,6 +101,11 @@
       tone("sawtooth", [330, 110], { length: 0.34, volume: 0.24, filter: "lowpass", cutoff: 900 });
       tone("triangle", [311, 98], { length: 0.34, volume: 0.24 });
     },
+    snap() {
+      noise({ length: 0.05, volume: 1, attack: 0.001, filter: "bandpass", cutoff: 2400 });
+      tone("triangle", [1900, 700], { length: 0.06, volume: 0.6, attack: 0.001 });
+      noise({ at: 0.15, length: 1.9, volume: 0.22, attack: 0.5, release: 1.2, filter: "bandpass", cutoff: 3200 });
+    },
     pig() {
       playClip("pig", { length: 2.75, volume: 0.4, release: 0.3 });
     },
