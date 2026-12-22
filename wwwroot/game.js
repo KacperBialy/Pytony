@@ -46,11 +46,12 @@ const POWER_UPS = [
   { label: "Przeprowadzka", text: "Wszyscy zamieniają się miejscami!", fill: "M12 1.5 1 11.5h3.5V22h5.3v-6.5h4.4V22h5.3V11.5H23z" },
   { label: "Captcha", text: "Udowodnij, że nie jesteś wężem!", line: "M20 12v8.5H3.5V4H15M8 11l4 4.5L22 4", width: 2.8 },
 ];
+const CHILD_BENEFIT_KIND = 3;
 const PIG_KIND = 18;
 const SNAP_KIND = 19;
 const RADOM_LADY_KIND = 20;
 const RELOCATION_KIND = 21;
-const PICKUP_SOUNDS = { [PIG_KIND]: "pig", [SNAP_KIND]: "snap", [RELOCATION_KIND]: "relocation" };
+const PICKUP_SOUNDS = { [CHILD_BENEFIT_KIND]: "childBenefit", [PIG_KIND]: "pig", [SNAP_KIND]: "snap", [RELOCATION_KIND]: "relocation" };
 const categoryOf = kind => [SNAP_KIND, RELOCATION_KIND].includes(kind) ? "neutral" : kind < 10 || kind === RADOM_LADY_KIND ? "good" : "bad";
 const SHAPES = {
   good: "M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z",

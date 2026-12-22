@@ -126,6 +126,9 @@
       tone("triangle", [240, 45], { length: 0.38, volume: 0.7 });
       noise({ length: 0.25, volume: 0.6, filter: "lowpass", cutoff: 1100 });
     },
+    childBenefit() {
+      playClip("money", { length: 1.6, volume: 0.42, release: 0.1 });
+    },
     relocation() {
       playClip("faaaa", { length: 2.2, volume: 0.55, release: 0.2 });
     },
@@ -164,6 +167,7 @@
       loadClip("nokia", "nokia.m4a");
       loadClip("beer", "beer.m4a");
       loadClip("faaaa", "faaaa.m4a");
+      loadClip("money", "money.m4a");
       loadClip("polsat", "polsat.m4a");
       loadClip("gurom", "gurom.m4a");
       Promise.all([loadClip("czesio", "czesio.m4a"), context.resume()]).then(() => playSound("hello"), () => {});
