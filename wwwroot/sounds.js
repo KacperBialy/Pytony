@@ -53,7 +53,7 @@
   }
 
   function loadClip(name, file) {
-    fetch(file + version)
+    return fetch(file + version)
       .then(response => response.ok ? response.arrayBuffer() : Promise.reject())
       .then(data => context.decodeAudioData(data))
       .then(clip => { clips[name] = clip; })
@@ -66,21 +66,6 @@
     const source = clipSources[name] = context.createBufferSource();
     source.buffer = clips[name];
     play(source, options);
-  }
-
-  function brass(pitch, at, length, volume = 0.16) {
-    tone("sawtooth", [pitch, pitch], { at, length, volume, attack: 0.02, filter: "lowpass", cutoff: 2200 });
-    tone("triangle", [pitch, pitch], { at, length, volume, attack: 0.02 });
-  }
-
-  function crowd(length, volume) {
-    const swell = { length, attack: length * 0.25, release: length * 0.5, filter: "bandpass" };
-    noise({ ...swell, volume, cutoff: 700 });
-    noise({ ...swell, volume: volume * 0.6, cutoff: 1700 });
-    for (let i = 0; i < 6; i++) {
-      const pitch = 260 + i * 45 + Math.random() * 30;
-      tone("sawtooth", [pitch, pitch * 1.3, pitch * 1.2, pitch * 1.25, pitch], { ...swell, volume: volume * 0.12, cutoff: 900 });
-    }
   }
 
   const sounds = {
@@ -124,6 +109,9 @@
     granny() {
       playClip("granny", { length: 3.3, volume: 0.6, release: 0.5 });
     },
+    beer() {
+      playClip("beer", { length: 3.42, volume: 0.65, release: 0.1 });
+    },
     nokia() {
       playClip("nokia", { length: 2.45, volume: 1.2, release: 0.1 });
     },
@@ -138,20 +126,17 @@
       tone("triangle", [240, 45], { length: 0.38, volume: 0.7 });
       noise({ length: 0.25, volume: 0.6, filter: "lowpass", cutoff: 1100 });
     },
-    roundWin() {
-      [392, 523, 659].forEach((pitch, i) => brass(pitch, i * 0.12, 0.2));
-      brass(784, 0.36, 0.7);
-      crowd(1.4, 0.3);
+    relocation() {
+      playClip("faaaa", { length: 2.2, volume: 0.55, release: 0.2 });
     },
-    roundLoss() {
-      tone("triangle", [330, 311], { length: 0.22, volume: 0.28, attack: 0.02 });
-      tone("triangle", [294, 277], { at: 0.24, length: 0.22, volume: 0.28, attack: 0.02 });
-      tone("triangle", [262, 247, 262, 240, 250, 225, 235, 196], { at: 0.48, length: 0.5, volume: 0.28, attack: 0.02 });
+    roundEnd() {
+      playClip("polsat", { length: 2.8, volume: 1.7, release: 0.8 });
     },
-    gameWin() {
-      [[523, 0], [523, 0.15], [523, 0.3], [659, 0.45], [587, 0.7], [659, 0.85]].forEach(([pitch, at]) => brass(pitch, at, 0.24));
-      [523, 659, 784, 1047].forEach(pitch => brass(pitch, 1.05, 1.4, 0.09));
-      crowd(3, 0.45);
+    gameEnd() {
+      playClip("gurom", { length: 1.47, volume: 0.45, release: 0.1 });
+    },
+    hello() {
+      playClip("czesio", { length: 1, volume: 0.45, release: 0.05 });
     }
   };
 
@@ -177,6 +162,11 @@
       loadClip("pendolino", "pendolino.m4a");
       loadClip("granny", "granny.m4a");
       loadClip("nokia", "nokia.m4a");
+      loadClip("beer", "beer.m4a");
+      loadClip("faaaa", "faaaa.m4a");
+      loadClip("polsat", "polsat.m4a");
+      loadClip("gurom", "gurom.m4a");
+      Promise.all([loadClip("czesio", "czesio.m4a"), context.resume()]).then(() => playSound("hello"), () => {});
     }
     if (context.state !== "running") context.resume().catch(() => {});
   };

@@ -50,6 +50,7 @@ const PIG_KIND = 18;
 const SNAP_KIND = 19;
 const RADOM_LADY_KIND = 20;
 const RELOCATION_KIND = 21;
+const PICKUP_SOUNDS = { [PIG_KIND]: "pig", [SNAP_KIND]: "snap", [RELOCATION_KIND]: "relocation" };
 const categoryOf = kind => [SNAP_KIND, RELOCATION_KIND].includes(kind) ? "neutral" : kind < 10 || kind === RADOM_LADY_KIND ? "good" : "bad";
 const SHAPES = {
   good: "M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z",
@@ -66,6 +67,7 @@ const SCHENGEN = 1 << 5;
 const NAP = 1 << 6;
 const TRACKSUIT = 1 << 7;
 const GRANNY = 1 << 8;
+const BEER = 1 << 10;
 const COOKIES = 1 << 12;
 const NOKIA = 1 << 13;
 const BLACKOUT = 1 << 14;
@@ -144,7 +146,7 @@ connection.on("round", ({ start, history }) => {
 
 connection.on("powerUps", next => playback.addEvent(() => {
   const taken = powerUps.find(({ id }) => !next.some(powerUp => powerUp.id === id));
-  if (taken && state?.phase === "Playing") playSound(taken.kind === PIG_KIND ? "pig" : taken.kind === SNAP_KIND ? "snap" : categoryOf(taken.kind) === "good" ? "goodPowerUp" : "badPowerUp");
+  if (taken && state?.phase === "Playing") playSound(PICKUP_SOUNDS[taken.kind] ?? (categoryOf(taken.kind) === "good" ? "goodPowerUp" : "badPowerUp"));
   if ([SNAP_KIND, RADOM_LADY_KIND, RELOCATION_KIND].includes(taken?.kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
     const { label, text } = POWER_UPS[taken.kind];
     showCheer(`${label}! ${text}`);
@@ -237,30 +239,22 @@ function announceEffects(before, after) {
   if (after & ~before & PENDOLINO) playSound("pendolino");
   if (after & ~before & GRANNY) playSound("granny");
   if (after & ~before & NOKIA) playSound("nokia");
+  if (after & ~before & BEER) playSound("beer");
   if (after & ~before & DRILL) playSound("drill");
 }
 
 function pickSound(previous, next) {
   if (!previous || previous.phase === next.phase && previous.round !== next.round) return null;
-  const sideOf = player => next.teamMode ? player.team : player.id;
-  const me = next.players.find(p => p.id === myId);
-
-  if (next.phase === "Lobby") {
-    if (previous.phase !== "RoundEnd" || !next.banner) return null;
-    const totals = new Map();
-    for (const player of next.players) totals.set(sideOf(player), (totals.get(sideOf(player)) ?? 0) + player.score);
-    return !me || totals.get(sideOf(me)) === Math.max(...totals.values()) ? "gameWin" : "roundLoss";
-  }
+  if (next.phase === "Lobby") return previous.phase === "RoundEnd" && next.banner ? "gameEnd" : null;
 
   if (next.phase === "Playing" && previous.phase === "Countdown") return "start";
   if (previous.phase !== "Playing") return null;
 
-  const survivor = next.players.find(p => p.alive);
-  if (next.phase === "RoundEnd" && survivor) return !me || sideOf(me) === sideOf(survivor) ? "roundWin" : "roundLoss";
+  if (next.phase === "RoundEnd") return "roundEnd";
 
   const crashed = next.players.filter(p => !p.alive && previous.players.find(q => q.id === p.id)?.alive);
   if (crashed.length === 0) return null;
-  return crashed.includes(me) ? "myCrash" : "crash";
+  return crashed.some(p => p.id === myId) ? "myCrash" : "crash";
 }
 
 function showCheer(text) {
