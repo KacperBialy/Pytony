@@ -1,4 +1,5 @@
 (() => {
+  const version = new URL(document.currentScript.src).search;
   const active = new Set();
   let context = null;
   let output = null;
@@ -52,7 +53,7 @@
   }
 
   function loadClip(name, file) {
-    fetch(file)
+    fetch(file + version)
       .then(response => response.ok ? response.arrayBuffer() : Promise.reject())
       .then(data => context.decodeAudioData(data))
       .then(clip => { clips[name] = clip; })
@@ -107,7 +108,7 @@
       playClip("pendolino", { length: 2.4, volume: 1.2, release: 0.4 });
     },
     granny() {
-      playClip("granny", { length: 3.6, volume: 0.45, release: 0.5 });
+      playClip("granny", { length: 3.3, volume: 0.6, release: 0.5 });
     },
     nokia() {
       playClip("nokia", { length: 2.45, volume: 1.2, release: 0.1 });
