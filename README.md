@@ -57,7 +57,7 @@ The in-game names are in Polish, because that is half the fun.
 
 | Power-up | What it does |
 |---|---|
-| Kosa (scythe) | A random half of the living players is out |
+| Snap Thanosa (Thanos snap) | A random half of the living players turns to dust, lines included. Whoever picks it up can be hit too |
 | Przeprowadzka (moving house) | Everyone swaps places |
 
 ## Run it

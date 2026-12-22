@@ -41,16 +41,16 @@ const POWER_UPS = [
   { label: "Anglik", text: "Ruch jak w Anglii! Lewo to prawo, prawo to lewo!", fill: "M1 8l7-6.5V6h14v4H8v4.5zM23 16l-7 6.5V18H2v-4h14V9.5z" },
   { label: "Wiertarka", text: "Niedziela, 7 rano, a sąsiad wierci!", fill: "M1 4h13.5v8.5H11L12 22H5.5L4.5 12.5H1zM15.5 5.7h3v5h-3zM19 7.3h4.5v1.8H19z" },
   { label: "Paśnik", text: "Tuczysz się! Gruba linia, ciasne przejścia!", fill: "M3 13.5a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM3 2 9.3 3.2 3.2 8.6zM21 2 14.7 3.2 20.8 8.6zM7.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM14.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM7.8 16.2a4.2 3 0 1 0 8.4 0a4.2 3 0 1 0-8.4 0zM9.4 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0zM12.6 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0z" },
-  { label: "Kosa", text: "Losowa połowa graczy idzie pod kosę!", fill: "M20.5 1.5C11-1 1.5 4 .5 15.5 5.5 8.8 12 6.8 19.5 7.8z", line: "M20 2 14.5 24M17.6 12.5h-4.4", width: 2 },
+  { label: "Snap Thanosa", text: "Losowa połowa graczy rozsypuje się w pył!", fill: "M11 3.5V20.5A8.5 8.5 0 0 1 11 3.5zM12 4h3.4v3.4H12zM12 8.6h3.4V12H12zM12 13.2h3.4v3.4H12zM12 17.8h2.6v2.6H12zM16.6 6h2.6v2.6h-2.6zM16.8 11h2.6v2.6h-2.6zM16.4 15.8h2.4v2.4h-2.4zM20.4 3h2v2h-2zM21 8.4h1.8v1.8H21zM20.6 14.2h1.8V16h-1.8z" },
   { label: "Baba z Radomia", text: "Chytra baba wyniosła wszystkie szlaczki drużyny!", fill: "M3 9h18l-1.6 13.5H4.6z", line: "M7.5 10V6.5a4.5 4.5 0 0 1 9 0V10", width: 2.2 },
   { label: "Przeprowadzka", text: "Wszyscy zamieniają się miejscami!", fill: "M12 1.5 1 11.5h3.5V22h5.3v-6.5h4.4V22h5.3V11.5H23z" },
   { label: "Captcha", text: "Udowodnij, że nie jesteś wężem!", line: "M20 12v8.5H3.5V4H15M8 11l4 4.5L22 4", width: 2.8 },
 ];
 const PIG_KIND = 18;
-const SCYTHE_KIND = 19;
+const SNAP_KIND = 19;
 const RADOM_LADY_KIND = 20;
 const RELOCATION_KIND = 21;
-const categoryOf = kind => kind === SCYTHE_KIND || kind === RELOCATION_KIND ? "neutral" : kind < 10 || kind === RADOM_LADY_KIND ? "good" : "bad";
+const categoryOf = kind => [SNAP_KIND, RELOCATION_KIND].includes(kind) ? "neutral" : kind < 10 || kind === RADOM_LADY_KIND ? "good" : "bad";
 const SHAPES = {
   good: "M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z",
   bad: "M-8.3-20H8.3L20-8.3V8.3L8.3 20H-8.3L-20 8.3V-8.3z",
@@ -107,6 +107,7 @@ let mops = [];
 let cheerTimer = 0;
 let lastCountdown = 0;
 const positions = new Map();
+const dusted = new Set();
 
 const token = sessionStorage.token ??= Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
 $("name").value = localStorage.name ?? "";
@@ -134,6 +135,8 @@ connection.on("round", ({ start, history }) => {
   playback.reset();
   trails.clearRect(0, 0, 1200, 800);
   positions.clear();
+  dusted.clear();
+  dust.clear();
   mops = [];
   for (const move of start) moveTo(...move);
   for (const tick of history) applyTick(tick);
@@ -141,8 +144,8 @@ connection.on("round", ({ start, history }) => {
 
 connection.on("powerUps", next => playback.addEvent(() => {
   const taken = powerUps.find(({ id }) => !next.some(powerUp => powerUp.id === id));
-  if (taken && state?.phase === "Playing") playSound(taken.kind === PIG_KIND ? "pig" : categoryOf(taken.kind) === "good" ? "goodPowerUp" : "badPowerUp");
-  if ([SCYTHE_KIND, RADOM_LADY_KIND, RELOCATION_KIND].includes(taken?.kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
+  if (taken && state?.phase === "Playing") playSound(taken.kind === PIG_KIND ? "pig" : taken.kind === SNAP_KIND ? "snap" : categoryOf(taken.kind) === "good" ? "goodPowerUp" : "badPowerUp");
+  if ([SNAP_KIND, RADOM_LADY_KIND, RELOCATION_KIND].includes(taken?.kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
     const { label, text } = POWER_UPS[taken.kind];
     showCheer(`${label}! ${text}`);
   }
@@ -154,18 +157,30 @@ connection.on("tick", tick => {
   playback.addTick(performance.now(), shownAt => {
     lastTickAt = shownAt;
     const before = positions.get(myId)?.effects ?? 0;
-    applyTick(tick);
+    applyTick(tick, shownAt);
     announceEffects(before, positions.get(myId)?.effects ?? 0);
   });
 });
 
-function applyTick({ moves, holes, piles, mops: mopped, wiped }) {
+function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims }, shownAt) {
+  if (victims.length > 0 && shownAt) turnToDust(moves.filter(([id]) => victims.includes(id)), wiped, shownAt);
+  for (const id of victims) dusted.add(id);
   for (const [x, y, length] of wiped) trails.clearRect(x - WIPE_MARGIN, y - WIPE_MARGIN, length + WIPE_MARGIN * 2, 1 + WIPE_MARGIN * 2);
   for (const [x, y] of mopped) trails.clearRect(x, y - MOP_HEIGHT / 2, MOP_STEP, MOP_HEIGHT);
   mops = mopped;
   for (const [x, y, radius] of holes) eraseDot(x / 10, y / 10, radius);
   for (const [x, y, id, angle] of piles) paintPile(x / 10, y / 10, id, angle / 1000);
   for (const move of moves) moveTo(...move);
+}
+
+function turnToDust(moves, wiped, now) {
+  const victims = moves.map(([id, x, y, , angle, radius]) => ({
+    x: x / 10,
+    y: y / 10,
+    radius: (radius + 1) * 1.12,
+    draw: (context, atX, atY) => drawHead(context, skinOf(id).colors, atX, atY, angle / 1000, radius + 1),
+  }));
+  dust.scatter(trails.canvas, wiped, victims, now, lightMode);
 }
 
 function eraseDot(x, y, radius) {
@@ -452,7 +467,7 @@ function drawHeads(now) {
   const secondsAhead = state.phase === "Playing" ? Math.min(now - lastTickAt, 50) / 1000 : 0;
   for (const player of state.players) {
     const position = positions.get(player.id);
-    if (!position || !player.inRound) continue;
+    if (!position || !player.inRound || dusted.has(player.id)) continue;
 
     const { x, y, angle, drawing, radius, speed, effects, percentsLeft, travelled } = position;
     const lead = player.alive ? secondsAhead * speed : 0;
@@ -463,7 +478,7 @@ function drawHeads(now) {
     if (drawing && lead > 0) {
       paintTrail(heads, trailTexture(player.id, effects), position, { x: headX, y: headY }, radius, travelled + lead);
     }
-    drawHead(skinOf(player.id).colors, headX, headY, angle, radius + 1);
+    drawHead(heads, skinOf(player.id).colors, headX, headY, angle, radius + 1);
     heads.strokeStyle = heads.fillStyle = colorOf(player.id);
 
     if (player.alive && effects) {
@@ -485,6 +500,7 @@ function drawHeads(now) {
     }
   }
 
+  dust.draw(heads, now);
   if (myDarkHead) drawDarkness(myDarkHead);
 }
 
@@ -496,17 +512,17 @@ function drawDarkness({ x, y }) {
   heads.fillRect(0, 0, 1200, 800);
 }
 
-function drawHead([color, accent], x, y, angle, radius) {
+function drawHead(context, [color, accent], x, y, angle, radius) {
   const circle = (forward, side, size, fill) => {
-    heads.fillStyle = fill;
-    heads.beginPath();
-    heads.arc(forward * radius, side * radius, size * radius, 0, Math.PI * 2);
-    heads.fill();
+    context.fillStyle = fill;
+    context.beginPath();
+    context.arc(forward * radius, side * radius, size * radius, 0, Math.PI * 2);
+    context.fill();
   };
 
-  heads.save();
-  heads.translate(x, y);
-  heads.rotate(angle);
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
   circle(0, 0, 1.12, accent);
   circle(0, 0, .9, color);
   for (const side of [-.42, .42]) {
@@ -514,7 +530,7 @@ function drawHead([color, accent], x, y, angle, radius) {
     circle(.32, side, .34, "#ffffff");
     circle(.45, side, .19, "#111111");
   }
-  heads.restore();
+  context.restore();
 }
 
 function drawTail(position, texture) {

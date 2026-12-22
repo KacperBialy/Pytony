@@ -86,6 +86,7 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
     private readonly List<int[]> _piles = [];
     private readonly List<int[]> _mopped = [];
     private readonly List<int[]> _wiped = [];
+    private readonly List<int> _dusted = [];
     private readonly List<object> _history = [];
     private int[][] _startPositions = [];
     private int _nextPowerUpId;
@@ -350,6 +351,7 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
         _piles.Clear();
         _mopped.Clear();
         _wiped.Clear();
+        _dusted.Clear();
         _history.Clear();
         _ticksToPowerUp = MinPowerUpDelayTicks;
 
@@ -589,12 +591,9 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
             return;
         }
 
-        if (powerUp.Kind == PowerUpKind.Scythe)
+        if (powerUp.Kind == PowerUpKind.Snap)
         {
-            var alive = _players.Where(p => p.Alive).ToArray();
-            Random.Shared.Shuffle(alive);
-            Kill(alive.Take(alive.Length / 2).ToList());
-            SendState();
+            TurnToDust(KillRandomHalf());
             return;
         }
 
@@ -625,6 +624,24 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
             if (powerUp.Kind == PowerUpKind.PolishRoads && player.Drawing)
                 player.DistanceToGapChange = Math.Min(player.DistanceToGapChange, MaxHoleyLineLength);
         }
+    }
+
+    private List<Player> KillRandomHalf()
+    {
+        var alive = _players.Where(p => p.Alive).ToArray();
+        Random.Shared.Shuffle(alive);
+        var victims = alive.Take(alive.Length / 2).ToList();
+        Kill(victims);
+        SendState();
+        return victims;
+    }
+
+    private void TurnToDust(List<Player> victims)
+    {
+        WipeTrails(victims.Select(p => p.Id).ToHashSet());
+        _dusted.AddRange(victims.Select(p => p.Id));
+        foreach (var victim in victims)
+            victim.Stamped = false;
     }
 
     private void AddPowerUp()
@@ -829,7 +846,8 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
             holes = _holes.ToArray(),
             piles = _piles.ToArray(),
             mops = _mopped.ToArray(),
-            wiped = _wiped.ToArray()
+            wiped = _wiped.ToArray(),
+            dusted = _dusted.ToArray()
         };
         _history.Add(message);
         _ = hub.Clients.All.SendAsync("tick", message);
@@ -838,6 +856,7 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
         _piles.Clear();
         _mopped.Clear();
         _wiped.Clear();
+        _dusted.Clear();
         foreach (var player in moved)
             player.Moved = player.Wrapped = player.Stamped = false;
     }
