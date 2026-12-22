@@ -1,0 +1,6 @@
+services:
+  curves:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-80}:5080"

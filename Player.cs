@@ -1,0 +1,27 @@
+namespace Curves;
+
+public class Player
+{
+    public required int Id { get; init; }
+    public required string Token { get; init; }
+    public string? ConnectionId { get; set; }
+    public string Name { get; set; } = "";
+    public int Team { get; set; }
+    public int Skin { get; set; }
+    public int Score { get; set; }
+
+    public bool InRound { get; set; }
+    public bool Alive { get; set; }
+    public double X { get; set; }
+    public double Y { get; set; }
+    public double Angle { get; set; }
+    public int Turn { get; set; }
+    public int PressedTurn { get; set; }
+    public bool Drawing { get; set; }
+    public double DistanceToGapChange { get; set; }
+    public Dictionary<PowerUpKind, int> Effects { get; } = [];
+    public bool Moved { get; set; }
+    public bool Wrapped { get; set; }
+    public bool Stamped { get; set; }
+    public bool ShoulderReady { get; set; }
+}

@@ -1,0 +1,887 @@
+using System.Diagnostics;
+using Microsoft.AspNetCore.SignalR;
+
+namespace Curves;
+
+public enum Phase { Lobby, Countdown, Playing, RoundEnd }
+
+public class Game(IHubContext<GameHub> hub) : BackgroundService
+{
+    private const int Width = 1200;
+    private const int Height = 800;
+    private const int TicksPerSecond = 60;
+    private const int TicksPerBroadcast = 2;
+    private const double Radius = 4;
+    private const double ThickRadius = 8;
+    private const int GrannyPushRadius = 12;
+    private const int GrannyPileDistance = 16;
+    private const double PileRadius = 3;
+    private const int ShoulderReach = 10;
+    private const int ShoulderHoleRadius = 14;
+    private const int LandingHoleRadius = 20;
+    private const int MopHalfHeight = 50;
+    private const int MopStep = 8;
+    private const double HitTolerance = 1;
+    private const double Speed = 95;
+    private const double SickLeaveSpeedFactor = 0.6;
+    private const double GrannySpeedFactor = 0.5;
+    private const double PendolinoSpeedFactor = 1.6;
+    private const double TracksuitSpeedFactor = 1.4;
+    private const double TurnStep = 2.3 / TicksPerSecond;
+    private const double TruckTurnFactor = 0.4;
+    private const double BeerSwayFactor = 0.8;
+    private const double BeerSwayFrequency = 0.12;
+    private const double GapClearance = 16;
+    private const int MinLineLength = 140;
+    private const int MaxLineLength = 330;
+    private const int MinHoleyLineLength = 25;
+    private const int MaxHoleyLineLength = 60;
+    private const int BonusPowerUps = 3;
+    private const int OwnTrailGraceTicks = 20;
+    private const int PowerUpRadius = 20;
+    private const int MaxPowerUps = 6;
+    private const int MinPowerUpDelayTicks = 2 * TicksPerSecond;
+    private const int MaxPowerUpDelayTicks = 5 * TicksPerSecond;
+    private const int CountdownTicks = 3 * TicksPerSecond;
+    private const int RoundEndTicks = 5 * TicksPerSecond / 2;
+    private const int SpawnMargin = 120;
+    private const int MaxPlayers = 16;
+    private const int SkinCount = 22;
+    private static readonly string[] TeamNames = ["Red", "Blue", "Green", "Yellow"];
+    private static readonly PowerUpKind[] PowerUpKinds = Enum.GetValues<PowerUpKind>();
+    private static readonly Dictionary<PowerUpKind, int> EffectSeconds = new()
+    {
+        [PowerUpKind.Kebab] = 5,
+        [PowerUpKind.Pendolino] = 3,
+        [PowerUpKind.SickLeave] = 5,
+        [PowerUpKind.Schengen] = 8,
+        [PowerUpKind.Nap] = 3,
+        [PowerUpKind.Tracksuit] = 5,
+        [PowerUpKind.Granny] = 6,
+        [PowerUpKind.Pothole] = 0,
+        [PowerUpKind.Beer] = 6,
+        [PowerUpKind.Truck] = 5,
+        [PowerUpKind.CookieBanner] = 6,
+        [PowerUpKind.Nokia] = 5,
+        [PowerUpKind.Blackout] = 5,
+        [PowerUpKind.PolishRoads] = 6,
+        [PowerUpKind.LeftHandTraffic] = 4,
+        [PowerUpKind.Drill] = 5,
+        [PowerUpKind.Pig] = 6
+    };
+
+    private readonly Lock _lock = new();
+    private readonly List<Player> _players = [];
+    private readonly int[] _owner = new int[Width * Height];
+    private readonly int[] _stampedAt = new int[Width * Height];
+
+    private Phase _phase = Phase.Lobby;
+    private bool _teamMode;
+    private int _teamCount = 2;
+    private bool _powerUpsEnabled = true;
+    private readonly List<PowerUp> _powerUps = [];
+    private readonly List<Mop> _mops = [];
+    private readonly List<int[]> _holes = [];
+    private readonly List<int[]> _piles = [];
+    private readonly List<int[]> _mopped = [];
+    private readonly List<int[]> _wiped = [];
+    private readonly List<object> _history = [];
+    private int[][] _startPositions = [];
+    private int _nextPowerUpId;
+    private int _ticksToPowerUp;
+    private int _target = 20;
+    private string _banner = "";
+    private int _round;
+    private int _tick;
+    private int _phaseTicksLeft;
+    private int _sidesAtStart;
+
+    private Player? Host => _players.FirstOrDefault(p => p.ConnectionId != null);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(5));
+        var clock = Stopwatch.StartNew();
+        var tickLength = TimeSpan.FromSeconds(1.0 / TicksPerSecond);
+        var nextTick = TimeSpan.Zero;
+
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            if (clock.Elapsed - nextTick > TimeSpan.FromMilliseconds(250))
+                nextTick = clock.Elapsed;
+
+            while (nextTick <= clock.Elapsed)
+            {
+                nextTick += tickLength;
+                lock (_lock)
+                    Tick();
+            }
+        }
+    }
+
+    public void Watch(string connectionId)
+    {
+        lock (_lock)
+        {
+            _ = hub.Clients.Client(connectionId).SendAsync("state", StateMessage());
+            _ = hub.Clients.Client(connectionId).SendAsync("round", RoundMessage());
+            _ = hub.Clients.Client(connectionId).SendAsync("powerUps", _powerUps.ToArray());
+        }
+    }
+
+    public int Join(string connectionId, string token, string name)
+    {
+        lock (_lock)
+        {
+            var player = _players.FirstOrDefault(p => p.Token == token || p.ConnectionId == connectionId);
+            if (player == null)
+            {
+                var id = Enumerable.Range(1, MaxPlayers).FirstOrDefault(i => _players.All(p => p.Id != i));
+                if (id == 0)
+                    return 0;
+
+                player = new Player { Id = id, Token = token, Team = SmallestTeam(), Skin = FirstFreeSkin() };
+                _players.Add(player);
+            }
+
+            name = name.Trim();
+            player.Name = name.Length == 0 ? $"Player {player.Id}" : name[..Math.Min(name.Length, 16)];
+            player.ConnectionId = connectionId;
+            SendState();
+            return player.Id;
+        }
+    }
+
+    public void Leave(string connectionId)
+    {
+        lock (_lock)
+        {
+            var player = Find(connectionId);
+            if (player == null)
+                return;
+
+            player.ConnectionId = null;
+            player.Turn = 0;
+
+            if (_phase == Phase.Lobby)
+                _players.Remove(player);
+            else if (Host == null)
+                BackToLobby("");
+            else if (_phase == Phase.Playing && player.Alive)
+                Kill([player]);
+
+            SendState();
+        }
+    }
+
+    public void Turn(string connectionId, int direction)
+    {
+        lock (_lock)
+        {
+            if (Find(connectionId) is not { } player)
+                return;
+
+            var turn = Math.Sign(direction);
+            if (turn != 0 && turn != player.Turn)
+                player.PressedTurn = turn;
+
+            player.Turn = turn;
+        }
+    }
+
+    public void AcceptCookies(string connectionId)
+    {
+        lock (_lock)
+            Find(connectionId)?.Effects.Remove(PowerUpKind.CookieBanner);
+    }
+
+    public void SetTeam(string connectionId, int team)
+    {
+        lock (_lock)
+        {
+            if (_phase != Phase.Lobby || team < 0 || team >= _teamCount || Find(connectionId) is not { } player)
+                return;
+
+            player.Team = team;
+            SendState();
+        }
+    }
+
+    public void SetSkin(string connectionId, int skin)
+    {
+        lock (_lock)
+        {
+            if (_phase != Phase.Lobby || skin is < 0 or >= SkinCount || _players.Any(p => p.Skin == skin)
+                || Find(connectionId) is not { } player)
+                return;
+
+            player.Skin = skin;
+            SendState();
+        }
+    }
+
+    public void SetTeamMode(string connectionId, bool enabled)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId))
+                return;
+
+            _teamMode = enabled;
+            SendState();
+        }
+    }
+
+    public void SetTeamCount(string connectionId, int count)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId) || count < 2 || count > TeamNames.Length)
+                return;
+
+            _teamCount = count;
+            for (var i = 0; i < _players.Count; i++)
+                _players[i].Team = i % count;
+
+            SendState();
+        }
+    }
+
+    public void SetPowerUps(string connectionId, bool enabled)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId))
+                return;
+
+            _powerUpsEnabled = enabled;
+            SendState();
+        }
+    }
+
+    public void SetTarget(string connectionId, int target)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId))
+                return;
+
+            _target = Math.Clamp(target, 1, 500);
+            SendState();
+        }
+    }
+
+    public void Start(string connectionId)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId) || (_teamMode && _players.Select(Side).Distinct().Count() < 2))
+                return;
+
+            foreach (var player in _players)
+                player.Score = 0;
+
+            _round = 0;
+            StartRound();
+        }
+    }
+
+    public void Stop(string connectionId)
+    {
+        lock (_lock)
+        {
+            if (_phase == Phase.Lobby || Host?.ConnectionId != connectionId)
+                return;
+
+            BackToLobby("");
+            SendState();
+        }
+    }
+
+    private Player? Find(string connectionId) => _players.FirstOrDefault(p => p.ConnectionId == connectionId);
+
+    private bool IsHostInLobby(string connectionId) =>
+        _phase == Phase.Lobby && Host?.ConnectionId == connectionId;
+
+    private int Side(Player player) => _teamMode ? player.Team : player.Id;
+
+    private string SideName(Player player) => _teamMode ? $"{TeamNames[player.Team]} team" : player.Name;
+
+    private int FirstFreeSkin() =>
+        Enumerable.Range(0, SkinCount).First(skin => _players.All(p => p.Skin != skin));
+
+    private int SmallestTeam() =>
+        Enumerable.Range(0, _teamCount)
+            .MinBy(team => _players.Count(p => p.Team == team));
+
+    private void Tick()
+    {
+        switch (_phase)
+        {
+            case Phase.Countdown when --_phaseTicksLeft <= 0:
+                _phase = Phase.Playing;
+                SendState();
+                break;
+            case Phase.Playing:
+                Advance();
+                break;
+            case Phase.RoundEnd when --_phaseTicksLeft <= 0:
+                FinishRound();
+                break;
+        }
+    }
+
+    private void StartRound()
+    {
+        _round++;
+        _tick = 0;
+        _banner = "";
+        Array.Clear(_owner);
+        _powerUps.Clear();
+        _mops.Clear();
+        _holes.Clear();
+        _piles.Clear();
+        _mopped.Clear();
+        _wiped.Clear();
+        _history.Clear();
+        _ticksToPowerUp = MinPowerUpDelayTicks;
+
+        foreach (var player in _players)
+        {
+            player.InRound = player.Alive = player.ConnectionId != null;
+        }
+
+        var spawned = new List<Player>();
+        foreach (var player in _players.Where(p => p.InRound))
+        {
+            Spawn(player, spawned);
+            spawned.Add(player);
+        }
+
+        _startPositions = spawned.Select(PositionMessage).ToArray();
+
+        _sidesAtStart = _players.Where(p => p.InRound).Select(Side).Distinct().Count();
+        _phase = Phase.Countdown;
+        _phaseTicksLeft = CountdownTicks;
+        SendState();
+        _ = hub.Clients.All.SendAsync("round", RoundMessage());
+        SendPowerUps();
+    }
+
+    private static void Spawn(Player player, List<Player> others)
+    {
+        var (x, y) = Enumerable.Range(0, 30)
+            .Select(_ => (
+                X: (double)Random.Shared.Next(SpawnMargin, Width - SpawnMargin),
+                Y: (double)Random.Shared.Next(SpawnMargin, Height - SpawnMargin)))
+            .MaxBy(spot => others.Count == 0 ? 0 : others.Min(o => Math.Min(200, Distance(spot, (o.X, o.Y)))));
+
+        player.X = x;
+        player.Y = y;
+        player.Angle = Math.Atan2(Height / 2.0 - y, Width / 2.0 - x) + (Random.Shared.NextDouble() - 0.5) * Math.PI;
+        player.Drawing = true;
+        player.DistanceToGapChange = Random.Shared.Next(MinLineLength, MaxLineLength);
+        player.Effects.Clear();
+        player.Moved = false;
+        player.Wrapped = player.Stamped = false;
+    }
+
+    private static double Distance((double X, double Y) a, (double X, double Y) b) =>
+        Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
+
+    private void Advance()
+    {
+        _tick++;
+        var alive = _players.Where(p => p.Alive).ToList();
+
+        foreach (var player in alive)
+        {
+            ExpireEffects(player);
+            var step = SpeedOf(player) / TicksPerSecond;
+            player.Angle += AngleChange(player);
+            player.X += Math.Cos(player.Angle) * step;
+            player.Y += Math.Sin(player.Angle) * step;
+            if (IgnoresWalls(player))
+                WrapAround(player);
+
+            player.Moved = true;
+
+            player.DistanceToGapChange -= step;
+            if (player.DistanceToGapChange <= 0)
+            {
+                player.Drawing = !player.Drawing;
+                player.DistanceToGapChange = player.Drawing
+                    ? NextLineLength(player)
+                    : GapClearance + (Has(player, PowerUpKind.Kebab) ? ThickRadius : 2 * RadiusOf(player));
+            }
+        }
+
+        foreach (var player in alive.Where(p => p.ShoulderReady && Has(p, PowerUpKind.Tracksuit) && HitsTrail(p)))
+        {
+            player.ShoulderReady = false;
+            MakeHole(Ahead(player, ShoulderReach), ShoulderHoleRadius);
+        }
+
+        var crashed = alive.Where(HasCrashed).ToList();
+
+        foreach (var player in alive.Where(p =>
+            Has(p, PowerUpKind.Kebab) || (Has(p, PowerUpKind.Nap) && !LeavesTrail(p))))
+            Ram(player);
+
+        foreach (var player in alive.Where(p => Has(p, PowerUpKind.Granny) && !Has(p, PowerUpKind.Nap)))
+            PushTrailsAside(player);
+
+        MoveMops();
+
+        foreach (var player in alive.Where(p => LeavesTrail(p) && !p.Wrapped))
+            Stamp(player);
+
+        if (crashed.Count > 0)
+            Kill(crashed);
+
+        if (_phase == Phase.Playing && _powerUpsEnabled)
+            UpdatePowerUps();
+
+        if (_tick % TicksPerBroadcast == 0 || _phase != Phase.Playing)
+            BroadcastPositions();
+
+        if (crashed.Count > 0)
+            SendState();
+    }
+
+    private static int NextLineLength(Player player) =>
+        Has(player, PowerUpKind.PolishRoads)
+            ? Random.Shared.Next(MinHoleyLineLength, MaxHoleyLineLength)
+            : Random.Shared.Next(MinLineLength, MaxLineLength);
+
+    private double AngleChange(Player player)
+    {
+        if (Has(player, PowerUpKind.Nap) || Has(player, PowerUpKind.CookieBanner))
+        {
+            player.PressedTurn = 0;
+            return 0;
+        }
+
+        var direction = Has(player, PowerUpKind.LeftHandTraffic) ? -1 : 1;
+        if (!Has(player, PowerUpKind.Nokia))
+        {
+            var sway = Has(player, PowerUpKind.Beer) ? Math.Sin(_tick * BeerSwayFrequency) * BeerSwayFactor : 0;
+            var turn = player.Turn * direction * (Has(player, PowerUpKind.Truck) ? TruckTurnFactor : 1);
+            return (turn + sway) * TurnStep;
+        }
+
+        var pressed = player.PressedTurn;
+        player.PressedTurn = 0;
+        return pressed * Math.PI / 2 * direction;
+    }
+
+    private static void WrapAround(Player player)
+    {
+        if (player.X is >= 0 and < Width && player.Y is >= 0 and < Height)
+            return;
+
+        player.X = (player.X + Width) % Width;
+        player.Y = (player.Y + Height) % Height;
+        player.Wrapped = true;
+    }
+
+    private bool HasCrashed(Player player) =>
+        !Has(player, PowerUpKind.Nap)
+        && ((!IgnoresWalls(player) && HitsWall(player)) || (!IgnoresTrails(player) && HitsTrail(player)));
+
+    private static bool HitsWall(Player player)
+    {
+        var radius = RadiusOf(player);
+        return player.X < radius || player.Y < radius || player.X > Width - radius || player.Y > Height - radius;
+    }
+
+    private bool HitsTrail(Player player) =>
+        CellsAround(player.X, player.Y, RadiusOf(player) - HitTolerance).Any(cell => IsObstacle(cell, player));
+
+    private bool IsObstacle(int cell, Player player) =>
+        _owner[cell] != 0 && (_owner[cell] != player.Id || _tick - _stampedAt[cell] > OwnTrailGraceTicks);
+
+    private static bool IgnoresWalls(Player player) =>
+        Has(player, PowerUpKind.Schengen) || Has(player, PowerUpKind.Kebab);
+
+    private static bool IgnoresTrails(Player player) =>
+        Has(player, PowerUpKind.Pendolino) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Granny);
+
+    private static bool Has(Player player, PowerUpKind kind) => player.Effects.ContainsKey(kind);
+
+    private static bool LeavesTrail(Player player) => player.Drawing && !Has(player, PowerUpKind.Pendolino);
+
+    private static double RadiusOf(Player player) =>
+        Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Pig) ? ThickRadius : Radius;
+
+    private static double SpeedOf(Player player) =>
+        Speed
+        * (Has(player, PowerUpKind.Nap) ? 0 : 1)
+        * (Has(player, PowerUpKind.SickLeave) ? SickLeaveSpeedFactor : 1)
+        * (Has(player, PowerUpKind.Granny) ? GrannySpeedFactor : 1)
+        * (Has(player, PowerUpKind.Pendolino) ? PendolinoSpeedFactor : 1)
+        * (Has(player, PowerUpKind.Tracksuit) ? TracksuitSpeedFactor : 1);
+
+    private void ExpireEffects(Player player)
+    {
+        foreach (var (kind, expiresAt) in player.Effects)
+        {
+            var wouldCrash = kind switch
+            {
+                PowerUpKind.Pendolino or PowerUpKind.Granny => HitsTrail(player),
+                PowerUpKind.Schengen => HitsWall(player),
+                PowerUpKind.Kebab => HitsTrail(player) || HitsWall(player),
+                _ => false
+            };
+
+            if (_tick >= expiresAt && !wouldCrash)
+                player.Effects.Remove(kind);
+        }
+    }
+
+    private void UpdatePowerUps()
+    {
+        var changed = false;
+
+        foreach (var player in _players.Where(p => p.Alive))
+        foreach (var powerUp in _powerUps.Where(u => IsTouching(player, u)).ToList())
+        {
+            _powerUps.Remove(powerUp);
+            Apply(powerUp, player);
+            changed = true;
+        }
+
+        if (--_ticksToPowerUp <= 0)
+        {
+            _ticksToPowerUp = Random.Shared.Next(MinPowerUpDelayTicks, MaxPowerUpDelayTicks);
+            if (_powerUps.Count < MaxPowerUps)
+            {
+                AddPowerUp();
+                changed = true;
+            }
+        }
+
+        if (changed)
+            SendPowerUps();
+    }
+
+    private static bool IsTouching(Player player, PowerUp powerUp) =>
+        Distance((player.X, player.Y), (powerUp.X, powerUp.Y)) < PowerUpRadius + RadiusOf(player);
+
+    private void Apply(PowerUp powerUp, Player collector)
+    {
+        if (powerUp.Kind == PowerUpKind.Janitor)
+        {
+            _mops.Add(new Mop(Math.Clamp(powerUp.Y, MopHalfHeight, Height - MopHalfHeight)));
+            return;
+        }
+
+        if (powerUp.Kind == PowerUpKind.Pothole)
+        {
+            FallThrough(collector);
+            return;
+        }
+
+        if (powerUp.Kind == PowerUpKind.Scythe)
+        {
+            var alive = _players.Where(p => p.Alive).ToArray();
+            Random.Shared.Shuffle(alive);
+            Kill(alive.Take(alive.Length / 2).ToList());
+            SendState();
+            return;
+        }
+
+        if (powerUp.Kind == PowerUpKind.Relocation)
+        {
+            SwapPlaces();
+            return;
+        }
+
+        if (powerUp.Kind == PowerUpKind.RadomLady)
+        {
+            WipeTrails(_players.Where(p => Side(p) == Side(collector)).Select(p => p.Id).ToHashSet());
+            return;
+        }
+
+        if (powerUp.Kind == PowerUpKind.ChildBenefit)
+        {
+            for (var i = 0; i < BonusPowerUps; i++)
+                AddPowerUp();
+            return;
+        }
+
+        foreach (var player in _players.Where(p => p.Alive && Side(p) == Side(collector) == PowerUp.IsGood(powerUp.Kind)))
+        {
+            player.Effects[powerUp.Kind] = _tick + EffectSeconds[powerUp.Kind] * TicksPerSecond;
+            player.PressedTurn = 0;
+            player.ShoulderReady |= powerUp.Kind == PowerUpKind.Tracksuit;
+            if (powerUp.Kind == PowerUpKind.PolishRoads && player.Drawing)
+                player.DistanceToGapChange = Math.Min(player.DistanceToGapChange, MaxHoleyLineLength);
+        }
+    }
+
+    private void AddPowerUp()
+    {
+        var kind = Random.Shared.GetItems(PowerUpKinds, 1)[0];
+        PlacePowerUp(kind);
+        if (kind == PowerUpKind.Pothole)
+            PlacePowerUp(kind);
+    }
+
+    private void PlacePowerUp(PowerUpKind kind) =>
+        _powerUps.Add(new PowerUp(
+            ++_nextPowerUpId,
+            kind,
+            Random.Shared.Next(40, Width - 40),
+            Random.Shared.Next(40, Height - 40)));
+
+    private void FallThrough(Player player)
+    {
+        var exit = _powerUps.FirstOrDefault(u => u.Kind == PowerUpKind.Pothole);
+        if (exit == null)
+            return;
+
+        _powerUps.Remove(exit);
+        player.X = exit.X;
+        player.Y = exit.Y;
+        player.Wrapped = true;
+        MakeHole((exit.X, exit.Y), LandingHoleRadius);
+    }
+
+    private static (double X, double Y) Ahead(Player player, double distance) =>
+        (player.X + Math.Cos(player.Angle) * distance, player.Y + Math.Sin(player.Angle) * distance);
+
+    private void MakeHole((double X, double Y) center, int radius)
+    {
+        foreach (var cell in CellsAround(center.X, center.Y, radius))
+            _owner[cell] = 0;
+
+        _holes.Add([Tenths(center.X), Tenths(center.Y), radius]);
+    }
+
+    private void PushTrailsAside(Player player)
+    {
+        var center = Ahead(player, GrannyPushRadius);
+        var (sin, cos) = Math.SinCos(player.Angle);
+        var pushed = CellsAround(center.X, center.Y, GrannyPushRadius)
+            .Where(cell => IsObstacle(cell, player))
+            .Select(cell => (
+                Owner: _owner[cell],
+                Side: Math.Sign((cell / Width - player.Y) * cos - (cell % Width - player.X) * sin)))
+            .Where(p => p.Side != 0)
+            .GroupBy(p => p.Side)
+            .Select(side => (Side: side.Key, side.First().Owner))
+            .ToList();
+        if (pushed.Count == 0)
+            return;
+
+        MakeHole(center, GrannyPushRadius);
+        foreach (var (side, owner) in pushed)
+        {
+            var x = center.X - sin * side * GrannyPileDistance;
+            var y = center.Y + cos * side * GrannyPileDistance;
+            foreach (var cell in CellsAround(x, y, PileRadius))
+            {
+                _owner[cell] = owner;
+                _stampedAt[cell] = _tick;
+            }
+
+            _piles.Add([Tenths(x), Tenths(y), owner, AngleOf(player)]);
+        }
+    }
+
+    private void SwapPlaces()
+    {
+        var alive = _players.Where(p => p.Alive).ToArray();
+        if (alive.Length < 2)
+            return;
+
+        Random.Shared.Shuffle(alive);
+        var places = alive.Select(p => (p.X, p.Y, p.Angle)).ToArray();
+        for (var i = 0; i < alive.Length; i++)
+        {
+            var player = alive[i];
+            (player.X, player.Y, player.Angle) = places[(i + 1) % places.Length];
+            player.Wrapped = true;
+            MakeHole((player.X, player.Y), LandingHoleRadius);
+        }
+    }
+
+    private void WipeTrails(HashSet<int> owners)
+    {
+        for (var y = 0; y < Height; y++)
+        for (var x = 0; x < Width; x++)
+        {
+            var start = x;
+            while (x < Width && owners.Contains(_owner[y * Width + x]))
+                _owner[y * Width + x++] = 0;
+
+            if (x > start)
+                _wiped.Add([start, y, x - start]);
+        }
+    }
+
+    private void MoveMops()
+    {
+        foreach (var mop in _mops)
+        {
+            for (var y = mop.Y - MopHalfHeight; y < mop.Y + MopHalfHeight; y++)
+                Array.Clear(_owner, y * Width + mop.X, MopStep);
+
+            _mopped.Add([mop.X, mop.Y]);
+            mop.X += MopStep;
+        }
+
+        _mops.RemoveAll(mop => mop.X >= Width);
+    }
+
+    private void Ram(Player player)
+    {
+        foreach (var cell in CellsAround(player.X, player.Y, RadiusOf(player)))
+            _owner[cell] = 0;
+    }
+
+    private void Stamp(Player player)
+    {
+        foreach (var cell in CellsAround(player.X, player.Y, RadiusOf(player)))
+        {
+            _owner[cell] = player.Id;
+            _stampedAt[cell] = _tick;
+        }
+
+        player.Stamped = true;
+    }
+
+    private static IEnumerable<int> CellsAround(double centerX, double centerY, double radius)
+    {
+        var top = Math.Max(0, (int)(centerY - radius));
+        var bottom = Math.Min(Height - 1, (int)(centerY + radius));
+        var left = Math.Max(0, (int)(centerX - radius));
+        var right = Math.Min(Width - 1, (int)(centerX + radius));
+
+        for (var y = top; y <= bottom; y++)
+        for (var x = left; x <= right; x++)
+        {
+            if (Distance((x + 0.5, y + 0.5), (centerX, centerY)) <= radius)
+                yield return y * Width + x;
+        }
+    }
+
+    private void Kill(List<Player> crashed)
+    {
+        foreach (var player in crashed)
+            player.Alive = false;
+
+        foreach (var survivor in _players.Where(p => p.Alive))
+            survivor.Score += crashed.Count(p => Side(p) != Side(survivor));
+
+        var sidesLeft = _players.Where(p => p.Alive).GroupBy(Side).ToList();
+        if (sidesLeft.Count > (_sidesAtStart > 1 ? 1 : 0))
+            return;
+
+        _phase = Phase.RoundEnd;
+        _phaseTicksLeft = RoundEndTicks;
+        _banner = sidesLeft.Count == 1 ? $"{SideName(sidesLeft[0].First())} wins the round"
+            : _sidesAtStart > 1 ? "Draw" : "Crashed";
+    }
+
+    private void FinishRound()
+    {
+        var sides = _players.GroupBy(Side)
+            .Select(side => (Name: SideName(side.First()), Score: side.Sum(p => p.Score)))
+            .OrderByDescending(side => side.Score)
+            .ToList();
+
+        if (sides[0].Score >= _target && (sides.Count == 1 || sides[0].Score > sides[1].Score))
+        {
+            BackToLobby($"{sides[0].Name} wins the game!");
+            SendState();
+        }
+        else
+        {
+            StartRound();
+        }
+    }
+
+    private void BackToLobby(string banner)
+    {
+        _phase = Phase.Lobby;
+        _banner = banner;
+        _players.RemoveAll(p => p.ConnectionId == null);
+
+        foreach (var player in _players)
+            player.InRound = player.Alive = false;
+    }
+
+    private void BroadcastPositions()
+    {
+        var moved = _players.Where(p => p.Moved).ToList();
+        var message = new
+        {
+            moves = moved.Select(PositionMessage).ToArray(),
+            holes = _holes.ToArray(),
+            piles = _piles.ToArray(),
+            mops = _mopped.ToArray(),
+            wiped = _wiped.ToArray()
+        };
+        _history.Add(message);
+        _ = hub.Clients.All.SendAsync("tick", message);
+
+        _holes.Clear();
+        _piles.Clear();
+        _mopped.Clear();
+        _wiped.Clear();
+        foreach (var player in moved)
+            player.Moved = player.Wrapped = player.Stamped = false;
+    }
+
+    private int[] PositionMessage(Player player) =>
+    [
+        player.Id,
+        Tenths(player.X),
+        Tenths(player.Y),
+        player.Stamped && !player.Wrapped ? 1 : 0,
+        AngleOf(player),
+        (int)RadiusOf(player),
+        (int)SpeedOf(player),
+        player.Effects.Keys.Sum(kind => 1 << (int)kind),
+        .. player.Effects.OrderBy(effect => effect.Key).Select(effect => PercentLeft(effect.Key, effect.Value))
+    ];
+
+    private int PercentLeft(PowerUpKind kind, int expiresAt) =>
+        Math.Max(0, (expiresAt - _tick) * 100 / (EffectSeconds[kind] * TicksPerSecond));
+
+    private static int Tenths(double value) => (int)Math.Round(value * 10);
+
+    private static int AngleOf(Player player) => (int)Math.Round(player.Angle * 1000);
+
+    private void SendState() => _ = hub.Clients.All.SendAsync("state", StateMessage());
+
+    private void SendPowerUps() => _ = hub.Clients.All.SendAsync("powerUps", _powerUps.ToArray());
+
+    private object StateMessage() => new
+    {
+        phase = _phase.ToString(),
+        teamMode = _teamMode,
+        teamCount = _teamCount,
+        target = _target,
+        powerUps = _powerUpsEnabled,
+        banner = _banner,
+        round = _round,
+        startsInMs = _phase == Phase.Countdown ? _phaseTicksLeft * 1000 / TicksPerSecond : 0,
+        hostId = Host?.Id ?? 0,
+        players = _players.Select(p => new
+        {
+            id = p.Id,
+            name = p.Name,
+            team = p.Team,
+            skin = p.Skin,
+            score = p.Score,
+            alive = p.Alive,
+            inRound = p.InRound,
+            connected = p.ConnectionId != null
+        }).ToArray()
+    };
+
+    private object RoundMessage() => new { start = _startPositions, history = _history.ToArray() };
+}

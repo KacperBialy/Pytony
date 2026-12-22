@@ -1,0 +1,40 @@
+using Microsoft.AspNetCore.SignalR;
+
+namespace Curves;
+
+public class GameHub(Game game) : Hub
+{
+    public override Task OnConnectedAsync()
+    {
+        game.Watch(Context.ConnectionId);
+        return Task.CompletedTask;
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        game.Leave(Context.ConnectionId);
+        return Task.CompletedTask;
+    }
+
+    public int Join(string token, string name) => game.Join(Context.ConnectionId, token, name);
+
+    public void Turn(int direction) => game.Turn(Context.ConnectionId, direction);
+
+    public void AcceptCookies() => game.AcceptCookies(Context.ConnectionId);
+
+    public void SetTeam(int team) => game.SetTeam(Context.ConnectionId, team);
+
+    public void SetSkin(int skin) => game.SetSkin(Context.ConnectionId, skin);
+
+    public void SetTeamMode(bool enabled) => game.SetTeamMode(Context.ConnectionId, enabled);
+
+    public void SetTeamCount(int count) => game.SetTeamCount(Context.ConnectionId, count);
+
+    public void SetPowerUps(bool enabled) => game.SetPowerUps(Context.ConnectionId, enabled);
+
+    public void SetTarget(int target) => game.SetTarget(Context.ConnectionId, target);
+
+    public void Start() => game.Start(Context.ConnectionId);
+
+    public void Stop() => game.Stop(Context.ConnectionId);
+}

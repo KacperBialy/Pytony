@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curves</title>
+  <meta name="theme-color" content="#1c1c1c">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css?v={version}">
+</head>
+<body>
+  <main>
+    <aside>
+      <header>
+        <h2 id="round"></h2>
+        <div id="goal"><b id="goal-points"></b>to win</div>
+      </header>
+      <ol id="scores"></ol>
+      <div id="actions">
+        <button id="stop" hidden>End game</button>
+        <button id="light" title="Light mode: smoother on slow computers">Lite</button>
+        <button id="mute"></button>
+      </div>
+      <div id="legend">
+        <section>
+          <h3 id="legend-side">You</h3>
+          <ul id="legend-good"></ul>
+        </section>
+        <section>
+          <h3>Opponents</h3>
+          <ul id="legend-bad"></ul>
+        </section>
+        <section>
+          <h3>Everyone</h3>
+          <ul id="legend-neutral"></ul>
+        </section>
+      </div>
+      <p class="help">Steer with ← → or A D.<br>On a phone, hold the left or right side of the screen.</p>
+      <button id="install" hidden>Install app</button>
+      <p id="version"></p>
+    </aside>
+
+    <div id="arena">
+      <canvas id="trails" width="3600" height="2400"></canvas>
+      <canvas id="heads" width="3600" height="2400"></canvas>
+      <div id="message"></div>
+
+      <form id="join" class="panel" hidden>
+        <h1>Curves</h1>
+        <input id="name" maxlength="16" placeholder="Your name" autocomplete="off" aria-label="Your name">
+        <button class="primary">Join</button>
+        <p id="join-error"></p>
+      </form>
+
+      <div id="lobby" class="panel" hidden>
+        <h1 id="lobby-title">Curves</h1>
+        <div class="row">
+          <span>Mode</span>
+          <div class="switch">
+            <button id="mode-solo">Solo</button>
+            <button id="mode-teams">Teams</button>
+          </div>
+        </div>
+        <div class="row" id="team-count-row">
+          <span>Teams</span>
+          <div class="switch" id="team-count"></div>
+        </div>
+        <div class="row" id="team-row">
+          <span>Your team</span>
+          <div id="teams"></div>
+        </div>
+        <label class="row" id="power-ups-row">
+          <span>Power-ups</span>
+          <input id="power-ups" type="checkbox">
+        </label>
+        <label class="row">
+          <span>Points to win</span>
+          <input id="target" type="number" min="1" max="500">
+        </label>
+        <div id="skin-row">
+          <div class="row"><span>Your skin</span><b id="skin-name"></b></div>
+          <div id="skins"></div>
+        </div>
+        <button id="start" class="primary">Start</button>
+        <p id="lobby-hint"></p>
+      </div>
+      <div id="cookies" hidden>
+        <b>🍪 Szanujemy Twoją prywatność</b>
+        <p id="cookies-text"></p>
+        <div>
+          <button id="cookies-manage">Zarządzaj (847)</button>
+          <button id="cookies-accept" class="primary">Akceptuję wszystkie</button>
+        </div>
+      </div>
+      <div id="cheer"></div>
+    </div>
+  </main>
+  <script src="signalr.min.js?v={version}"></script>
+  <script src="cheers.js?v={version}"></script>
+  <script src="sounds.js?v={version}"></script>
+  <script src="playback.js?v={version}"></script>
+  <script src="skins.js?v={version}"></script>
+  <script src="game.js?v={version}"></script>
+</body>
+</html>

@@ -1,0 +1,765 @@
+const FULL_SCALE = 3;
+const LIGHT_SCALE = 1;
+const RADIUS = 4;
+const SPEED = 95;
+const CHEER_MS = 2500;
+const TEXTURE_SCALE = 10;
+const OVERLAP = .4;
+const TEAMS = [
+  { name: "Red", shades: ["#ff4d4d", "#ff9d94", "#c92a3a", "#ffc9c2"] },
+  { name: "Blue", shades: ["#4d9dff", "#9cccff", "#2f63d6", "#cbe4ff"] },
+  { name: "Green", shades: ["#45d864", "#a5efb0", "#1f9a45", "#d2f7d7"] },
+  { name: "Yellow", shades: ["#ffd02e", "#ffe993", "#d19a00", "#fff4c9"] },
+];
+
+const stars = Array.from({ length: 12 }, (_, star) => {
+  const x = 12 + Math.cos(star * Math.PI / 6) * 9;
+  const y = 12 + Math.sin(star * Math.PI / 6) * 9;
+  const corners = Array.from({ length: 10 }, (_, corner) => {
+    const radius = corner % 2 ? 1.1 : 2.7;
+    return `${x + Math.sin(corner * Math.PI / 5) * radius} ${y - Math.cos(corner * Math.PI / 5) * radius}`;
+  });
+  return `M${corners.join("L")}z`;
+}).join("");
+const POWER_UPS = [
+  { label: "Kebab", text: "Taranujesz linie i ściany!", fill: "M5.5 4h13l-.8 3.3H6.3zM6.5 8.3h11l-.9 3.3H7.4zM7.6 12.6h8.8l-.9 3.3h-7zM8.7 16.9h6.6l-1 3.1H9.7z", line: "M12 1v22", width: 1.8 },
+  { label: "Pendolino", text: "Pędzisz przez wszystkie linie!", fill: "M1 17V7.5h11c5.5 0 9 3.5 11 9.5zM14 9.7v3.6h5.2C17.8 11.2 16 10 14 9.7zM3.3 9.7h3v3.3h-3zM8.3 9.7h3v3.3h-3zM1 19h22v2.4H1z" },
+  { label: "L4", text: "Zwolnienie lekarskie, czyli zwalniasz!", glyph: "L4", size: 17 },
+  { label: "800+", text: "Trzy nowe power-upy na planszy!", glyph: "800+", size: 11.5 },
+  { label: "Woźny", text: "Uwaga, ślisko! Mop zmywa pas planszy!", fill: "M8.2 9.8 14.8 15.3 12.8 17.8 6.2 12.3zM5.2 13.4 11.8 18.9 8 23.6.8 17.6z", line: "M21 2 11.5 13", width: 2.8 },
+  { label: "Schengen", text: "Granice otwarte, ściany nie istnieją!", fill: stars },
+  { label: "Drzemka", text: "Śpisz i nic Cię nie rusza!", glyph: "Zzz", size: 13 },
+  { label: "Dresik", text: "Szybki jesteś! Pierwszą linię bierzesz z bara!", fill: "M1.5 20 6.5 4h4L5.5 20zM8 20 13 4h4L12 20zM14.5 20 19.5 4h4L18.5 20z" },
+  { label: "Babcia", text: "Z wózkiem, powoli, wszystko na boki!", fill: "M5 6h18l-2.6 9.5H8zM7.5 20.3a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM16 20.3a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM10 8.3v4.8h1.7V8.3zM13.6 8.3v4.8h1.7V8.3zM17.2 8.3v4.8h1.7V8.3z", line: "M.5 2.5h3.8L7.5 16", width: 2.4 },
+  { label: "Dziura w drodze", text: "Wpadasz tu, wypadasz tam!", fill: "M1 12a11 7.5 0 1 0 22 0a11 7.5 0 1 0-22 0zM4.5 12.8a7.5 4.3 0 1 0 15 0a7.5 4.3 0 1 0-15 0zM9 13.5a3 1.7 0 1 0 6 0a3 1.7 0 1 0-6 0z" },
+  { label: "Piwo", text: "Lekko Cię buja...", fill: "M4 8.2h12.5v14.3H4zM6.4 11v8.7h2V11zM11.6 11v8.7h2V11zM17.5 10h2.8a2.7 2.7 0 0 1 2.7 2.7v4.6a2.7 2.7 0 0 1-2.7 2.7h-2.8v-2.6h2.7v-4.8h-2.7zM2.8 5.2a3 3 0 0 1 4-2.8a4 4 0 0 1 6.8 0a3 3 0 0 1 4 2.8a2 2 0 0 1-1.4 1.9H4.2a2 2 0 0 1-1.4-1.9z" },
+  { label: "Tir z naczepą", text: "Skręcasz jak na rondzie w Radomiu!", fill: "M.5 5h14v11.5H.5zM15.5 8.3h4.3l3.7 4.4v3.8h-8zM17.2 10v2.9h3.9L18.8 10zM2 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM8 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM17 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z" },
+  { label: "RODO", text: "Szanujemy Twoją prywatność!", fill: "M12 1.5a10.5 10.5 0 1 0 10.5 10.5a4 4 0 0 1-4.6-3.6A4.5 4.5 0 0 1 12 1.5zM6 9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM7 16a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM13.5 15.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0z" },
+  { label: "Nokia 3310", text: "Skręcasz tylko o 90 stopni!", fill: "M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM7.4 4v7h9.2V4zM7.4 13.3h2.3v2.1H7.4zM10.85 13.3h2.3v2.1h-2.3zM14.3 13.3h2.3v2.1h-2.3zM7.4 17.3h2.3v2.1H7.4zM10.85 17.3h2.3v2.1h-2.3zM14.3 17.3h2.3v2.1h-2.3z" },
+  { label: "Blackout", text: "Ciemność! Widzisz tylko okolicę!", fill: "M8.5 10.5h7v12h-7zM12 1c2.6 3 3.3 4.5 3.3 5.7a3.3 3.3 0 0 1-6.6 0C8.7 5.5 9.4 4 12 1z" },
+  { label: "Polskie drogi", text: "Dziura na dziurze w Twojej linii!", fill: "M7.5 1h9L23 23H1zM10.9 2.8h2.2v3.4h-2.2zM6.8 11.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM12.8 14a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0zM5.5 19a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z" },
+  { label: "Anglik", text: "Ruch jak w Anglii! Lewo to prawo, prawo to lewo!", fill: "M1 8l7-6.5V6h14v4H8v4.5zM23 16l-7 6.5V18H2v-4h14V9.5z" },
+  { label: "Wiertarka", text: "Niedziela, 7 rano, a sąsiad wierci!", fill: "M1 4h13.5v8.5H11L12 22H5.5L4.5 12.5H1zM15.5 5.7h3v5h-3zM19 7.3h4.5v1.8H19z" },
+  { label: "Paśnik", text: "Tuczysz się! Gruba linia, ciasne przejścia!", fill: "M3 13.5a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM3 2 9.3 3.2 3.2 8.6zM21 2 14.7 3.2 20.8 8.6zM7.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM14.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM7.8 16.2a4.2 3 0 1 0 8.4 0a4.2 3 0 1 0-8.4 0zM9.4 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0zM12.6 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0z" },
+  { label: "Kosa", text: "Losowa połowa graczy idzie pod kosę!", fill: "M20.5 1.5C11-1 1.5 4 .5 15.5 5.5 8.8 12 6.8 19.5 7.8z", line: "M20 2 14.5 24M17.6 12.5h-4.4", width: 2 },
+  { label: "Baba z Radomia", text: "Chytra baba wyniosła wszystkie szlaczki drużyny!", fill: "M3 9h18l-1.6 13.5H4.6z", line: "M7.5 10V6.5a4.5 4.5 0 0 1 9 0V10", width: 2.2 },
+  { label: "Przeprowadzka", text: "Wszyscy zamieniają się miejscami!", fill: "M12 1.5 1 11.5h3.5V22h5.3v-6.5h4.4V22h5.3V11.5H23z" },
+];
+const PIG_KIND = 18;
+const SCYTHE_KIND = 19;
+const RADOM_LADY_KIND = 20;
+const RELOCATION_KIND = 21;
+const categoryOf = kind => kind === SCYTHE_KIND || kind === RELOCATION_KIND ? "neutral" : kind < 10 || kind === RADOM_LADY_KIND ? "good" : "bad";
+const SHAPES = {
+  good: "M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z",
+  bad: "M-8.3-20H8.3L20-8.3V8.3L8.3 20H-8.3L-20 8.3V-8.3z",
+  neutral: "M-18-18h36v36h-36z",
+};
+const SIDE_COLORS = { good: "#1f9a45", bad: "#d3122a", neutral: "#7b52c9" };
+const iconPaths = POWER_UPS.map(({ fill, line }) => ({ fill: new Path2D(fill), line: new Path2D(line) }));
+const shapePaths = { good: new Path2D(SHAPES.good), bad: new Path2D(SHAPES.bad), neutral: new Path2D(SHAPES.neutral) };
+const KEBAB = 1 << 0;
+const PENDOLINO = 1 << 1;
+const TAIL_LENGTH = 24;
+const SCHENGEN = 1 << 5;
+const NAP = 1 << 6;
+const TRACKSUIT = 1 << 7;
+const GRANNY = 1 << 8;
+const COOKIES = 1 << 12;
+const NOKIA = 1 << 13;
+const BLACKOUT = 1 << 14;
+const DRILL = 1 << 17;
+const MOP_HEIGHT = 100;
+const MOP_STEP = 8;
+const PILE_RADIUS = 3;
+const WIPE_MARGIN = 3;
+const DARKNESS_RADIUS = 130;
+
+const $ = id => document.getElementById(id);
+const trails = $("trails").getContext("2d");
+const heads = $("heads").getContext("2d");
+let lightMode = localStorage.light === "1";
+
+function resizeCanvases() {
+  const scale = lightMode ? LIGHT_SCALE : FULL_SCALE;
+  for (const context of [trails, heads]) {
+    const { canvas } = context;
+    const copy = new OffscreenCanvas(canvas.width, canvas.height);
+    copy.getContext("2d").drawImage(canvas, 0, 0);
+    canvas.width = 1200 * scale;
+    canvas.height = 800 * scale;
+    context.scale(scale, scale);
+    context.drawImage(copy, 0, 0, 1200, 800);
+    context.lineCap = "round";
+    context.lineWidth = RADIUS * 2;
+  }
+}
+
+let state = null;
+let myId = 0;
+let countdownEnd = 0;
+let lastTickAt = 0;
+let powerUps = [];
+let mops = [];
+let cheerTimer = 0;
+let lastCountdown = 0;
+const positions = new Map();
+
+const token = sessionStorage.token ??= Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+$("name").value = localStorage.name ?? "";
+
+const connection = new signalR.HubConnectionBuilder()
+  .withUrl("/hub", { transport: signalR.HttpTransportType.WebSockets, skipNegotiation: true })
+  .withAutomaticReconnect({ nextRetryDelayInMilliseconds: () => 1000 })
+  .configureLogging(signalR.LogLevel.Warning)
+  .build();
+
+connection.on("state", next => {
+  const receivedAt = performance.now();
+  playback.addEvent(() => {
+    const cheer = pickCheer(state, next, myId);
+    const sound = pickSound(state, next);
+    state = next;
+    if (cheer) showCheer(cheer);
+    if (sound) playSound(sound);
+    countdownEnd = receivedAt + next.startsInMs;
+    render();
+  });
+});
+
+connection.on("round", ({ start, history }) => {
+  playback.reset();
+  trails.clearRect(0, 0, 1200, 800);
+  positions.clear();
+  mops = [];
+  for (const move of start) moveTo(...move);
+  for (const tick of history) applyTick(tick);
+});
+
+connection.on("powerUps", next => playback.addEvent(() => {
+  const taken = powerUps.find(({ id }) => !next.some(powerUp => powerUp.id === id));
+  if (taken && state?.phase === "Playing") playSound(taken.kind === PIG_KIND ? "pig" : categoryOf(taken.kind) === "good" ? "goodPowerUp" : "badPowerUp");
+  if ([SCYTHE_KIND, RADOM_LADY_KIND, RELOCATION_KIND].includes(taken?.kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
+    const { label, text } = POWER_UPS[taken.kind];
+    showCheer(`${label}! ${text}`);
+  }
+  powerUps = next;
+}));
+
+connection.on("tick", tick => {
+  if (!state) return;
+  playback.addTick(performance.now(), shownAt => {
+    lastTickAt = shownAt;
+    const before = positions.get(myId)?.effects ?? 0;
+    applyTick(tick);
+    announceEffects(before, positions.get(myId)?.effects ?? 0);
+  });
+});
+
+function applyTick({ moves, holes, piles, mops: mopped, wiped }) {
+  for (const [x, y, length] of wiped) trails.clearRect(x - WIPE_MARGIN, y - WIPE_MARGIN, length + WIPE_MARGIN * 2, 1 + WIPE_MARGIN * 2);
+  for (const [x, y] of mopped) trails.clearRect(x, y - MOP_HEIGHT / 2, MOP_STEP, MOP_HEIGHT);
+  mops = mopped;
+  for (const [x, y, radius] of holes) eraseDot(x / 10, y / 10, radius);
+  for (const [x, y, id, angle] of piles) paintPile(x / 10, y / 10, id, angle / 1000);
+  for (const move of moves) moveTo(...move);
+}
+
+function eraseDot(x, y, radius) {
+  trails.globalCompositeOperation = "destination-out";
+  trails.beginPath();
+  trails.arc(x, y, radius, 0, Math.PI * 2);
+  trails.fill();
+  trails.globalCompositeOperation = "source-over";
+}
+
+connection.onreconnecting(() => { $("message").textContent = "Reconnecting…"; });
+connection.onreconnected(() => {
+  $("message").textContent = "";
+  if (sessionStorage.joined) join();
+});
+
+function moveTo(id, x, y, drawing, angle, radius = RADIUS, speed = SPEED, effects = 0, ...percentsLeft) {
+  const next = { x: x / 10, y: y / 10, angle: angle / 1000, drawing, radius, speed, effects, percentsLeft, travelled: 0, tail: [] };
+  const previous = positions.get(id);
+  if (previous) {
+    next.travelled = previous.travelled + Math.hypot(next.x - previous.x, next.y - previous.y);
+  }
+  if (previous && !drawing && effects & KEBAB) eraseTrail(previous, next, radius);
+  if (effects & NAP && !drawing) eraseDot(next.x, next.y, radius);
+  if (previous && effects & PENDOLINO) next.tail = [...previous.tail, previous].slice(-TAIL_LENGTH).map(point => ({ ...point, tail: [] }));
+  if (previous && drawing) paintTrail(trails, trailTexture(id, effects), previous, next, radius, next.travelled, true);
+  positions.set(id, next);
+}
+
+function eraseTrail(from, to, radius) {
+  if (Math.hypot(to.x - from.x, to.y - from.y) > 50) return;
+  trails.globalCompositeOperation = "destination-out";
+  trails.lineCap = "butt";
+  trails.lineWidth = radius * 2;
+  trails.beginPath();
+  trails.moveTo(from.x, from.y);
+  trails.lineTo(to.x, to.y);
+  trails.stroke();
+  trails.beginPath();
+  trails.arc(to.x, to.y, radius, to.angle - Math.PI / 2, to.angle + Math.PI / 2);
+  trails.fill();
+  trails.globalCompositeOperation = "source-over";
+}
+
+function announceEffects(before, after) {
+  const started = POWER_UPS.find((_, kind) => after & ~before & 1 << kind);
+  if (started) showCheer(`${started.label}! ${started.text}`);
+  if (after & ~before & COOKIES) $("cookies-text").textContent = COOKIES_TEXT;
+  if (after & ~before & SCHENGEN) playSound("schengen");
+  if (after & ~before & PENDOLINO) playSound("pendolino");
+  if (after & ~before & GRANNY) playSound("granny");
+  if (after & ~before & NOKIA) playSound("nokia");
+}
+
+function pickSound(previous, next) {
+  if (!previous || previous.phase === next.phase && previous.round !== next.round) return null;
+  const sideOf = player => next.teamMode ? player.team : player.id;
+  const me = next.players.find(p => p.id === myId);
+
+  if (next.phase === "Lobby") {
+    if (previous.phase !== "RoundEnd" || !next.banner) return null;
+    const totals = new Map();
+    for (const player of next.players) totals.set(sideOf(player), (totals.get(sideOf(player)) ?? 0) + player.score);
+    return !me || totals.get(sideOf(me)) === Math.max(...totals.values()) ? "gameWin" : "roundLoss";
+  }
+
+  if (next.phase === "Playing" && previous.phase === "Countdown") return "start";
+  if (previous.phase !== "Playing") return null;
+
+  const survivor = next.players.find(p => p.alive);
+  if (next.phase === "RoundEnd" && survivor) return !me || sideOf(me) === sideOf(survivor) ? "roundWin" : "roundLoss";
+
+  const crashed = next.players.filter(p => !p.alive && previous.players.find(q => q.id === p.id)?.alive);
+  if (crashed.length === 0) return null;
+  return crashed.includes(me) ? "myCrash" : "crash";
+}
+
+function showCheer(text) {
+  clearTimeout(cheerTimer);
+  $("cheer").textContent = text;
+  cheerTimer = setTimeout(() => { $("cheer").textContent = ""; }, CHEER_MS);
+}
+
+function skinOf(id) {
+  return SKINS[state.players.find(p => p.id === id)?.skin ?? id - 1];
+}
+
+function trailTexture(id, effects) {
+  if (effects & TRACKSUIT) return SKINS.plain(colorOf(id), true);
+  return state.teamMode ? SKINS.plain(colorOf(id), false) : skinOf(id).texture;
+}
+
+function paintTrail(context, texture, from, to, radius, travelled, capped) {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  if (length === 0) return;
+
+  context.save();
+  context.translate(from.x, from.y);
+  context.rotate(Math.atan2(to.y - from.y, to.x - from.x));
+  const start = Math.max(0, travelled - length) * TEXTURE_SCALE % TEXTURE_LENGTH;
+  for (let done = 0; done < length;) {
+    const at = (start + done * TEXTURE_SCALE) % TEXTURE_LENGTH;
+    const part = Math.min(length - done, (TEXTURE_LENGTH - at) / TEXTURE_SCALE);
+    if (part < .01) break;
+    context.drawImage(texture, at, 0, part * TEXTURE_SCALE, TEXTURE_WIDTH, done - OVERLAP, -radius, part + OVERLAP, radius * 2);
+    done += part;
+  }
+
+  if (capped) {
+    context.globalCompositeOperation = "destination-over";
+    for (const x of [0, length]) paintDisc(context, texture, x, radius, Math.max(0, travelled - length + x - radius));
+  }
+  context.restore();
+}
+
+function paintDisc(context, texture, x, radius, travelled) {
+  const size = radius * 2 * TEXTURE_SCALE;
+  const at = Math.min(travelled * TEXTURE_SCALE % TEXTURE_LENGTH, TEXTURE_LENGTH - size);
+  context.save();
+  context.beginPath();
+  context.arc(x, 0, radius, 0, Math.PI * 2);
+  context.clip();
+  context.drawImage(texture, at, 0, size, TEXTURE_WIDTH, x - radius, -radius, radius * 2, radius * 2);
+  context.restore();
+}
+
+function paintPile(x, y, id, angle) {
+  const along = x * Math.cos(angle) + y * Math.sin(angle);
+  trails.save();
+  trails.translate(x, y);
+  trails.rotate(angle);
+  paintDisc(trails, trailTexture(id, 0), 0, PILE_RADIUS, along + TEXTURE_LENGTH);
+  trails.restore();
+}
+
+function preview(texture, length, vertical) {
+  const canvas = document.createElement("canvas");
+  canvas.width = vertical ? TEXTURE_WIDTH : length;
+  canvas.height = vertical ? length : TEXTURE_WIDTH;
+  const context = canvas.getContext("2d");
+  if (vertical) context.transform(0, 1, -1, 0, TEXTURE_WIDTH, 0);
+  context.drawImage(texture, 0, 0);
+  return `url(${canvas.toDataURL()})`;
+}
+
+function colorOf(id) {
+  const player = state.players.find(p => p.id === id);
+  if (!player || !state.teamMode) return skinOf(id).colors[0];
+  const teammates = state.players.filter(p => p.team === player.team);
+  const { shades } = TEAMS[player.team];
+  return shades[teammates.indexOf(player) % shades.length];
+}
+
+async function join() {
+  localStorage.name = $("name").value;
+  myId = await connection.invoke("Join", token, $("name").value);
+  if (myId) sessionStorage.joined = "1";
+  sentTurn = 0;
+  sendTurn();
+  $("join-error").textContent = myId ? "" : "The room is full.";
+  render();
+}
+
+function render() {
+  const inLobby = state.phase === "Lobby";
+  const isHost = myId !== 0 && state.hostId === myId;
+  const me = state.players.find(p => p.id === myId);
+  const teamsReady = new Set(state.players.map(p => p.team)).size > 1;
+
+  $("join").hidden = myId !== 0;
+  $("lobby").hidden = myId === 0 || !inLobby;
+  $("stop").hidden = !isHost || inLobby;
+
+  $("lobby-title").textContent = state.banner || "Curves";
+  $("mode-solo").classList.toggle("on", !state.teamMode);
+  $("mode-teams").classList.toggle("on", state.teamMode);
+  $("team-row").hidden = !state.teamMode;
+  $("team-count-row").hidden = !state.teamMode || state.teamCount === undefined;
+  $("skin-row").hidden = me?.skin === undefined;
+  $("power-ups-row").hidden = state.powerUps === undefined;
+  $("power-ups").checked = !!state.powerUps;
+  $("legend").hidden = !state.powerUps;
+  $("legend-side").textContent = state.teamMode && state.teamCount !== undefined ? "Your team" : "You";
+  for (const id of ["mode-solo", "mode-teams", "power-ups", "target"]) $(id).disabled = !isHost;
+  if (document.activeElement !== $("target")) $("target").value = state.target;
+  [...$("teams").children].forEach((button, team) => {
+    button.classList.toggle("on", me?.team === team);
+    button.hidden = team >= (state.teamCount ?? TEAMS.length);
+  });
+  for (const button of $("team-count").children) {
+    button.classList.toggle("on", Number(button.textContent) === state.teamCount);
+    button.disabled = !isHost;
+  }
+  [...$("skins").children].forEach((button, skin) => {
+    const owner = state.players.find(p => p.skin === skin);
+    button.classList.toggle("on", !!owner && owner === me);
+    button.disabled = !!owner && owner !== me;
+    const { name, emoji = "" } = SKINS[skin];
+    button.title = owner && owner !== me ? `${name}: ${owner.name}` : name;
+    if (owner && owner === me) $("skin-name").textContent = `${emoji} ${name}`;
+  });
+
+  $("start").hidden = !isHost;
+  $("start").disabled = state.teamMode && !teamsReady;
+  $("lobby-hint").textContent = !isHost
+    ? `Waiting for ${state.players.find(p => p.id === state.hostId)?.name ?? "the host"} to start.`
+    : state.teamMode && !teamsReady ? "Pick teams so that at least two have players." : "";
+
+  $("round").textContent = inLobby ? "Players" : `Round ${state.round}`;
+  $("goal-points").textContent = state.target;
+  const rows = scoreRows();
+  $("scores").className = `${state.teamMode ? "teams" : ""} ${rows.length > 8 ? "many" : ""}`;
+  $("scores").style.setProperty("--rows", Math.max(1, rows.length));
+  $("scores").replaceChildren(...rows);
+}
+
+function scoreRows() {
+  const byScore = (a, b) => b.score - a.score;
+  const playerRow = player => {
+    const { emoji, stripe } = skinOf(player.id);
+    const row = scoreRow(emoji ? `${emoji} ${player.name}` : player.name, player.score, colorOf(player.id), stripe);
+    const isOut = state.phase !== "Lobby" && !player.alive;
+    row.classList.toggle("out", isOut || !player.connected);
+    row.classList.toggle("me", player.id === myId);
+    return row;
+  };
+
+  if (!state.teamMode) return [...state.players].sort(byScore).map(playerRow);
+
+  return TEAMS
+    .map((team, index) => ({ ...team, members: state.players.filter(p => p.team === index).sort(byScore) }))
+    .filter(team => team.members.length > 0)
+    .map(team => ({ ...team, score: team.members.reduce((sum, p) => sum + p.score, 0) }))
+    .sort(byScore)
+    .flatMap(team => {
+      const header = scoreRow(team.name, team.score, team.shades[0]);
+      header.className = "team";
+      return [header, ...team.members.map(playerRow)];
+    });
+}
+
+function scoreRow(name, score, color, stripe = color) {
+  const row = document.createElement("li");
+  row.style.setProperty("--color", color);
+  row.style.setProperty("--stripe", stripe);
+  for (const text of [name, score]) {
+    const cell = document.createElement("span");
+    cell.textContent = text;
+    row.append(cell);
+  }
+  return row;
+}
+
+function drawHeads(now) {
+  requestAnimationFrame(drawHeads);
+  playback.advance(now);
+  updateMyScreen();
+  heads.clearRect(0, 0, 1200, 800);
+  if (!state || state.phase === "Lobby") {
+    if (state && connection.state === "Connected") $("message").textContent = "";
+    return;
+  }
+
+  const counting = state.phase === "Countdown";
+  if (connection.state === "Connected") {
+    $("message").textContent = counting
+      ? Math.max(1, Math.ceil((countdownEnd - now) / 1000))
+      : state.banner;
+  }
+
+  const secondsLeft = counting ? Math.max(1, Math.ceil((countdownEnd - now) / 1000)) : 0;
+  if (secondsLeft && secondsLeft !== lastCountdown) playSound("countdown");
+  lastCountdown = secondsLeft;
+
+  heads.textAlign = "center";
+  for (const powerUp of powerUps) drawPowerUp(powerUp);
+  if (state.phase === "Playing" && mops.length > 0) drawMops();
+
+  let myDarkHead = null;
+  const secondsAhead = state.phase === "Playing" ? Math.min(now - lastTickAt, 50) / 1000 : 0;
+  for (const player of state.players) {
+    const position = positions.get(player.id);
+    if (!position || !player.inRound) continue;
+
+    const { x, y, angle, drawing, radius, speed, effects, percentsLeft, travelled } = position;
+    const lead = player.alive ? secondsAhead * speed : 0;
+    const headX = x + Math.cos(angle) * lead;
+    const headY = y + Math.sin(angle) * lead;
+
+    if (effects & PENDOLINO && !lightMode) drawTail(position, trailTexture(player.id, effects));
+    if (drawing && lead > 0) {
+      paintTrail(heads, trailTexture(player.id, effects), position, { x: headX, y: headY }, radius, travelled + lead);
+    }
+    drawHead(skinOf(player.id).colors, headX, headY, angle, radius + 1);
+    heads.strokeStyle = heads.fillStyle = colorOf(player.id);
+
+    if (player.alive && effects) {
+      const active = [...POWER_UPS.keys()].filter(kind => effects & 1 << kind);
+      active.forEach((kind, i) => {
+        const iconX = headX + (i - (active.length - 1) / 2) * 30;
+        drawIcon(kind, iconX, headY - 28, .65);
+        drawTimer(iconX, headY - 28, percentsLeft[i], SIDE_COLORS[categoryOf(kind)]);
+      });
+    }
+
+    if (player.alive && effects & NAP && !lightMode) drawZzz(headX, headY, now);
+    if (player.id === myId && player.alive && effects & BLACKOUT) myDarkHead = { x: headX, y: headY };
+
+    if (counting) {
+      line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
+      heads.font = `${player.id === myId ? 700 : 400} 16px system-ui`;
+      heads.fillText(player.id === myId ? `${player.name} (you)` : player.name, x, y - 36);
+    }
+  }
+
+  if (myDarkHead) drawDarkness(myDarkHead);
+}
+
+function drawDarkness({ x, y }) {
+  const gradient = heads.createRadialGradient(x, y, DARKNESS_RADIUS * .7, x, y, DARKNESS_RADIUS);
+  gradient.addColorStop(0, "transparent");
+  gradient.addColorStop(1, "#000");
+  heads.fillStyle = gradient;
+  heads.fillRect(0, 0, 1200, 800);
+}
+
+function drawHead([color, accent], x, y, angle, radius) {
+  const circle = (forward, side, size, fill) => {
+    heads.fillStyle = fill;
+    heads.beginPath();
+    heads.arc(forward * radius, side * radius, size * radius, 0, Math.PI * 2);
+    heads.fill();
+  };
+
+  heads.save();
+  heads.translate(x, y);
+  heads.rotate(angle);
+  circle(0, 0, 1.12, accent);
+  circle(0, 0, .9, color);
+  for (const side of [-.42, .42]) {
+    circle(.32, side, .4, "#1b1b1b");
+    circle(.32, side, .34, "#ffffff");
+    circle(.45, side, .19, "#111111");
+  }
+  heads.restore();
+}
+
+function drawTail(position, texture) {
+  const points = [...position.tail, position];
+  for (let i = 1; i < points.length; i++) {
+    const from = points[i - 1];
+    const to = points[i];
+    if (Math.hypot(to.x - from.x, to.y - from.y) > 50) continue;
+    heads.globalAlpha = .75 * i / points.length;
+    paintTrail(heads, texture, from, to, to.radius, to.travelled);
+  }
+  heads.globalAlpha = 1;
+}
+
+function drawMops() {
+  for (const [x, y] of mops) {
+    heads.fillStyle = "#9bd8ff";
+    heads.fillRect(x, y - MOP_HEIGHT / 2, MOP_STEP, MOP_HEIGHT);
+    drawIcon(4, x + 34, y, 2);
+  }
+}
+
+function drawZzz(x, y, now) {
+  heads.fillStyle = "#fff";
+  for (let i = 0; i < 3; i++) {
+    const age = (now / 1500 + i / 3) % 1;
+    heads.globalAlpha = 1 - age;
+    heads.font = `900 ${10 + age * 12}px system-ui`;
+    heads.fillText("Z", x + 12 + age * 22, y - 6 - age * 36);
+  }
+  heads.globalAlpha = 1;
+}
+
+function updateMyScreen() {
+  const me = state?.players.find(p => p.id === myId);
+  const effects = positions.get(myId)?.effects ?? 0;
+  $("cookies").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & COOKIES);
+  $("arena").classList.toggle("drill", state?.phase === "Playing" && !!me?.alive && !!(effects & DRILL));
+}
+
+function drawPowerUp({ kind, x, y }) {
+  const side = categoryOf(kind);
+  heads.save();
+  heads.translate(x, y);
+  heads.fillStyle = SIDE_COLORS[side];
+  heads.fill(shapePaths[side]);
+  heads.restore();
+  drawIcon(kind, x, y, 1.15);
+}
+
+function drawIcon(kind, x, y, scale) {
+  heads.save();
+  heads.translate(x, y);
+  heads.scale(scale, scale);
+  heads.translate(-12, -12);
+  heads.fillStyle = heads.strokeStyle = "#fff";
+  const { glyph, size, width } = POWER_UPS[kind];
+  const { fill, line } = iconPaths[kind];
+  heads.fill(fill, "evenodd");
+  if (glyph) {
+    heads.font = `900 ${size}px system-ui`;
+    heads.fillText(glyph, 12, 12 + size * .36);
+  }
+  if (width) {
+    heads.lineCap = "butt";
+    heads.lineWidth = width;
+    heads.stroke(line);
+  }
+  heads.restore();
+}
+
+function drawTimer(x, y, percentLeft, color) {
+  const top = -Math.PI / 2;
+  heads.save();
+  heads.lineWidth = 2.5;
+  heads.strokeStyle = "#ffffff33";
+  heads.beginPath();
+  heads.arc(x, y, 12.5, 0, Math.PI * 2);
+  heads.stroke();
+  heads.strokeStyle = color;
+  heads.beginPath();
+  heads.arc(x, y, 12.5, top, top + Math.PI * 2 * percentLeft / 100);
+  heads.stroke();
+  heads.restore();
+}
+
+function line(fromX, fromY, toX, toY, width) {
+  heads.lineWidth = width;
+  heads.beginPath();
+  heads.moveTo(fromX, fromY);
+  heads.lineTo(toX, toY);
+  heads.stroke();
+}
+
+const COOKIES_TEXT = "My i nasi 847 partnerów chcemy wiedzieć, dokąd skręcasz.";
+$("cookies-accept").onclick = () => connection.send("AcceptCookies");
+$("cookies-manage").onclick = () => { $("cookies-text").textContent = "Ładowanie partnera 1 z 847…"; };
+
+function applyMute() {
+  const muted = localStorage.muted === "1";
+  setSoundMuted(muted);
+  $("mute").textContent = muted ? "🔇" : "🔊";
+  $("mute").title = muted ? "Unmute" : "Mute";
+}
+$("mute").onclick = () => {
+  localStorage.muted = localStorage.muted === "1" ? "0" : "1";
+  applyMute();
+  document.activeElement.blur();
+};
+applyMute();
+
+function applyLightMode() {
+  resizeCanvases();
+  $("light").classList.toggle("on", lightMode);
+  $("light").textContent = lightMode ? "Lite: on" : "Lite: off";
+  $("light").setAttribute("aria-pressed", lightMode);
+}
+$("light").onclick = () => {
+  lightMode = !lightMode;
+  localStorage.light = lightMode ? "1" : "0";
+  applyLightMode();
+  document.activeElement.blur();
+};
+applyLightMode();
+
+const directions = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+const held = new Map();
+let sentTurn = 0;
+
+function sendTurn() {
+  const turn = [...held.values()].at(-1) ?? 0;
+  if (turn === sentTurn || connection.state !== "Connected") return;
+  sentTurn = turn;
+  connection.send("Turn", turn);
+}
+
+function release(key) {
+  held.delete(key);
+  sendTurn();
+}
+
+addEventListener("keydown", event => {
+  if (!(event.code in directions) || event.target.tagName === "INPUT") return;
+  event.preventDefault();
+  if (event.repeat) return;
+  held.set(event.code, directions[event.code]);
+  sendTurn();
+});
+addEventListener("keyup", event => release(event.code));
+addEventListener("blur", () => {
+  held.clear();
+  sendTurn();
+});
+addEventListener("pointerdown", event => {
+  if (event.pointerType === "mouse" || event.target.closest("button, input, label, .panel")) return;
+  held.set(event.pointerId, event.clientX < innerWidth / 2 ? -1 : 1);
+  sendTurn();
+});
+addEventListener("pointerup", event => release(event.pointerId));
+addEventListener("pointercancel", event => release(event.pointerId));
+for (const type of ["pointerdown", "keydown", "click"]) addEventListener(type, () => unlockSound());
+addEventListener("contextmenu", event => event.preventDefault());
+
+TEAMS.forEach((team, index) => {
+  const button = document.createElement("button");
+  button.title = team.name;
+  button.setAttribute("aria-label", `${team.name} team`);
+  button.style.setProperty("--color", team.shades[0]);
+  button.onclick = () => connection.send("SetTeam", index);
+  $("teams").append(button);
+});
+
+for (const count of [2, 3, 4]) {
+  const button = document.createElement("button");
+  button.textContent = count;
+  button.onclick = () => connection.send("SetTeamCount", count);
+  $("team-count").append(button);
+}
+
+SKINS.forEach((skin, index) => {
+  skin.stripe = preview(skin.texture, 280, true);
+  const button = document.createElement("button");
+  button.setAttribute("aria-label", skin.name);
+  button.style.backgroundImage = preview(skin.texture, 320, false);
+  button.onclick = () => connection.send("SetSkin", index);
+  $("skins").append(button);
+});
+
+function svg(name, attributes, ...children) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  element.append(...children);
+  return element;
+}
+
+POWER_UPS.forEach(({ label, text: description, glyph = "", size = 0, fill = "", line = "", width = 0 }, kind) => {
+  const side = categoryOf(kind);
+  const row = document.createElement("li");
+  const text = document.createElement("span");
+  row.title = `${label}: ${description}`;
+  text.textContent = label;
+  row.append(svg("svg", { viewBox: "-20 -20 40 40" },
+    svg("path", { d: SHAPES[side], fill: SIDE_COLORS[side] }),
+    svg("g", { transform: "scale(1.15) translate(-12 -12)" },
+      svg("path", { d: fill, fill: "#fff", "fill-rule": "evenodd" }),
+      svg("path", { d: line, fill: "none", stroke: "#fff", "stroke-width": width }),
+      svg("text", { x: 12, y: 12 + size * .36, "font-size": size, "font-weight": 900, "text-anchor": "middle", fill: "#fff" }, glyph))), text);
+  $(`legend-${side}`).append(row);
+});
+
+$("join").onsubmit = event => {
+  event.preventDefault();
+  document.activeElement.blur();
+  join();
+};
+$("mode-solo").onclick = () => connection.send("SetTeamMode", false);
+$("mode-teams").onclick = () => connection.send("SetTeamMode", true);
+$("power-ups").onchange = event => connection.send("SetPowerUps", event.target.checked);
+$("target").onchange = event => connection.send("SetTarget", Math.round(event.target.valueAsNumber) || 20);
+$("start").onclick = () => {
+  document.activeElement.blur();
+  connection.send("Start");
+};
+$("stop").onclick = () => connection.send("Stop");
+
+async function connect() {
+  try {
+    await connection.start();
+    if (sessionStorage.joined) await join();
+  } catch {
+    setTimeout(connect, 1000);
+  }
+}
+
+let installPrompt = null;
+addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  $("install").hidden = false;
+});
+addEventListener("appinstalled", () => { $("install").hidden = true; });
+$("install").onclick = () => {
+  installPrompt.prompt();
+  $("install").hidden = true;
+};
+
+async function showVersion() {
+  const response = await fetch("version");
+  const builtAt = new Date(await response.json());
+  $("version").textContent = `Version ${builtAt.toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}`;
+}
+
+showVersion();
+connect();
+requestAnimationFrame(drawHeads);
