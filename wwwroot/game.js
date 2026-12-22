@@ -51,7 +51,25 @@ const PIG_KIND = 18;
 const SNAP_KIND = 19;
 const RADOM_LADY_KIND = 20;
 const RELOCATION_KIND = 21;
-const PICKUP_SOUNDS = { [CHILD_BENEFIT_KIND]: "childBenefit", [PIG_KIND]: "pig", [SNAP_KIND]: "snap", [RELOCATION_KIND]: "relocation" };
+const PICKUP_SOUNDS = {
+  0: "kebab",
+  2: "sickLeave",
+  [CHILD_BENEFIT_KIND]: "childBenefit",
+  4: "janitor",
+  6: "nap",
+  7: "tracksuit",
+  9: "pothole",
+  11: "truck",
+  12: "cookieBanner",
+  14: "blackout",
+  15: "polishRoads",
+  16: "leftHandTraffic",
+  [PIG_KIND]: "pig",
+  [SNAP_KIND]: "snap",
+  [RADOM_LADY_KIND]: "radomLady",
+  [RELOCATION_KIND]: "relocation",
+  22: "captcha",
+};
 const categoryOf = kind => [SNAP_KIND, RELOCATION_KIND].includes(kind) ? "neutral" : kind < 10 || kind === RADOM_LADY_KIND ? "good" : "bad";
 const SHAPES = {
   good: "M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z",
