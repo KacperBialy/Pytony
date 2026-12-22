@@ -67,7 +67,8 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.PolishRoads] = 6,
         [PowerUpKind.LeftHandTraffic] = 4,
         [PowerUpKind.Drill] = 5,
-        [PowerUpKind.Pig] = 6
+        [PowerUpKind.Pig] = 6,
+        [PowerUpKind.Captcha] = 10
     };
 
     private readonly Lock _lock = new();
@@ -193,6 +194,12 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
     {
         lock (_lock)
             Find(connectionId)?.Effects.Remove(PowerUpKind.CookieBanner);
+    }
+
+    public void SolveCaptcha(string connectionId)
+    {
+        lock (_lock)
+            Find(connectionId)?.Effects.Remove(PowerUpKind.Captcha);
     }
 
     public void SetTeam(string connectionId, int team)

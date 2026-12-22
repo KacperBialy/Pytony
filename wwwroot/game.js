@@ -44,6 +44,7 @@ const POWER_UPS = [
   { label: "Kosa", text: "Losowa połowa graczy idzie pod kosę!", fill: "M20.5 1.5C11-1 1.5 4 .5 15.5 5.5 8.8 12 6.8 19.5 7.8z", line: "M20 2 14.5 24M17.6 12.5h-4.4", width: 2 },
   { label: "Baba z Radomia", text: "Chytra baba wyniosła wszystkie szlaczki drużyny!", fill: "M3 9h18l-1.6 13.5H4.6z", line: "M7.5 10V6.5a4.5 4.5 0 0 1 9 0V10", width: 2.2 },
   { label: "Przeprowadzka", text: "Wszyscy zamieniają się miejscami!", fill: "M12 1.5 1 11.5h3.5V22h5.3v-6.5h4.4V22h5.3V11.5H23z" },
+  { label: "Captcha", text: "Udowodnij, że nie jesteś wężem!", line: "M20 12v8.5H3.5V4H15M8 11l4 4.5L22 4", width: 2.8 },
 ];
 const PIG_KIND = 18;
 const SCYTHE_KIND = 19;
@@ -69,6 +70,8 @@ const COOKIES = 1 << 12;
 const NOKIA = 1 << 13;
 const BLACKOUT = 1 << 14;
 const DRILL = 1 << 17;
+const CAPTCHA = 1 << 22;
+const CAPTCHA_KINDS = [0, 1, 10, 11, 13, 17];
 const MOP_HEIGHT = 100;
 const MOP_STEP = 8;
 const PILE_RADIUS = 3;
@@ -210,7 +213,11 @@ function eraseTrail(from, to, radius) {
 function announceEffects(before, after) {
   const started = POWER_UPS.find((_, kind) => after & ~before & 1 << kind);
   if (started) showCheer(`${started.label}! ${started.text}`);
-  if (after & ~before & COOKIES) $("cookies-text").textContent = COOKIES_TEXT;
+  if (after & ~before & COOKIES) {
+    $("cookies-text").textContent = COOKIES_TEXT;
+    placeRandomly($("cookies"));
+  }
+  if (after & ~before & CAPTCHA) newCaptcha("");
   if (after & ~before & SCHENGEN) playSound("schengen");
   if (after & ~before & PENDOLINO) playSound("pendolino");
   if (after & ~before & GRANNY) playSound("granny");
@@ -545,6 +552,7 @@ function updateMyScreen() {
   const me = state?.players.find(p => p.id === myId);
   const effects = positions.get(myId)?.effects ?? 0;
   $("cookies").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & COOKIES);
+  $("captcha").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & CAPTCHA);
   $("arena").classList.toggle("drill", state?.phase === "Playing" && !!me?.alive && !!(effects & DRILL));
 }
 
@@ -605,6 +613,49 @@ function line(fromX, fromY, toX, toY, width) {
 const COOKIES_TEXT = "My i nasi 847 partnerów chcemy wiedzieć, dokąd skręcasz.";
 $("cookies-accept").onclick = () => connection.send("AcceptCookies");
 $("cookies-manage").onclick = () => { $("cookies-text").textContent = "Ładowanie partnera 1 z 847…"; };
+
+function placeRandomly(element) {
+  const x = Math.random() * 100;
+  const y = Math.random() * 100;
+  element.style.left = `${x}%`;
+  element.style.top = `${y}%`;
+  element.style.transform = `translate(-${x}%, -${y}%)`;
+}
+
+let captchaTarget = 0;
+const captchaTiles = Array.from({ length: 9 }, () => {
+  const button = document.createElement("button");
+  button.onclick = () => {
+    button.classList.toggle("on");
+    button.blur();
+  };
+  $("captcha-tiles").append(button);
+  return button;
+});
+
+function newCaptcha(hint) {
+  captchaTarget = CAPTCHA_KINDS[Math.floor(Math.random() * CAPTCHA_KINDS.length)];
+  const others = CAPTCHA_KINDS.filter(kind => kind !== captchaTarget);
+  const matching = 2 + Math.floor(Math.random() * 3);
+  const shuffled = captchaTiles.map(tile => ({ tile, order: Math.random() })).sort((a, b) => a.order - b.order);
+  shuffled.forEach(({ tile }, i) => {
+    const kind = i < matching ? captchaTarget : others[Math.floor(Math.random() * others.length)];
+    tile.dataset.kind = kind;
+    tile.className = "";
+    tile.setAttribute("aria-label", POWER_UPS[kind].label);
+    tile.replaceChildren(powerUpIcon(kind, "#1c1c1c"));
+  });
+  $("captcha-target").textContent = POWER_UPS[captchaTarget].label;
+  $("captcha-hint").textContent = hint;
+  placeRandomly($("captcha"));
+}
+
+$("captcha-verify").onclick = () => {
+  $("captcha-verify").blur();
+  const solved = captchaTiles.every(tile => tile.classList.contains("on") === (Number(tile.dataset.kind) === captchaTarget));
+  if (solved) connection.send("SolveCaptcha");
+  else newCaptcha("Źle! Na pewno nie jesteś wężem?");
+};
 
 function applyMute() {
   const muted = localStorage.muted === "1";
@@ -703,18 +754,22 @@ function svg(name, attributes, ...children) {
   return element;
 }
 
-POWER_UPS.forEach(({ label, text: description, glyph = "", size = 0, fill = "", line = "", width = 0 }, kind) => {
+function powerUpIcon(kind, color, ...background) {
+  const { glyph = "", size = 0, fill = "", line = "", width = 0 } = POWER_UPS[kind];
+  return svg("svg", { viewBox: "-20 -20 40 40" }, ...background,
+    svg("g", { transform: `scale(${background.length > 0 ? 1.15 : 1.6}) translate(-12 -12)` },
+      svg("path", { d: fill, fill: color, "fill-rule": "evenodd" }),
+      svg("path", { d: line, fill: "none", stroke: color, "stroke-width": width }),
+      svg("text", { x: 12, y: 12 + size * .36, "font-size": size, "font-weight": 900, "text-anchor": "middle", fill: color }, glyph)));
+}
+
+POWER_UPS.forEach(({ label, text: description }, kind) => {
   const side = categoryOf(kind);
   const row = document.createElement("li");
   const text = document.createElement("span");
   row.title = `${label}: ${description}`;
   text.textContent = label;
-  row.append(svg("svg", { viewBox: "-20 -20 40 40" },
-    svg("path", { d: SHAPES[side], fill: SIDE_COLORS[side] }),
-    svg("g", { transform: "scale(1.15) translate(-12 -12)" },
-      svg("path", { d: fill, fill: "#fff", "fill-rule": "evenodd" }),
-      svg("path", { d: line, fill: "none", stroke: "#fff", "stroke-width": width }),
-      svg("text", { x: 12, y: 12 + size * .36, "font-size": size, "font-weight": 900, "text-anchor": "middle", fill: "#fff" }, glyph))), text);
+  row.append(powerUpIcon(kind, "#fff", svg("path", { d: SHAPES[side], fill: SIDE_COLORS[side] })), text);
   $(`legend-${side}`).append(row);
 });
 

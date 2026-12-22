@@ -44,13 +44,14 @@ The in-game names are in Polish, because that is half the fun.
 |---|---|
 | Piwo (beer) | They sway |
 | Tir z naczepą (truck) | They turn like a truck |
-| RODO (GDPR) | They have to deal with a cookie banner |
+| RODO (GDPR) | They can't steer until they accept the cookies |
 | Nokia 3310 | They can only turn by 90 degrees |
 | Blackout | They only see what is right around them |
 | Polskie drogi (Polish roads) | Their lines are full of holes |
 | Anglik (Englishman) | Left is right and right is left |
 | Wiertarka (drill) | Their screen shakes |
 | Paśnik (feeder) | They get fat |
+| Captcha | A captcha covers part of their board until they solve it |
 
 **Purple: affects everyone**
 

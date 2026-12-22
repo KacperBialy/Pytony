@@ -63,8 +63,6 @@ canvas { position: absolute; inset: 0; width: 100%; }
 
 #cookies {
   position: absolute;
-  inset: 0;
-  margin: auto;
   width: 46%;
   height: fit-content;
   padding: 2.4cqw;
@@ -78,6 +76,25 @@ canvas { position: absolute; inset: 0; width: 100%; }
 #cookies div { display: flex; flex-wrap: wrap; gap: .6em; justify-content: flex-end; }
 #cookies button { font-size: 1em; color: #1c1c1c; background: #e4e4e4; border-color: #e4e4e4; }
 #cookies .primary { background: #1f6fe5; border-color: #1f6fe5; color: #fff; }
+
+#captcha {
+  position: absolute;
+  width: 38%;
+  height: fit-content;
+  padding: 1cqw;
+  background: #fff;
+  color: #1c1c1c;
+  font-size: max(10px, 1.6cqw);
+}
+#captcha p { padding: 1em; background: #1f6fe5; color: #fff; }
+#captcha b { display: block; font-size: 1.6em; }
+#captcha-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5cqw; margin: .5cqw 0; }
+#captcha-tiles button { padding: 8%; border: 0; border-radius: 0; background: #dfe3e8; }
+#captcha-tiles button.on { background: #1f6fe5; }
+#captcha-tiles svg { display: block; width: 62%; margin: auto; }
+#captcha footer { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+#captcha-hint { color: #d3122a; }
+#captcha-verify { flex: none; border: 0; background: #1f6fe5; color: #fff; font-weight: 800; }
 
 #cheer {
   position: absolute;

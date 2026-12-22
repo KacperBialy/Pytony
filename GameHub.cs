@@ -22,6 +22,8 @@ public class GameHub(Game game) : Hub
 
     public void AcceptCookies() => game.AcceptCookies(Context.ConnectionId);
 
+    public void SolveCaptcha() => game.SolveCaptcha(Context.ConnectionId);
+
     public void SetTeam(int team) => game.SetTeam(Context.ConnectionId, team);
 
     public void SetSkin(int skin) => game.SetSkin(Context.ConnectionId, skin);

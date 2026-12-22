@@ -23,7 +23,8 @@ public enum PowerUpKind
     Pig,
     Scythe,
     RadomLady,
-    Relocation
+    Relocation,
+    Captcha
 }
 
 public class Mop(int y)
