@@ -81,6 +81,7 @@ Then open http://localhost:8080.
 ## Good to know
 
 - **Slow computer?** Turn on `Lite` for a lower resolution and fewer effects.
+- **Want a bigger board?** The full screen button hides everything except the board.
 - **Install it as an app** with the `Install app` button in Chrome or Edge. This needs HTTPS or localhost.
 - There is one shared room per server, and scores live in memory, so a restart resets the game.
 

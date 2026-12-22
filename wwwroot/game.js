@@ -684,6 +684,26 @@ $("light").onclick = () => {
 };
 applyLightMode();
 
+function setFullLayout(on) {
+  document.body.classList.toggle("full", on);
+}
+$("full").onclick = async () => {
+  document.activeElement.blur();
+  setFullLayout(true);
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+    await screen.orientation.lock("landscape");
+  } catch {
+    // iPhones have no fullscreen API and desktops can't lock rotation; the full layout works without both.
+  }
+};
+$("exit-full").onclick = () => {
+  document.activeElement.blur();
+  setFullLayout(false);
+  if (document.fullscreenElement) document.exitFullscreen();
+};
+addEventListener("fullscreenchange", () => setFullLayout(!!document.fullscreenElement));
+
 const directions = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
 const held = new Map();
 let sentTurn = 0;
