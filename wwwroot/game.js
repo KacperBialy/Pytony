@@ -3,6 +3,7 @@ const LIGHT_SCALE = 1;
 const RADIUS = 4;
 const SPEED = 95;
 const CHEER_MS = 2500;
+const RING_MS = 3000;
 const TEXTURE_SCALE = 10;
 const OVERLAP = .4;
 const TEAMS = [
@@ -127,6 +128,7 @@ let powerUps = [];
 let mops = [];
 let cheerTimer = 0;
 let lastCountdown = 0;
+let ringUntil = 0;
 const positions = new Map();
 const dusted = new Set();
 
@@ -154,6 +156,7 @@ connection.on("state", next => {
 
 connection.on("round", ({ start, history }) => {
   playback.reset();
+  ringUntil = 0;
   trails.clearRect(0, 0, 1200, 800);
   positions.clear();
   dusted.clear();
@@ -170,6 +173,7 @@ connection.on("powerUps", next => playback.addEvent(() => {
     const { label, text } = POWER_UPS[taken.kind];
     showCheer(`${label}! ${text}`);
   }
+  if (taken?.kind === RELOCATION_KIND && state?.phase === "Playing") ringUntil = performance.now() + RING_MS;
   powerUps = next;
 }));
 
@@ -494,7 +498,7 @@ function drawHeads(now) {
       paintTrail(heads, trailTexture(player.id, effects), position, { x: headX, y: headY }, radius, travelled + lead);
     }
     drawHead(heads, skinOf(player.id).colors, headX, headY, angle, radius + 1);
-    if (player.id === myId && player.alive) drawMyRing(headX, headY, radius + 7, counting ? now : 0);
+    if (player.id === myId && player.alive && (counting || now < ringUntil)) drawMyRing(headX, headY, radius + 7, now);
     heads.strokeStyle = heads.fillStyle = colorOf(player.id);
 
     if (player.alive && effects) {
@@ -549,21 +553,19 @@ function drawHead(context, [color, accent], x, y, angle, radius) {
   context.restore();
 }
 
-function drawMyRing(x, y, radius, pulseAt) {
+function drawMyRing(x, y, radius, now) {
+  const age = now / 900 % 1;
   heads.save();
   heads.strokeStyle = "#fff";
   heads.lineWidth = 2.5;
   heads.beginPath();
   heads.arc(x, y, radius, 0, Math.PI * 2);
   heads.stroke();
-  if (pulseAt) {
-    const age = pulseAt / 900 % 1;
-    heads.globalAlpha = 1 - age;
-    heads.lineWidth = 4;
-    heads.beginPath();
-    heads.arc(x, y, radius + age * 40, 0, Math.PI * 2);
-    heads.stroke();
-  }
+  heads.globalAlpha = 1 - age;
+  heads.lineWidth = 4;
+  heads.beginPath();
+  heads.arc(x, y, radius + age * 40, 0, Math.PI * 2);
+  heads.stroke();
   heads.restore();
 }
 
