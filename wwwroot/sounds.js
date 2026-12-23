@@ -87,9 +87,7 @@
       tone("triangle", [311, 98], { length: 0.34, volume: 0.24 });
     },
     snap() {
-      noise({ length: 0.05, volume: 1, attack: 0.001, filter: "bandpass", cutoff: 2400 });
-      tone("triangle", [1900, 700], { length: 0.06, volume: 0.6, attack: 0.001 });
-      noise({ at: 0.15, length: 1.9, volume: 0.22, attack: 0.5, release: 1.2, filter: "bandpass", cutoff: 3200 });
+      playClip("snap", { length: 3.1, volume: 1, release: 0.05 });
     },
     drill() {
       for (const [at, length] of [[0, 0.8], [0.95, 0.5], [1.6, 1.3]]) {
@@ -220,6 +218,7 @@
       loadClip("leftHandTraffic", "leftHandTraffic.m4a");
       loadClip("radomLady", "radomLady.m4a");
       loadClip("captcha", "captcha.m4a");
+      loadClip("snap", "snap.m4a");
       loadClip("polsat", "polsat.m4a");
       loadClip("gurom", "gurom.m4a");
       Promise.all([loadClip("czesio", "czesio.m4a"), context.resume()]).then(() => playSound("hello"), () => {});
