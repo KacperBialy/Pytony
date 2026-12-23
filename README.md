@@ -30,7 +30,7 @@ The in-game names are in Polish, because that is half the fun.
 | Pendolino | You speed through every line |
 | L4 (sick leave) | You slow down |
 | 800+ (child benefit) | Three more power-ups appear |
-| Woźny (janitor) | A mop wipes a strip of the board |
+| Pacman | He eats a strip of the board |
 | Schengen | Walls stop existing, you come out on the other side |
 | Drzemka (nap) | You stop for a moment and nothing can hurt you |
 | Dresik (tracksuit) | You go faster and shoulder through the first line |
@@ -52,6 +52,7 @@ The in-game names are in Polish, because that is half the fun.
 | Wiertarka (drill) | Their screen shakes |
 | Paśnik (feeder) | They get fat |
 | Captcha | A captcha covers part of their board until they solve it |
+| Pies ogrodnika (dog in the manger) | They can't pick up power-ups |
 
 **Purple: affects everyone**
 

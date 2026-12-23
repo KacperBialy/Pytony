@@ -27,7 +27,7 @@ const POWER_UPS = [
   { label: "Pendolino", text: "Pędzisz przez wszystkie linie!", fill: "M1 17V7.5h11c5.5 0 9 3.5 11 9.5zM14 9.7v3.6h5.2C17.8 11.2 16 10 14 9.7zM3.3 9.7h3v3.3h-3zM8.3 9.7h3v3.3h-3zM1 19h22v2.4H1z" },
   { label: "L4", text: "Zwolnienie lekarskie, czyli zwalniasz!", glyph: "L4", size: 17 },
   { label: "800+", text: "Trzy nowe power-upy na planszy!", glyph: "800+", size: 11.5 },
-  { label: "Woźny", text: "Uwaga, ślisko! Mop zmywa pas planszy!", fill: "M8.2 9.8 14.8 15.3 12.8 17.8 6.2 12.3zM5.2 13.4 11.8 18.9 8 23.6.8 17.6z", line: "M21 2 11.5 13", width: 2.8 },
+  { label: "Pacman", text: "Waka waka! Pacman zjada pas planszy!", fill: "M10 12 18.2 6.3a10 10 0 1 0 0 11.4zM15.8 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM20.4 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0z" },
   { label: "Schengen", text: "Granice otwarte, ściany nie istnieją!", fill: stars },
   { label: "Drzemka", text: "Śpisz i nic Cię nie rusza!", glyph: "Zzz", size: 13 },
   { label: "Dresik", text: "Szybki jesteś! Pierwszą linię bierzesz z bara!", fill: "M1.5 20 6.5 4h4L5.5 20zM8 20 13 4h4L12 20zM14.5 20 19.5 4h4L18.5 20z" },
@@ -38,7 +38,7 @@ const POWER_UPS = [
   { label: "RODO", text: "Szanujemy Twoją prywatność!", fill: "M12 1.5a10.5 10.5 0 1 0 10.5 10.5a4 4 0 0 1-4.6-3.6A4.5 4.5 0 0 1 12 1.5zM6 9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM7 16a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM13.5 15.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0z" },
   { label: "Nokia 3310", text: "Skręcasz tylko o 90 stopni!", fill: "M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM7.4 4v7h9.2V4zM7.4 13.3h2.3v2.1H7.4zM10.85 13.3h2.3v2.1h-2.3zM14.3 13.3h2.3v2.1h-2.3zM7.4 17.3h2.3v2.1H7.4zM10.85 17.3h2.3v2.1h-2.3zM14.3 17.3h2.3v2.1h-2.3z" },
   { label: "Blackout", text: "Ciemność! Widzisz tylko okolicę!", fill: "M8.5 10.5h7v12h-7zM12 1c2.6 3 3.3 4.5 3.3 5.7a3.3 3.3 0 0 1-6.6 0C8.7 5.5 9.4 4 12 1z" },
-  { label: "Polskie drogi", text: "Dziura na dziurze w Twojej linii!", fill: "M7.5 1h9L23 23H1zM10.9 2.8h2.2v3.4h-2.2zM6.8 11.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM12.8 14a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0zM5.5 19a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z" },
+  { label: "Polskie drogi", text: "Twoja linia ma dziury, inni mogą przez nią przejechać!", fill: "M7.5 1h9L23 23H1zM10.9 2.8h2.2v3.4h-2.2zM6.8 11.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM12.8 14a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0zM5.5 19a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z" },
   { label: "Anglik", text: "Ruch jak w Anglii! Lewo to prawo, prawo to lewo!", fill: "M1 8l7-6.5V6h14v4H8v4.5zM23 16l-7 6.5V18H2v-4h14V9.5z" },
   { label: "Wiertarka", text: "Niedziela, 7 rano, a sąsiad wierci!", fill: "M1 4h13.5v8.5H11L12 22H5.5L4.5 12.5H1zM15.5 5.7h3v5h-3zM19 7.3h4.5v1.8H19z" },
   { label: "Paśnik", text: "Tuczysz się! Gruba linia, ciasne przejścia!", fill: "M3 13.5a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM3 2 9.3 3.2 3.2 8.6zM21 2 14.7 3.2 20.8 8.6zM7.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM14.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM7.8 16.2a4.2 3 0 1 0 8.4 0a4.2 3 0 1 0-8.4 0zM9.4 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0zM12.6 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0z" },
@@ -46,12 +46,14 @@ const POWER_UPS = [
   { label: "Baba z Radomia", text: "Chytra baba wyniosła wszystkie szlaczki drużyny!", fill: "M3 9h18l-1.6 13.5H4.6z", line: "M7.5 10V6.5a4.5 4.5 0 0 1 9 0V10", width: 2.2 },
   { label: "Przeprowadzka", text: "Wszyscy zamieniają się miejscami!", fill: "M12 1.5 1 11.5h3.5V22h5.3v-6.5h4.4V22h5.3V11.5H23z" },
   { label: "Captcha", text: "Udowodnij, że nie jesteś wężem!", line: "M20 12v8.5H3.5V4H15M8 11l4 4.5L22 4", width: 2.8 },
+  { label: "Pies ogrodnika", text: "Sam nie zje i Tobie power-upa nie da!", fill: "M5.6 3.5C2 3 .6 6.5.8 11c.1 3.2 1 5.5 2.5 5.5s2-2.5 2-5.5zM18.4 3.5C22 3 23.4 6.5 23.2 11c-.1 3.2-1 5.5-2.5 5.5s-2-2.5-2-5.5zM7.2 3h9.6c.8 3 1.1 6.5 1.1 10 0 5.5-2.2 9.5-5.9 9.5S6.1 18.5 6.1 13c0-3.5.3-7 1.1-10zM8 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM13.2 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM9.4 15.5a2.6 1.8 0 1 0 5.2 0a2.6 1.8 0 1 0-5.2 0z" },
 ];
 const CHILD_BENEFIT_KIND = 3;
 const PIG_KIND = 18;
 const SNAP_KIND = 19;
 const RADOM_LADY_KIND = 20;
 const RELOCATION_KIND = 21;
+const DOG_KIND = 23;
 const PICKUP_SOUNDS = {
   0: "kebab",
   2: "sickLeave",
@@ -70,6 +72,7 @@ const PICKUP_SOUNDS = {
   [RADOM_LADY_KIND]: "radomLady",
   [RELOCATION_KIND]: "relocation",
   22: "captcha",
+  [DOG_KIND]: "dogInTheManger",
 };
 const categoryOf = kind => [SNAP_KIND, RELOCATION_KIND].includes(kind) ? "neutral" : kind < 10 || kind === RADOM_LADY_KIND ? "good" : "bad";
 const SHAPES = {
@@ -501,7 +504,7 @@ function drawHeads(now) {
 
   heads.textAlign = "center";
   for (const powerUp of powerUps) drawPowerUp(powerUp);
-  if (state.phase === "Playing" && mops.length > 0) drawMops();
+  if (state.phase === "Playing" && mops.length > 0) drawPacmen(now);
 
   let myDarkHead = null;
   const secondsAhead = state.phase === "Playing" ? Math.min(now - lastTickAt, 50) / 1000 : 0;
@@ -602,11 +605,15 @@ function drawTail(position, texture) {
   heads.globalAlpha = 1;
 }
 
-function drawMops() {
+function drawPacmen(now) {
+  const mouth = .08 + Math.abs(Math.sin(now / 110)) * .65;
+  heads.fillStyle = "#ffe100";
   for (const [x, y] of mops) {
-    heads.fillStyle = "#9bd8ff";
-    heads.fillRect(x, y - MOP_HEIGHT / 2, MOP_STEP, MOP_HEIGHT);
-    drawIcon(4, x + 34, y, 2);
+    const centerX = x + MOP_STEP / 2;
+    heads.beginPath();
+    heads.moveTo(centerX, y);
+    heads.arc(centerX, y, MOP_HEIGHT / 2, mouth, -mouth);
+    heads.fill();
   }
 }
 

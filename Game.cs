@@ -68,7 +68,8 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.LeftHandTraffic] = 4,
         [PowerUpKind.Drill] = 5,
         [PowerUpKind.Pig] = 6,
-        [PowerUpKind.Captcha] = 10
+        [PowerUpKind.Captcha] = 10,
+        [PowerUpKind.DogInTheManger] = 5
     };
 
     private readonly Lock _lock = new();
@@ -552,7 +553,7 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
     {
         var changed = false;
 
-        foreach (var player in _players.Where(p => p.Alive))
+        foreach (var player in _players.Where(p => p.Alive && !Has(p, PowerUpKind.DogInTheManger)))
         foreach (var powerUp in _powerUps.Where(u => IsTouching(player, u)).ToList())
         {
             _powerUps.Remove(powerUp);

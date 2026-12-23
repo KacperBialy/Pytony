@@ -24,7 +24,8 @@ public enum PowerUpKind
     Snap,
     RadomLady,
     Relocation,
-    Captcha
+    Captcha,
+    DogInTheManger
 }
 
 public class Mop(int y)

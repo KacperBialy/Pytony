@@ -267,7 +267,12 @@ aside footer { display: flex; align-items: center; justify-content: space-betwee
 .full {
   --wall: max(2px, .2rem);
   main { padding: 0; align-items: center; justify-content: center; }
-  aside { display: none; }
+  aside { display: contents; }
+  aside > :not(#actions), #actions > :not(#mute, #volume) { display: none; }
+  #actions { position: fixed; top: 3.8rem; right: .6rem; z-index: 1; width: 2.7rem; flex-direction: column; align-items: center; opacity: .6; }
+  #actions:is(:hover, :focus-within) { opacity: 1; }
+  #mute { width: 100%; min-height: 2.7rem; }
+  #volume { flex: none; width: 1.5rem; min-width: 0; height: 7rem; writing-mode: vertical-lr; direction: rtl; }
   #arena { width: min(100vw - var(--wall) * 2, (100dvh - var(--wall) * 2) * 1.5); }
   #exit-full { display: block; position: fixed; top: .6rem; right: .6rem; padding: .6rem; opacity: .6; }
 }
