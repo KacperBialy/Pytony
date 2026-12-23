@@ -200,7 +200,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 #stop { flex: 1 0 100%; }
 #mute, #full { flex: none; width: 2.8rem; min-height: 2.4rem; padding: 0; }
-#full { margin-left: auto; }
+#volume { flex: 1 1 3rem; width: 0; min-width: 3rem; padding: 0; accent-color: var(--accent); }
 #full svg, #exit-full svg { display: block; width: 1.4rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; }
 #exit-full { display: none; }
 

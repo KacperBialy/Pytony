@@ -7,6 +7,10 @@
   const clips = {};
   const clipSources = {};
   let muted = false;
+  let master = null;
+  let volume = 1;
+
+  const masterGain = () => 0.4 * volume ** 2;
 
   function play(source, { at = 0, length, volume, attack = 0.005, release, filter, cutoff }) {
     const start = context.currentTime + at;
@@ -190,8 +194,8 @@
       limiter.ratio.value = 20;
       limiter.attack.value = 0.002;
       limiter.release.value = 0.15;
-      const master = context.createGain();
-      master.gain.value = 0.4;
+      master = context.createGain();
+      master.gain.value = masterGain();
       limiter.connect(master).connect(context.destination);
       output = limiter;
       noiseBuffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
@@ -228,6 +232,11 @@
 
   globalThis.playSound = name => {
     if (!muted && context?.state === "running") sounds[name]?.();
+  };
+
+  globalThis.setSoundVolume = value => {
+    volume = value;
+    if (master) master.gain.value = masterGain();
   };
 
   globalThis.setSoundMuted = value => {

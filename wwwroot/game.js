@@ -494,6 +494,7 @@ function drawHeads(now) {
       paintTrail(heads, trailTexture(player.id, effects), position, { x: headX, y: headY }, radius, travelled + lead);
     }
     drawHead(heads, skinOf(player.id).colors, headX, headY, angle, radius + 1);
+    if (player.id === myId && player.alive) drawMyRing(headX, headY, radius + 7, counting ? now : 0);
     heads.strokeStyle = heads.fillStyle = colorOf(player.id);
 
     if (player.alive && effects) {
@@ -546,6 +547,24 @@ function drawHead(context, [color, accent], x, y, angle, radius) {
     circle(.45, side, .19, "#111111");
   }
   context.restore();
+}
+
+function drawMyRing(x, y, radius, pulseAt) {
+  heads.save();
+  heads.strokeStyle = "#fff";
+  heads.lineWidth = 2.5;
+  heads.beginPath();
+  heads.arc(x, y, radius, 0, Math.PI * 2);
+  heads.stroke();
+  if (pulseAt) {
+    const age = pulseAt / 900 % 1;
+    heads.globalAlpha = 1 - age;
+    heads.lineWidth = 4;
+    heads.beginPath();
+    heads.arc(x, y, radius + age * 40, 0, Math.PI * 2);
+    heads.stroke();
+  }
+  heads.restore();
 }
 
 function drawTail(position, texture) {
@@ -700,6 +719,17 @@ $("mute").onclick = () => {
   document.activeElement.blur();
 };
 applyMute();
+
+$("volume").value = localStorage.volume ?? 100;
+setSoundVolume($("volume").value / 100);
+$("volume").oninput = () => {
+  localStorage.volume = $("volume").value;
+  localStorage.muted = "0";
+  setSoundVolume($("volume").value / 100);
+  applyMute();
+};
+$("volume").onchange = () => playSound("goodPowerUp");
+$("volume").onpointerup = () => $("volume").blur();
 
 function applyLightMode() {
   resizeCanvases();
