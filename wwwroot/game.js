@@ -203,7 +203,7 @@ function turnToDust(moves, wiped, now) {
     x: x / 10,
     y: y / 10,
     radius: (radius + 1) * 1.12,
-    draw: (context, atX, atY) => drawHead(context, skinOf(id).colors, atX, atY, angle / 1000, radius + 1),
+    draw: (context, atX, atY) => drawHead(context, headColors(id), atX, atY, angle / 1000, radius + 1),
   }));
   dust.scatter(trails.canvas, wiped, victims, now, lightMode);
 }
@@ -290,9 +290,22 @@ function skinOf(id) {
   return SKINS[state.players.find(p => p.id === id)?.skin ?? id - 1];
 }
 
+function teamColor(id) {
+  return TEAMS[state.players.find(p => p.id === id)?.team ?? 0].shades[0];
+}
+
+function textureOf(skin, id) {
+  return state.teamMode ? SKINS.withEdges(skin, teamColor(id)) : skin.texture;
+}
+
+function headColors(id) {
+  const { colors } = skinOf(id);
+  return state.teamMode ? [colors[0], teamColor(id)] : colors;
+}
+
 function trailTexture(id, effects) {
   if (effects & TRACKSUIT) return SKINS.plain(colorOf(id), true);
-  return state.teamMode ? SKINS.plain(colorOf(id), false) : skinOf(id).texture;
+  return textureOf(skinOf(id), id);
 }
 
 function paintTrail(context, texture, from, to, radius, travelled, capped) {
@@ -338,7 +351,13 @@ function paintPile(x, y, id, angle) {
   trails.restore();
 }
 
+const previews = new Map();
 function preview(texture, length, vertical) {
+  if (!previews.has(texture)) previews.set(texture, {});
+  return previews.get(texture)[length] ??= drawPreview(texture, length, vertical);
+}
+
+function drawPreview(texture, length, vertical) {
   const canvas = document.createElement("canvas");
   canvas.width = vertical ? TEXTURE_WIDTH : length;
   canvas.height = vertical ? length : TEXTURE_WIDTH;
@@ -401,6 +420,7 @@ function render() {
     const owner = state.players.find(p => p.skin === skin);
     button.classList.toggle("on", !!owner && owner === me);
     button.disabled = !!owner && owner !== me;
+    if (inLobby && me) button.style.backgroundImage = preview(textureOf(SKINS[skin], myId), 320, false);
     const { name, emoji = "" } = SKINS[skin];
     button.title = owner && owner !== me ? `${name}: ${owner.name}` : name;
     if (owner && owner === me) $("skin-name").textContent = `${emoji} ${name}`;
@@ -423,7 +443,8 @@ function render() {
 function scoreRows() {
   const byScore = (a, b) => b.score - a.score;
   const playerRow = player => {
-    const { emoji, stripe } = skinOf(player.id);
+    const { emoji } = skinOf(player.id);
+    const stripe = preview(textureOf(skinOf(player.id), player.id), 280, true);
     const row = scoreRow(emoji ? `${emoji} ${player.name}` : player.name, player.score, colorOf(player.id), stripe);
     const isOut = state.phase !== "Lobby" && !player.alive;
     row.classList.toggle("out", isOut || !player.connected);
@@ -497,7 +518,7 @@ function drawHeads(now) {
     if (drawing && lead > 0) {
       paintTrail(heads, trailTexture(player.id, effects), position, { x: headX, y: headY }, radius, travelled + lead);
     }
-    drawHead(heads, skinOf(player.id).colors, headX, headY, angle, radius + 1);
+    drawHead(heads, headColors(player.id), headX, headY, angle, radius + 1);
     if (player.id === myId && player.alive && (counting || now < ringUntil)) drawMyRing(headX, headY, radius + 7, now);
     heads.strokeStyle = heads.fillStyle = colorOf(player.id);
 
@@ -822,7 +843,6 @@ for (const count of [2, 3, 4]) {
 }
 
 SKINS.forEach((skin, index) => {
-  skin.stripe = preview(skin.texture, 280, true);
   const button = document.createElement("button");
   button.setAttribute("aria-label", skin.name);
   button.style.backgroundImage = preview(skin.texture, 320, false);

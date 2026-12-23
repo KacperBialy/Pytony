@@ -441,5 +441,20 @@ const SKINS = (() => {
     }
     return plain.get(key);
   };
+
+  const EDGE = 20;
+  const edged = new Map();
+  skins.withEdges = (skin, color) => {
+    const key = skin.name + color;
+    if (!edged.has(key)) {
+      edged.set(key, paint(c => {
+        c.drawImage(skin.texture, 0, EDGE, L, W - EDGE * 2);
+        c.fillStyle = color;
+        c.fillRect(0, 0, L, EDGE);
+        c.fillRect(0, W - EDGE, L, EDGE);
+      }));
+    }
+    return edged.get(key);
+  };
   return skins;
 })();
