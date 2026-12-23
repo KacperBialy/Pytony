@@ -174,7 +174,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #scores {
   --lines: var(--rows);
   flex: 0 1 calc(var(--lines) * 2.8rem);
-  min-height: calc(var(--lines) * 11px);
+  min-height: calc(var(--lines) * 1.15rem);
   container-type: size;
   list-style: none;
   padding: 0;
@@ -204,17 +204,22 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #full svg, #exit-full svg { display: block; width: 1.4rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; }
 #exit-full { display: none; }
 
+aside footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+#install { padding: .3rem .6rem; font-size: .85rem; }
+.in-game .help, .in-game #install { display: none; }
+
 #legend { margin-top: auto; display: grid; gap: .5rem; }
 #legend h3 { margin-bottom: .3rem; color: var(--text); font-size: .85rem; }
 #legend ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(11, 1fr); gap: .3rem; }
 #legend svg { display: block; width: 100%; max-width: 1.8rem; }
 #legend span { display: none; }
 
-@media (orientation: landscape) {
-  #scores:not(.many) ~ #legend { grid-template-columns: 1fr 1fr; gap: .6rem; }
-  #scores:not(.many) ~ #legend ul { grid-template-columns: 1fr; gap: .25rem; }
+@media (orientation: landscape) and (min-height: 700px) {
+  #scores:not(.many) ~ #legend { grid-template: auto 1fr / 1fr 1fr; gap: .6rem; }
+  #scores:not(.many) ~ #legend section:first-child { grid-row: span 2; }
+  #scores:not(.many) ~ #legend ul { grid-template-columns: 1fr; gap: .15rem; }
   #scores:not(.many) ~ #legend li { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
-  #scores:not(.many) ~ #legend svg { flex: none; width: 1.7rem; }
+  #scores:not(.many) ~ #legend svg { flex: none; width: 1.4rem; }
   #scores:not(.many) ~ #legend span { display: inline; }
 }
 
@@ -224,6 +229,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
   #arena:has(.panel:not([hidden])) { aspect-ratio: auto; min-height: 62vw; display: grid; }
   aside { width: 100%; flex: 1; min-height: 0; }
   #scores.many { --lines: round(up, var(--rows) / 2, 1); columns: 2; column-gap: 1.2rem; }
+}
+
+@media (max-height: 480px), (orientation: portrait) {
+  #scores { min-height: calc(var(--lines) * 11px); }
 }
 
 @media (max-height: 660px) {

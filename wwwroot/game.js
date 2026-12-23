@@ -371,6 +371,7 @@ function render() {
   $("join").hidden = myId !== 0;
   $("lobby").hidden = myId === 0 || !inLobby;
   $("stop").hidden = !isHost || inLobby;
+  document.body.classList.toggle("in-game", !inLobby);
 
   $("lobby-title").textContent = state.banner || "Curves";
   $("mode-solo").classList.toggle("on", !state.teamMode);
