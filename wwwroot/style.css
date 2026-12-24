@@ -147,6 +147,9 @@ button:disabled { cursor: default; opacity: .5; }
 
 .switch, #teams { display: flex; gap: .4rem; }
 .switch button.on { background: var(--text); color: var(--bg); opacity: 1; }
+#bots { display: flex; align-items: center; gap: .4rem; }
+#bots b { min-width: 2ch; text-align: center; }
+#bots button { width: 2.4rem; padding-inline: 0; }
 #light { flex: none; }
 #light.on { background: #1f9a45; border-color: #1f9a45; font-weight: 800; }
 #teams button { width: 2.2rem; height: 2.2rem; padding: 0; background: var(--color); border: 3px solid var(--surface); }
@@ -261,7 +264,7 @@ aside footer { display: flex; align-items: center; justify-content: space-betwee
 
 @media (max-width: 720px) and (orientation: portrait) {
   .panel { position: relative; margin: .8rem auto 3rem; align-self: center; }
-  #team-row { grid-column: 1 / -1; }
+  #team-row, #bot-level-row { grid-column: 1 / -1; }
 }
 
 .full {

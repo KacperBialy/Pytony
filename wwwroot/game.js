@@ -404,6 +404,15 @@ function render() {
   $("mode-teams").classList.toggle("on", state.teamMode);
   $("team-row").hidden = !state.teamMode;
   $("team-count-row").hidden = !state.teamMode || state.teamCount === undefined;
+  $("bots-row").hidden = state.bots === undefined;
+  $("bot-level-row").hidden = !state.bots;
+  $("bots-count").textContent = state.bots;
+  $("bots-fewer").disabled = !isHost || state.bots === 0;
+  $("bots-more").disabled = !isHost || state.bots >= state.maxBots;
+  [...$("bot-level").children].forEach((button, level) => {
+    button.classList.toggle("on", level === state.botLevel);
+    button.disabled = !isHost;
+  });
   $("skin-row").hidden = me?.skin === undefined;
   $("power-ups-row").hidden = state.powerUps === undefined;
   $("power-ups").checked = !!state.powerUps;
@@ -422,7 +431,7 @@ function render() {
   [...$("skins").children].forEach((button, skin) => {
     const owner = state.players.find(p => p.skin === skin);
     button.classList.toggle("on", !!owner && owner === me);
-    button.disabled = !!owner && owner !== me;
+    button.disabled = !!owner && owner !== me && !owner.isBot;
     if (inLobby && me) button.style.backgroundImage = preview(textureOf(SKINS[skin], myId), 320, false);
     const { name, emoji = "" } = SKINS[skin];
     button.title = owner && owner !== me ? `${name}: ${owner.name}` : name;
@@ -849,6 +858,13 @@ for (const count of [2, 3, 4]) {
   $("team-count").append(button);
 }
 
+["Easy", "Normal", "Hard"].forEach((name, level) => {
+  const button = document.createElement("button");
+  button.textContent = name;
+  button.onclick = () => connection.send("SetBotLevel", level);
+  $("bot-level").append(button);
+});
+
 SKINS.forEach((skin, index) => {
   const button = document.createElement("button");
   button.setAttribute("aria-label", skin.name);
@@ -890,6 +906,8 @@ $("join").onsubmit = event => {
 };
 $("mode-solo").onclick = () => connection.send("SetTeamMode", false);
 $("mode-teams").onclick = () => connection.send("SetTeamMode", true);
+$("bots-fewer").onclick = () => connection.send("SetBots", state.bots - 1);
+$("bots-more").onclick = () => connection.send("SetBots", state.bots + 1);
 $("power-ups").onchange = event => connection.send("SetPowerUps", event.target.checked);
 $("target").onchange = event => connection.send("SetTarget", Math.round(event.target.valueAsNumber) || 20);
 $("start").onclick = () => {
