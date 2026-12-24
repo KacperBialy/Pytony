@@ -5,7 +5,7 @@ namespace Curves;
 
 public enum Phase { Lobby, Countdown, Playing, RoundEnd }
 
-public class Game(IHubContext<GameHub> hub) : BackgroundService
+public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 {
     private const int Width = 1200;
     private const int Height = 800;
@@ -139,17 +139,20 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
             var player = _players.FirstOrDefault(p => p.Token == token || p.ConnectionId == connectionId);
             if (player == null)
             {
-                var id = Enumerable.Range(1, MaxPlayers).FirstOrDefault(i => _players.All(p => p.Id != i));
-                if (id == 0)
+                if (_players.Count == MaxPlayers && _players.FindLast(p => p.IsBot && (!p.Alive || _phase == Phase.RoundEnd)) is { } bot)
+                    _players.Remove(bot);
+                if (_players.Count == MaxPlayers)
                     return 0;
 
-                player = new Player { Id = id, Token = token, Team = SmallestTeam(), Skin = FirstFreeSkin() };
+                player = new Player { Id = FreeId(), Token = token, Team = SmallestTeam(), Skin = FirstFreeSkin() };
                 _players.Add(player);
             }
 
             name = name.Trim();
             player.Name = name.Length == 0 ? $"Player {player.Id}" : name[..Math.Min(name.Length, 16)];
             player.ConnectionId = connectionId;
+            if (_phase == Phase.Lobby)
+                SyncBots();
             SendState();
             return player.Id;
         }
@@ -167,7 +170,10 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
             player.Turn = 0;
 
             if (_phase == Phase.Lobby)
+            {
                 _players.Remove(player);
+                SyncBots();
+            }
             else if (Host == null)
                 BackToLobby("");
             else if (_phase == Phase.Playing && player.Alive)
@@ -212,6 +218,7 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
                 return;
 
             player.Team = team;
+            BalanceBots();
             SendState();
         }
     }
@@ -220,10 +227,13 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
     {
         lock (_lock)
         {
-            if (_phase != Phase.Lobby || skin is < 0 or >= SkinCount || _players.Any(p => p.Skin == skin)
+            var owner = _players.FirstOrDefault(p => p.Skin == skin);
+            if (_phase != Phase.Lobby || skin is < 0 or >= SkinCount || owner is { IsBot: false }
                 || Find(connectionId) is not { } player)
                 return;
 
+            if (owner != null)
+                owner.Skin = player.Skin;
             player.Skin = skin;
             SendState();
         }
@@ -249,9 +259,11 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
                 return;
 
             _teamCount = count;
-            for (var i = 0; i < _players.Count; i++)
-                _players[i].Team = i % count;
+            var humans = _players.Where(p => !p.IsBot).ToList();
+            for (var i = 0; i < humans.Count; i++)
+                humans[i].Team = i % count;
 
+            BalanceBots();
             SendState();
         }
     }
@@ -316,6 +328,8 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
 
     private string SideName(Player player) => _teamMode ? $"{TeamNames[player.Team]} team" : player.Name;
 
+    private int FreeId() => Enumerable.Range(1, MaxPlayers).First(id => _players.All(p => p.Id != id));
+
     private int FirstFreeSkin() =>
         Enumerable.Range(0, SkinCount).First(skin => _players.All(p => p.Skin != skin));
 
@@ -358,7 +372,7 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
 
         foreach (var player in _players)
         {
-            player.InRound = player.Alive = player.ConnectionId != null;
+            player.InRound = player.Alive = player.IsPresent;
         }
 
         var spawned = new List<Player>();
@@ -403,6 +417,7 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
     {
         _tick++;
         var alive = _players.Where(p => p.Alive).ToList();
+        SteerBots(alive);
 
         foreach (var player in alive)
         {
@@ -801,12 +816,14 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
             survivor.Score += crashed.Count(p => Side(p) != Side(survivor));
 
         var sidesLeft = _players.Where(p => p.Alive).GroupBy(Side).ToList();
-        if (sidesLeft.Count > (_sidesAtStart > 1 ? 1 : 0))
+        var onlyBotsLeft = !sidesLeft.Any(side => _players.Any(p => !p.IsBot && Side(p) == side.Key));
+        if (sidesLeft.Count > (_sidesAtStart > 1 ? 1 : 0) && !onlyBotsLeft)
             return;
 
         _phase = Phase.RoundEnd;
         _phaseTicksLeft = RoundEndTicks;
         _banner = sidesLeft.Count == 1 ? $"{SideName(sidesLeft[0].First())} wins the round"
+            : sidesLeft.Count > 1 ? "Bots win the round"
             : _sidesAtStart > 1 ? "Draw" : "Crashed";
     }
 
@@ -832,7 +849,8 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
     {
         _phase = Phase.Lobby;
         _banner = banner;
-        _players.RemoveAll(p => p.ConnectionId == null);
+        _players.RemoveAll(p => !p.IsPresent);
+        SyncBots();
 
         foreach (var player in _players)
             player.InRound = player.Alive = false;
@@ -893,6 +911,9 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
         teamCount = _teamCount,
         target = _target,
         powerUps = _powerUpsEnabled,
+        bots = _players.Count(p => p.IsBot),
+        maxBots = MaxPlayers - _players.Count(p => !p.IsBot),
+        botLevel = (int)_botLevel,
         banner = _banner,
         round = _round,
         startsInMs = _phase == Phase.Countdown ? _phaseTicksLeft * 1000 / TicksPerSecond : 0,
@@ -906,7 +927,8 @@ public class Game(IHubContext<GameHub> hub) : BackgroundService
             score = p.Score,
             alive = p.Alive,
             inRound = p.InRound,
-            connected = p.ConnectionId != null
+            connected = p.IsPresent,
+            isBot = p.IsBot
         }).ToArray()
     };
 

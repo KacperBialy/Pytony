@@ -5,6 +5,8 @@ public class Player
     public required int Id { get; init; }
     public required string Token { get; init; }
     public string? ConnectionId { get; set; }
+    public bool IsBot { get; init; }
+    public bool IsPresent => IsBot || ConnectionId != null;
     public string Name { get; set; } = "";
     public int Team { get; set; }
     public int Skin { get; set; }
