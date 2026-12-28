@@ -1,0 +1,119 @@
+// What each power-up does and for how long, in the order of POWER_UPS. Seconds match EffectSeconds in Game.cs.
+const EFFECTS = [
+  { effect: "Robisz się gruby i przebijasz się przez linie i ściany.", seconds: 5 },
+  { effect: "Jedziesz dużo szybciej, przenikasz przez linie i nie zostawiasz własnej.", seconds: 3 },
+  { effect: "Jedziesz wolniej, więc łatwiej manewrować.", seconds: 5 },
+  { effect: "Na planszy pojawiają się trzy nowe power-upy." },
+  { effect: "Pacman przejeżdża przez całą szerokość planszy i zjada linie na tej wysokości." },
+  { effect: "Ściany nie zabijają: wyjeżdżasz po drugiej stronie planszy.", seconds: 8 },
+  { effect: "Stoisz w miejscu i nic nie może Cię zabić.", seconds: 3 },
+  { effect: "Jedziesz szybciej i przebijasz pierwszą linię, w którą wjedziesz.", seconds: 5 },
+  { effect: "Jedziesz o połowę wolniej i rozpychasz linie na boki.", seconds: 6 },
+  { effect: "Wpadasz w jedną dziurę i wypadasz drugą." },
+  { effect: "Buja nimi na boki, trudno jechać prosto.", seconds: 6 },
+  { effect: "Skręcają bardzo szeroko, jak ciężarówka.", seconds: 5 },
+  { effect: "Nie mogą skręcać, dopóki nie zaakceptują ciasteczek.", seconds: 6, atMost: true },
+  { effect: "Skręcają tylko pod kątem 90 stopni.", seconds: 5 },
+  { effect: "Widzą tylko to, co jest tuż obok nich.", seconds: 5 },
+  { effect: "Ich linie mają pełno dziur, przez które można przejechać.", seconds: 6 },
+  { effect: "Lewo i prawo zamieniają się miejscami.", seconds: 4 },
+  { effect: "Trzęsie im się cały ekran.", seconds: 5 },
+  { effect: "Robią się grubi i trudniej im się przecisnąć.", seconds: 6 },
+  { effect: "Losowa połowa żywych graczy ginie razem ze swoimi liniami. Ty też możesz." },
+  { effect: "Znikają wszystkie Twoje linie, a w drużynach także linie drużyny." },
+  { effect: "Wszyscy żywi gracze losowo zamieniają się miejscami." },
+  { effect: "Captcha zasłania im część planszy, dopóki jej nie rozwiążą.", seconds: 10, atMost: true },
+  { effect: "Nie mogą zbierać power-upów.", seconds: 5 },
+];
+const TARGETS = { good: "Dla Ciebie", bad: "Na przeciwników", neutral: "Dla wszystkich" };
+const HOVER_RADIUS = 24;
+const IDLE_MOUSE_MS = 4000;
+const TOOLTIP_GAP = 8;
+
+const tooltip = document.createElement("div");
+tooltip.id = "tooltip";
+tooltip.setAttribute("role", "tooltip");
+tooltip.hidden = true;
+const tooltipParts = Object.fromEntries(["b", "small", "p"].map(tag => [tag, document.createElement(tag)]));
+tooltip.append(...Object.values(tooltipParts));
+document.body.append(tooltip);
+
+let mouse = null;
+let tooltipKind = null;
+
+function describe(kind) {
+  const { effect, seconds, atMost } = EFFECTS[kind];
+  return seconds ? `${effect} Trwa ${atMost ? "najwyżej " : ""}${seconds} s.` : effect;
+}
+
+// Only timed effects are shared with the team, the instant ones happen once.
+function targetOf(kind) {
+  const side = categoryOf(kind);
+  return side === "good" && state?.teamMode && EFFECTS[kind].seconds ? "Dla Twojej drużyny" : TARGETS[side];
+}
+
+[["good", "legend-good"], ["bad", "legend-bad"], ["neutral", "legend-neutral"]].forEach(([side, list]) => {
+  const kinds = [...POWER_UPS.keys()].filter(kind => categoryOf(kind) === side);
+  [...$(list).children].forEach((row, i) => {
+    row.dataset.kind = kinds[i];
+    row.removeAttribute("title");
+    row.setAttribute("aria-label", `${POWER_UPS[kinds[i]].label}: ${describe(kinds[i])}`);
+  });
+});
+
+function hoveredPowerUp(now) {
+  if (!mouse) return null;
+
+  const row = mouse.target.closest?.("#legend li");
+  if (row) return { kind: Number(row.dataset.kind), box: row.getBoundingClientRect() };
+
+  // A mouse left lying on the board must not cover it when a power-up appears under it.
+  if (mouse.target !== heads.canvas || !state || state.phase === "Lobby" || now - mouse.movedAt > IDLE_MOUSE_MS) return null;
+
+  const board = heads.canvas.getBoundingClientRect();
+  const scale = board.width / 1200;
+  const x = (mouse.x - board.left) / scale;
+  const y = (mouse.y - board.top) / scale;
+  const powerUp = powerUps.findLast(p => Math.hypot(p.x - x, p.y - y) <= HOVER_RADIUS);
+  if (!powerUp || isInDarkness(powerUp)) return null;
+
+  const radius = HOVER_RADIUS * scale;
+  return { kind: powerUp.kind, box: new DOMRect(board.left + powerUp.x * scale - radius, board.top + powerUp.y * scale - radius, radius * 2, radius * 2) };
+}
+
+function isInDarkness({ x, y }) {
+  const me = positions.get(myId);
+  const isAlive = state.players.find(p => p.id === myId)?.alive;
+  return !!isAlive && !!me && !!(me.effects & BLACKOUT) && Math.hypot(me.x - x, me.y - y) > DARKNESS_RADIUS;
+}
+
+function updateTooltip(now) {
+  requestAnimationFrame(updateTooltip);
+  const hovered = hoveredPowerUp(now);
+  tooltip.hidden = !hovered;
+  if (!hovered) return;
+
+  const { kind, box } = hovered;
+  if (kind !== tooltipKind) {
+    tooltipKind = kind;
+    const side = categoryOf(kind);
+    tooltip.style.setProperty("--side-color", SIDE_COLORS[side]);
+    tooltipParts.b.textContent = POWER_UPS[kind].label;
+    tooltipParts.p.textContent = describe(kind);
+  }
+  tooltipParts.small.textContent = targetOf(kind);
+
+  const { offsetWidth: width, offsetHeight: height } = tooltip;
+  const left = Math.min(Math.max(TOOLTIP_GAP, box.left + (box.width - width) / 2), innerWidth - width - TOOLTIP_GAP);
+  const above = box.top - height - TOOLTIP_GAP;
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${above >= TOOLTIP_GAP ? above : box.bottom + TOOLTIP_GAP}px`;
+}
+
+addEventListener("pointermove", event => {
+  mouse = event.pointerType === "mouse"
+    ? { x: event.clientX, y: event.clientY, target: event.target, movedAt: performance.now() }
+    : null;
+});
+document.documentElement.addEventListener("pointerleave", () => { mouse = null; });
+requestAnimationFrame(updateTooltip);

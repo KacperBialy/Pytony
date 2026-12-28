@@ -217,6 +217,22 @@ aside footer { display: flex; align-items: center; justify-content: space-betwee
 #legend svg { display: block; width: 100%; max-width: 1.8rem; }
 #legend span { display: none; }
 
+#tooltip {
+  position: fixed;
+  z-index: 2;
+  width: max-content;
+  max-width: 17rem;
+  padding: .5rem .7rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: .3rem solid var(--side-color);
+  border-radius: .3rem;
+  font-size: .9rem;
+  pointer-events: none;
+}
+#tooltip small { margin-left: .5rem; color: var(--muted); }
+#tooltip p { margin-top: .2rem; }
+
 @media (orientation: landscape) and (min-height: 700px) {
   #scores:not(.many) ~ #legend { grid-template: auto 1fr / 1fr 1fr; gap: .6rem; }
   #scores:not(.many) ~ #legend section:first-child { grid-row: span 2; }
