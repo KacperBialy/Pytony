@@ -21,6 +21,7 @@ public class Player
     public double Angle { get; set; }
     public int Turn { get; set; }
     public int PressedTurn { get; set; }
+    public Queue<(int At, int Turn)> LaggingTurns { get; } = [];
     public bool Drawing { get; set; }
     public double DistanceToGapChange { get; set; }
     public Dictionary<PowerUpKind, Effect> Effects { get; } = [];

@@ -57,6 +57,7 @@ The in-game names are in Polish, because that is half the fun.
 | Paśnik (feeder) | They get fat |
 | Captcha | A captcha covers part of their board until they solve it |
 | Pies ogrodnika (dog in the manger) | They can't pick up power-ups |
+| Urwany kabel (cut cable) | They lag: the picture stutters and their steering comes late |
 
 **Purple: affects everyone**
 
@@ -69,7 +70,7 @@ The in-game names are in Polish, because that is half the fun.
 
 Pick up the same power-up again while it still works and it stacks, up to three times. A `×2` or `×3` appears over the head.
 
-- **Gets stronger, and the timer starts over:** Kebab, Pendolino, L4, Dresik, Piwo, Tir z naczepą, Blackout, Wiertarka, Paśnik. RODO and Captcha add another window to get through.
+- **Gets stronger, and the timer starts over:** Kebab, Pendolino, L4, Dresik, Piwo, Tir z naczepą, Blackout, Wiertarka, Paśnik, Urwany kabel. RODO and Captcha add another window to get through.
 - **Lasts longer:** all other timed effects, such as Schengen, Drzemka, Babcia, Nokia 3310 or Anglik.
 
 ## Run it

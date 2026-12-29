@@ -35,6 +35,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const double TruckTurnFactor = 0.4;
     private const double BeerSwayFactor = 0.8;
     private const double BeerSwayFrequency = 0.12;
+    private const int LagTicksPerLevel = TicksPerSecond / 5;
     private const double GapClearance = 16;
     private const int MinLineLength = 140;
     private const int MaxLineLength = 330;
@@ -73,7 +74,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.Pig] = 6,
         [PowerUpKind.Teleport] = 2,
         [PowerUpKind.Captcha] = 10,
-        [PowerUpKind.DogInTheManger] = 5
+        [PowerUpKind.DogInTheManger] = 5,
+        [PowerUpKind.CutCable] = 5
     };
 
     // Picked up again while still active, these get stronger. All other effects last longer instead.
@@ -81,7 +83,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     [
         PowerUpKind.Kebab, PowerUpKind.Pendolino, PowerUpKind.SickLeave, PowerUpKind.Tracksuit,
         PowerUpKind.Beer, PowerUpKind.Truck, PowerUpKind.CookieBanner, PowerUpKind.Blackout,
-        PowerUpKind.Drill, PowerUpKind.Pig, PowerUpKind.Captcha
+        PowerUpKind.Drill, PowerUpKind.Pig, PowerUpKind.Captcha,
+        PowerUpKind.CutCable
     ];
 
     private readonly Lock _lock = new();
@@ -183,6 +186,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
                 return;
 
             player.ConnectionId = null;
+            player.LaggingTurns.Clear();
             player.Turn = 0;
 
             if (_phase == Phase.Lobby)
@@ -203,15 +207,32 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     {
         lock (_lock)
         {
-            if (Find(connectionId) is not { } player)
-                return;
-
-            var turn = Math.Sign(direction);
-            if (turn != 0 && turn != player.Turn)
-                player.PressedTurn = turn;
-
-            player.Turn = turn;
+            if (Find(connectionId) is { } player)
+                Steer(player, Math.Sign(direction));
         }
+    }
+
+    private void Steer(Player player, int turn)
+    {
+        if (Has(player, PowerUpKind.CutCable))
+            player.LaggingTurns.Enqueue((_tick + LagTicksPerLevel * LevelOf(player, PowerUpKind.CutCable), turn));
+        else
+            ApplyTurn(player, turn);
+    }
+
+    // Once the lag is over, everything still on its way arrives at once, so that no key release gets lost.
+    private void ApplyLaggingTurns(Player player)
+    {
+        while (player.LaggingTurns.TryPeek(out var next) && (_tick >= next.At || !Has(player, PowerUpKind.CutCable)))
+            ApplyTurn(player, player.LaggingTurns.Dequeue().Turn);
+    }
+
+    private static void ApplyTurn(Player player, int turn)
+    {
+        if (player.IsBot || (turn != 0 && turn != player.Turn))
+            player.PressedTurn = turn;
+
+        player.Turn = turn;
     }
 
     public void AcceptCookies(string connectionId)
@@ -426,7 +447,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         SendPowerUps();
     }
 
-    private static void Spawn(Player player, List<Player> others)
+    private void Spawn(Player player, List<Player> others)
     {
         var (x, y) = Enumerable.Range(0, 30)
             .Select(_ => (
@@ -440,6 +461,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         player.Drawing = true;
         player.DistanceToGapChange = Random.Shared.Next(MinLineLength, MaxLineLength);
         player.Effects.Clear();
+        ApplyLaggingTurns(player);
         player.ShouldersReady = 0;
         player.Moved = false;
         player.Wrapped = player.Stamped = false;
@@ -457,6 +479,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         foreach (var player in alive)
         {
             ExpireEffects(player);
+            ApplyLaggingTurns(player);
             var step = SpeedOf(player) / TicksPerSecond;
             player.Angle += AngleChange(player);
             player.X += Math.Cos(player.Angle) * step;

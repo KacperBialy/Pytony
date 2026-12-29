@@ -168,8 +168,7 @@ public partial class Game
             if (Has(bot, PowerUpKind.LeftHandTraffic) && TicksWith(bot, PowerUpKind.LeftHandTraffic) > BotSkill.ReactionTicks)
                 turn = -turn;
 
-            bot.Turn = turn;
-            bot.PressedTurn = turn;
+            Steer(bot, turn);
         }
     }
 
