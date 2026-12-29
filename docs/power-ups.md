@@ -45,7 +45,7 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 | <img src="power-ups/drill.svg" width="40" alt="Wiertarka"> | **Wiertarka** | Trzęsie im się cały ekran. | 5 s | 22.12 | Zebrany ponownie: trzęsie jeszcze mocniej. |
 | <img src="power-ups/pig.svg" width="40" alt="Paśnik"> | **Paśnik** | Robią się grubi i trudniej im się przecisnąć. | 6 s | 22.12 | Zebrany ponownie: jeszcze grubiej. |
 | <img src="power-ups/captcha.svg" width="40" alt="Captcha"> | **Captcha** | Captcha zasłania im część planszy, dopóki jej nie rozwiążą. | do 10 s | 22.12 | Zebrany ponownie: kolejna captcha do rozwiązania. |
-| <img src="power-ups/dogInTheManger.svg" width="40" alt="Pies ogrodnika"> | **Pies ogrodnika** | Nie mogą zbierać power-upów. | 5 s | 23.12 | Zebrany ponownie: działa dłużej. |
+| <img src="power-ups/dogInTheManger.svg" width="40" alt="Pies ogrodnika"> | **Pies ogrodnika** | Nie mogą zbierać power-upów. | 5 s | 23.12 | Głos w dźwięku to Testoviron. Zebrany ponownie: działa dłużej. |
 | <img src="power-ups/cutCable.svg" width="40" alt="Urwany kabel"> | **Urwany kabel** | Mają lagi: obraz się zacina, a wąż skręca z opóźnieniem. | 5 s | 29.12 | Zebrany ponownie: jeszcze większy ping. |
 | <img src="power-ups/rip.svg" width="40" alt="Ale urwał!"> | **Ale urwał!** | Każdemu przeciwnikowi odpada najnowszy kawałek linii i robi się przejście. | – | 29.12 | – |
 | <img src="power-ups/trip.svg" width="40" alt="Matka wie?"> | **Matka wie?** | Kolory na ich ekranie ciągle się zmieniają. | 6 s | 29.12 | Zebrany ponownie: kolory wariują jeszcze szybciej. |
@@ -71,7 +71,7 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 | <img src="power-ups/scythe.svg" width="40" alt="Kosa"> | **Kosa** | 🟣 Dla wszystkich | Od razu ginęła losowa połowa żywych graczy, ale ich linie zostawały na planszy. | 22.12 | Tego samego dnia zastąpił ją Snap Thanosa, który usuwa też linie. |
 | <img src="power-ups/relocation.svg" width="40" alt="Przeprowadzka"> | **Przeprowadzka** | 🟣 Dla wszystkich | Wszyscy żywi gracze od razu zamieniali się miejscami. | 22.12–29.12 | Zastąpiła ją Teleportacja z 3 s odliczania i portalami. Tuż przed zmianą doszły 2 s nieśmiertelności, które zostały. |
 
-**Bogactwo** powstało 23.12, ale zrezygnowaliśmy z niego, zanim trafiło do gry.
+**Bogactwo** (🟢 dobry) rzucało na planszę 6 losowych zielonych power-upów. Powstało 23.12, ale zrezygnowaliśmy z niego, zanim trafiło do gry.
 
 ## Pomysły
 
@@ -130,7 +130,7 @@ Działanie to luźne propozycje Claude'a, nic tu nie jest jeszcze wybrane.
 | **„Szatan!”** | Przeciwnicy skręcają tylko w jedną stronę, jak Finger. |
 | **Portier z łódzkiej politechniki** | Zamyka przeciwnikom kawałek planszy. |
 | **Pan Elektryk ma dość wyzysku** | Razi prądem i na moment zatrzymuje przeciwników. |
-| **Forfiter i szwajgier**, **„Bartek szukał dziewczyny”**, **„Zajęcie wymagające krzepy”**, **Kapitan Bomba**, **Testoviron** | Jeszcze bez pomysłu. |
+| **Forfiter i szwajgier**, **„Bartek szukał dziewczyny”**, **„Zajęcie wymagające krzepy”**, **Kapitan Bomba** | Jeszcze bez pomysłu. |
 
 ## Według działania
 
