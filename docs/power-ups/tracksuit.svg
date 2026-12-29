@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" width="40" height="40">
+  <path d="M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z" fill="#1f9a45"/>
+  <g transform="scale(1.15) translate(-12 -12)">
+    <path d="M1.5 20 6.5 4h4L5.5 20zM8 20 13 4h4L12 20zM14.5 20 19.5 4h4L18.5 20z" fill="#fff" fill-rule="evenodd"/>
+  </g>
+</svg>

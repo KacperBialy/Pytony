@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" width="40" height="40">
+  <path d="M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z" fill="#1f9a45"/>
+  <g transform="scale(1.15) translate(-12 -12)">
+    <text x="12" y="18.12" font-family="system-ui, sans-serif" font-size="17" font-weight="900" text-anchor="middle" fill="#fff">L4</text>
+  </g>
+</svg>
