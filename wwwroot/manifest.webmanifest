@@ -1,6 +1,7 @@
 {
   "name": "Curves",
   "short_name": "Curves",
+  "lang": "pl",
   "id": "/",
   "start_url": "/",
   "display": "standalone",

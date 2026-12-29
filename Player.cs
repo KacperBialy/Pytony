@@ -13,6 +13,7 @@ public class Player
     public int Team { get; set; }
     public int Skin { get; set; }
     public int Score { get; set; }
+    public int ScoreAtRoundStart { get; set; }
 
     public bool InRound { get; set; }
     public bool Alive { get; set; }

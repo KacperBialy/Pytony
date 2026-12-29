@@ -7,10 +7,10 @@ const RING_MS = 3000;
 const TEXTURE_SCALE = 10;
 const OVERLAP = .4;
 const TEAMS = [
-  { name: "Red", shades: ["#ff4d4d", "#ff9d94", "#c92a3a", "#ffc9c2"] },
-  { name: "Blue", shades: ["#4d9dff", "#9cccff", "#2f63d6", "#cbe4ff"] },
-  { name: "Green", shades: ["#45d864", "#a5efb0", "#1f9a45", "#d2f7d7"] },
-  { name: "Yellow", shades: ["#ffd02e", "#ffe993", "#d19a00", "#fff4c9"] },
+  { name: "Czerwoni", shades: ["#ff4d4d", "#ff9d94", "#c92a3a", "#ffc9c2"] },
+  { name: "Niebiescy", shades: ["#4d9dff", "#9cccff", "#2f63d6", "#cbe4ff"] },
+  { name: "Zieloni", shades: ["#45d864", "#a5efb0", "#1f9a45", "#d2f7d7"] },
+  { name: "Żółci", shades: ["#ffd02e", "#ffe993", "#d19a00", "#fff4c9"] },
 ];
 
 const stars = Array.from({ length: 12 }, (_, star) => {
@@ -316,7 +316,7 @@ function eraseDot(x, y, radius) {
   trails.globalCompositeOperation = "source-over";
 }
 
-connection.onreconnecting(() => { $("message").textContent = "Reconnecting…"; });
+connection.onreconnecting(() => { $("message").textContent = "Łączę ponownie…"; });
 connection.onreconnected(() => {
   $("message").textContent = "";
   if (sessionStorage.joined) join();
@@ -500,7 +500,7 @@ async function join() {
   if (myId) sessionStorage.joined = "1";
   sentTurn = 0;
   sendTurn();
-  $("join-error").textContent = myId ? "" : "The room is full.";
+  $("join-error").textContent = myId ? "" : "Pokój jest pełny.";
   render();
 }
 
@@ -515,9 +515,10 @@ function render() {
   $("lobby").hidden = myId === 0 || !inLobby || pickerOpen;
   $("picker").hidden = !pickerOpen;
   $("stop").hidden = !isHost || inLobby;
+  if ($("stop").hidden) $("stop-dialog").close();
   document.body.classList.toggle("in-game", !inLobby);
 
-  $("lobby-title").textContent = state.banner || "Curves";
+  $("lobby-title").textContent = state.banner || "Nowa gra";
   $("mode-solo").classList.toggle("on", !state.teamMode);
   $("mode-teams").classList.toggle("on", state.teamMode);
   $("team-row").hidden = !state.teamMode;
@@ -535,7 +536,7 @@ function render() {
   $("power-ups-row").hidden = state.powerUps === undefined;
   $("power-ups").checked = !!state.powerUps;
   renderPowerUpChoice(isHost);
-  $("legend-side").textContent = state.teamMode && state.teamCount !== undefined ? "Your team" : "You";
+  $("legend-side").textContent = state.teamMode && state.teamCount !== undefined ? "Twoja drużyna" : "Ty";
   for (const id of ["mode-solo", "mode-teams", "power-ups", "target"]) $(id).disabled = !isHost;
   if (document.activeElement !== $("target")) $("target").value = state.target;
   [...$("teams").children].forEach((button, team) => {
@@ -559,12 +560,13 @@ function render() {
   $("start").hidden = !isHost;
   $("start").disabled = state.teamMode && !teamsReady;
   $("lobby-hint").textContent = !isHost
-    ? `Waiting for ${state.players.find(p => p.id === state.hostId)?.name ?? "the host"} to start.`
-    : state.teamMode && !teamsReady ? "Pick teams so that at least two have players." : "";
+    ? `Grę rozpocznie ${state.players.find(p => p.id === state.hostId)?.name ?? "host"}.`
+    : state.teamMode && !teamsReady ? "Gracze muszą być w co najmniej dwóch drużynach." : "";
 
-  $("round").textContent = inLobby ? "Players" : `Round ${state.round}`;
-  $("goal-points").textContent = inLobby ? state.target : pointsToWin();
-  const rows = scoreRows();
+  $("round").textContent = inLobby ? "Gracze" : `Runda ${state.round}`;
+  const goal = inLobby ? state.target : pointsToWin();
+  $("goal-points").textContent = goal;
+  const rows = scoreRows(goal);
   $("scores").className = `${state.teamMode ? "teams" : ""} ${rows.length > 8 ? "many" : ""}`;
   $("scores").style.setProperty("--rows", Math.max(1, rows.length));
   $("scores").replaceChildren(...rows);
@@ -572,12 +574,14 @@ function render() {
 
 function renderPowerUpChoice(isHost) {
   const allowed = new Set(state.allowedPowerUps ?? POWER_UPS.keys());
-  const count = `${allowed.size} of ${POWER_UPS.length}`;
-  $("frequency-row").hidden = !state.powerUps || state.powerUpFrequency === undefined;
-  $("picker-row").hidden = !state.powerUps || state.allowedPowerUps === undefined;
+  const count = `${allowed.size} z ${POWER_UPS.length}`;
+  $("frequency-row").hidden = state.powerUpFrequency === undefined;
+  $("picker-row").hidden = state.allowedPowerUps === undefined;
+  for (const id of ["frequency-row", "picker-row"]) $(id).classList.toggle("off", !state.powerUps);
+  $("picker-open").disabled = !state.powerUps;
   [...$("frequency").children].forEach((button, frequency) => {
     button.classList.toggle("on", frequency === state.powerUpFrequency);
-    button.disabled = !isHost;
+    button.disabled = !isHost || !state.powerUps;
   });
   $("picker-open").textContent = $("picker-count").textContent = count;
   $("picker-all").hidden = !isHost;
@@ -611,12 +615,12 @@ function pointsToWin() {
   return Math.max(state.target, second + 2);
 }
 
-function scoreRows() {
+function scoreRows(goal) {
   const byScore = (a, b) => b.score - a.score;
   const playerRow = player => {
-    const { emoji } = skinOf(player.id);
+    const { emoji, colors } = skinOf(player.id);
     const stripe = preview(textureOf(skinOf(player.id), player.id), 280, true);
-    const row = scoreRow(emoji ? `${emoji} ${player.name}` : player.name, player.score, colorOf(player.id), stripe);
+    const row = scoreRow(emoji ? `${emoji} ${player.name}` : player.name, player, goal, colorOf(player.id), colors[0], stripe);
     const isOut = state.phase !== "Lobby" && !player.alive;
     row.classList.toggle("out", isOut || !player.connected);
     row.classList.toggle("me", player.id === myId);
@@ -629,23 +633,30 @@ function scoreRows() {
   return TEAMS
     .map((team, index) => ({ ...team, index, members: state.players.filter(p => p.team === index).sort(byScore) }))
     .filter(team => team.members.length > 0)
-    .map(team => ({ ...team, score: state.teamScores[team.index] }))
+    .map(team => ({ ...team, score: state.teamScores[team.index], gain: state.teamGains?.[team.index] }))
     .sort(byScore)
     .flatMap(team => {
-      const header = scoreRow(team.name, team.score, team.shades[0]);
+      const header = scoreRow(team.name, team, goal, team.shades[0]);
       header.className = "team";
       return [header, ...team.members.map(playerRow)];
     });
 }
 
-function scoreRow(name, score, color, stripe = color) {
+function scoreRow(name, { score, gain }, goal, color, barColor = color, stripe = color) {
   const row = document.createElement("li");
   row.style.setProperty("--color", color);
   row.style.setProperty("--stripe", stripe);
+  row.style.setProperty("--bar", barColor);
+  row.style.setProperty("--progress", `${Math.min(100, score / goal * 100)}%`);
   for (const text of [name, score]) {
     const cell = document.createElement("span");
     cell.textContent = text;
     row.append(cell);
+  }
+  if (state.phase === "RoundEnd" && gain > 0) {
+    const added = document.createElement("i");
+    added.textContent = `+${gain}`;
+    row.lastChild.before(added);
   }
   return row;
 }
@@ -735,7 +746,7 @@ function drawHeads(now) {
     if (counting) {
       line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
       heads.font = `${player.id === myId ? 700 : 400} 16px system-ui`;
-      heads.fillText(player.id === myId ? `${player.name} (you)` : player.name, x, y - 36);
+      heads.fillText(player.id === myId ? `${player.name} (ty)` : player.name, x, y - 36);
     }
   }
 
@@ -1022,7 +1033,7 @@ function applyMute() {
   const muted = localStorage.muted === "1";
   setSoundMuted(muted);
   $("mute").textContent = muted ? "🔇" : "🔊";
-  $("mute").title = muted ? "Unmute" : "Mute";
+  $("mute").title = $("mute").ariaLabel = muted ? "Włącz dźwięk" : "Wycisz";
 }
 $("mute").onclick = () => {
   localStorage.muted = localStorage.muted === "1" ? "0" : "1";
@@ -1045,7 +1056,7 @@ $("volume").onpointerup = () => $("volume").blur();
 function applyLightMode() {
   resizeCanvases();
   $("light").classList.toggle("on", lightMode);
-  $("light").textContent = lightMode ? "Lite: on" : "Lite: off";
+  $("light").textContent = lightMode ? "Grafika: lekka" : "Grafika: pełna";
   $("light").setAttribute("aria-pressed", lightMode);
 }
 $("light").onclick = () => {
@@ -1105,7 +1116,7 @@ addEventListener("blur", () => {
   sendTurn();
 });
 addEventListener("pointerdown", event => {
-  if (event.pointerType === "mouse" || event.target.closest("button, input, label, .panel")) return;
+  if (event.pointerType === "mouse" || event.target.closest("button, input, label, .panel, dialog")) return;
   held.set(event.pointerId, event.clientX < innerWidth / 2 ? -1 : 1);
   sendTurn();
 });
@@ -1117,7 +1128,7 @@ addEventListener("contextmenu", event => event.preventDefault());
 TEAMS.forEach((team, index) => {
   const button = document.createElement("button");
   button.title = team.name;
-  button.setAttribute("aria-label", `${team.name} team`);
+  button.setAttribute("aria-label", `Drużyna: ${team.name}`);
   button.style.setProperty("--color", team.shades[0]);
   button.onclick = () => connection.send("SetTeam", index);
   $("teams").append(button);
@@ -1130,14 +1141,14 @@ for (const count of [2, 3, 4]) {
   $("team-count").append(button);
 }
 
-["Easy", "Normal", "Hard"].forEach((name, level) => {
+["Łatwy", "Normalny", "Trudny"].forEach((name, level) => {
   const button = document.createElement("button");
   button.textContent = name;
   button.onclick = () => connection.send("SetBotLevel", level);
   $("bot-level").append(button);
 });
 
-["Rare", "Normal", "Often", "Crazy"].forEach((name, frequency) => {
+["Rzadko", "Normalnie", "Często", "Szaleństwo"].forEach((name, frequency) => {
   const button = document.createElement("button");
   button.textContent = name;
   button.onclick = () => connection.send("SetPowerUpFrequency", frequency);
@@ -1168,7 +1179,7 @@ function powerUpIcon(kind, color, ...background) {
       svg("text", { x: 12, y: 12 + size * .36, "font-size": size, "font-weight": 900, "text-anchor": "middle", fill: color }, glyph)));
 }
 
-const pickerLists = Object.fromEntries([["good", "Good for you"], ["bad", "Bad for opponents"], ["neutral", "Everyone"]].map(([side, name]) => {
+const pickerLists = Object.fromEntries([["good", "Dobre dla ciebie"], ["bad", "Złe dla przeciwników"], ["neutral", "Wszyscy"]].map(([side, name]) => {
   const group = document.createElement("section");
   const heading = document.createElement("h3");
   const list = document.createElement("ul");
@@ -1234,7 +1245,8 @@ $("start").onclick = () => {
   document.activeElement.blur();
   connection.send("Start");
 };
-$("stop").onclick = () => connection.send("Stop");
+$("stop").onclick = () => $("stop-dialog").showModal();
+$("stop-confirm").onclick = () => connection.send("Stop");
 
 async function connect() {
   try {
@@ -1260,7 +1272,7 @@ $("install").onclick = () => {
 async function showVersion() {
   const response = await fetch("version");
   const builtAt = new Date(await response.json());
-  $("version").textContent = `Version ${builtAt.toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}`;
+  $("version").textContent = `Wersja ${builtAt.toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}`;
 }
 
 showVersion();

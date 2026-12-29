@@ -26,7 +26,7 @@ Short on players? The host can add bots in the lobby and set their level: easy, 
 
 ## Power-ups
 
-The in-game names are in Polish, because that is half the fun.
+The whole game is in Polish, because that is half the fun.
 
 The icons, exact times and the power-ups that are gone are in the [power-up history](docs/power-ups.md) (in Polish).
 
@@ -84,7 +84,7 @@ Wskrzeszenie only shows up in team games while someone has a dead teammate, and 
 
 In the lobby, the host can turn power-ups off, set how often they appear and tick which ones can appear. Everyone in the lobby can see the choice. Out of the box all of them are on.
 
-- **How often:** a new one every 4–10 seconds (Rare), 2–5 (Normal), 1–2.5 (Often) or about one per second (Crazy). Often and Crazy also fit more of them on the board.
+- **Jak często (how often):** a new one every 4–10 seconds (Rzadko), 2–5 (Normalnie), 1–2.5 (Często) or about one per second (Szaleństwo). Często and Szaleństwo also fit more of them on the board.
 - 800+ only adds power-ups that are ticked, and "Wiedz, że coś się dzieje" only picks effects that are ticked. If none of the ticked ones has a timed effect, it picks from all of them.
 
 **Stacking**
@@ -132,10 +132,10 @@ bash deploy.sh user@server 8080
 
 ## Good to know
 
-- **Slow computer?** Turn on `Lite` for a lower resolution and fewer effects.
+- **Slow computer?** Switch `Grafika` to `lekka` for a lower resolution and fewer effects.
 - **Want a bigger board?** The full screen button hides everything except the board.
 - **Too loud?** There is a volume slider and a mute button next to it. The browser remembers the volume.
-- **Install it as an app** with the `Install app` button in Chrome or Edge. This needs HTTPS or localhost.
+- **Install it as an app** with the `Zainstaluj` button in Chrome or Edge. This needs HTTPS or localhost.
 - There is one shared room per server, and scores live in memory, so a restart resets the game.
 
 ## Tech
