@@ -51,10 +51,10 @@ const POWER_UPS = [
   { label: "Ale urwał!", text: "Ale to było dobre! Przeciwnicy tracą kawałek linii!", fill: "M1 9.5h8l-2 2.5 2.5 2.5H1zM23 9.5h-8L17 12l-2.5 2.5H23z", line: "M12 1.5V7M7 2.5 9 7.5M17 2.5 15 7.5M12 22.5V17M7 21.5 9 16.5M17 21.5 15 16.5", width: 1.8 },
   { label: "Paweł Jumper", text: "Przeskoczysz jedną linię, ale lądowanie boli!", stronger: "przeskoczysz jeszcze jedną linię", fill: "M10.7 3.2a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0zM1 20h22v2.6H1z", line: "M12.5 6.5 10.5 12.5 15 14.5 13 18.5M10.5 12.5 5 13.5 3 17M12.3 8 6 6.5M12.5 8 18.5 10.5 21 7.5", width: 2.3 },
   { label: "Swift nad rondem", text: "Lecisz nad wszystkimi liniami!", fill: "M1 11.5l2.8-1.2L7 5h8.5l3.7 4.5 3.8 1.3V15H1zM8 6.8 6 10h4.7V6.8zM12.3 6.8V10h4.5l-2.3-3.2zM3.6 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM15.4 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z", line: "M2 20.5h6M10.5 20.5h9M6 23h8", width: 1.5 },
-  { label: "Niczego!", text: "Nie będzie power-upów, nie będzie niczego!", line: "M12 2.5a9.5 9.5 0 1 0 .01 0M5.3 5.3 18.7 18.7", width: 3 },
-  { label: "Coś się dzieje", text: "Losowy efekt dla wszystkich!", fill: "M12 .5 23.8 22.5H.2zM10.6 8l.5 7.5h1.8l.5-7.5zM10.5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z" },
+  { label: "Nie będzie niczego", text: "Znikają wszystkie power-upy z planszy!", line: "M12 2.5a9.5 9.5 0 1 0 .01 0M5.3 5.3 18.7 18.7", width: 3 },
+  { label: "Wiedz, że coś się dzieje", text: "Losowy efekt dla wszystkich!", fill: "M12 .5 23.8 22.5H.2zM10.6 8l.5 7.5h1.8l.5-7.5zM10.5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z" },
   { label: "Matka wie?", text: "Matka wie, że ćpiesz? Kolory wariują!", startText: "Kolory Ci wariują!", stronger: "kolory wariują jeszcze szybciej", fill: "M12 4.5C6.5 4.5 2.5 8.5.5 12c2 3.5 6 7.5 11.5 7.5S21.5 15.5 23.5 12C21.5 8.5 17.5 4.5 12 4.5zM6.5 12a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0zM8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0zM10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" },
-  { label: "Uciekać!", text: "Uwaga, uciekać! Wszyscy przyspieszają!", startText: "Uwaga, wszyscy przyspieszają!", stronger: "wszyscy jeszcze szybciej", fill: "M1.5 4 9.5 12 1.5 20V15L4.5 12 1.5 9zM8.5 4 16.5 12 8.5 20V15L11.5 12 8.5 9zM15.5 4 23.5 12 15.5 20V15L18.5 12 15.5 9z" },
+  { label: "Uwaga, uciekać!", text: "Wszyscy przyspieszają!", stronger: "wszyscy jeszcze szybciej", fill: "M1.5 4 9.5 12 1.5 20V15L4.5 12 1.5 9zM8.5 4 16.5 12 8.5 20V15L11.5 12 8.5 9zM15.5 4 23.5 12 15.5 20V15L18.5 12 15.5 9z" },
   { label: "Wskrzeszenie", text: "Alleluja! Zmarły ziom wraca do gry!", startText: "Wracasz do gry i przez chwilę nic Cię nie zabije!", fill: "M7.4 10.8a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0zM6.6 12.2C3.5 8.4 1.6 8 .3 8.4c.2 5.6 2.6 9.6 7.9 10.6zM17.4 12.2C20.5 8.4 22.4 8 23.7 8.4c-.2 5.6-2.6 9.6-7.9 10.6zM8.5 16.5h7l1.8 6H6.7z", line: "M7.5 3.2a4.5 1.7 0 1 0 9 0a4.5 1.7 0 1 0-9 0z", width: 1.5 },
   { label: "Solówka", text: "Każdy dostaje przeciwnika! Walka za 3 sekundy!", fill: "M3.7 2.5h1.4a1.7 1.7 0 0 1 1.7 1.7v7H2v-7a1.7 1.7 0 0 1 1.7-1.7zM9.1 1.5h1.4a1.7 1.7 0 0 1 1.7 1.7v8H7.4v-8a1.7 1.7 0 0 1 1.7-1.7zM14.5 1.5h1.4a1.7 1.7 0 0 1 1.7 1.7v8h-4.8v-8a1.7 1.7 0 0 1 1.7-1.7zM19.9 2.5h.6a1.7 1.7 0 0 1 1.7 1.7v7h-4v-7a1.7 1.7 0 0 1 1.7-1.7zM2 12h11.2a2.3 2.3 0 0 1 0 4.6H4.6A2.6 2.6 0 0 1 2 14zM16.3 12h5.9v2.6a5 5 0 0 1-3.2 4.6v3.6H6v-5.4h7.4a3.1 3.1 0 0 0 2.9-5.4z" },
 ];
@@ -360,7 +360,7 @@ const exclaim = label => /[!?]$/.test(label) ? label : `${label}!`;
 function announceEffects(before, after, happened) {
   const started = POWER_UPS.find((_, kind) => after & ~before & 1 << kind);
   if (started) {
-    const cause = happened ? "Coś się dzieje… " : "";
+    const cause = happened ? "Wiedz, że coś się dzieje… " : "";
     showCheer(`${cause}${exclaim(started.label)} ${started.startText ?? started.text}`);
   }
   if (after & ~before & COOKIES) showCookies();

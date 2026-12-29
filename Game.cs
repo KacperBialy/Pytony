@@ -98,7 +98,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         [PowerUpKind.Resurrection] = 4
     };
 
-    // What "Coś się dzieje" picks from, as long as the host allows it. Teleport and Resurrection only protect those who have just landed somewhere.
+    // What "Wiedz, że coś się dzieje" picks from, as long as the host allows it. Teleport and Resurrection only protect those who have just landed somewhere.
     private static readonly PowerUpKind[] RandomEffects =
         [.. EffectSeconds.Keys.Where(kind => kind is not (PowerUpKind.Teleport or PowerUpKind.Resurrection))];
 
@@ -981,7 +981,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         return true;
     }
 
-    // With no timed effect allowed, all of them are, so that "Coś się dzieje" can also be played on its own.
+    // With no timed effect allowed, all of them are, so that "Wiedz, że coś się dzieje" can also be played on its own.
     private PowerUpKind RandomEffect()
     {
         var allowed = RandomEffects.Where(_allowedPowerUps.Contains).ToArray();
