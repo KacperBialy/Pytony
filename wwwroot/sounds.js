@@ -170,8 +170,8 @@
     childBenefit() {
       playClip("money", { length: 1.6, volume: 0.5, release: 0.1 });
     },
-    relocation() {
-      playClip("faaaa", { length: 2.2, volume: 0.43, release: 0.2 });
+    teleport() {
+      playClip("teleport", { length: 2.8, volume: 1, release: 0.2 });
     },
     roundEnd() {
       playClip("polsat", { length: 2.8, volume: 2.7, release: 0.8 });
@@ -207,7 +207,7 @@
       loadClip("granny", "granny.m4a");
       loadClip("nokia", "nokia.m4a");
       loadClip("beer", "beer.m4a");
-      loadClip("faaaa", "faaaa.m4a");
+      loadClip("teleport", "teleport.m4a");
       loadClip("money", "money.m4a");
       loadClip("kebab", "kebab.m4a");
       loadClip("sickLeave", "sickLeave.m4a");
