@@ -607,6 +607,7 @@ function scoreRows() {
     const isOut = state.phase !== "Lobby" && !player.alive;
     row.classList.toggle("out", isOut || !player.connected);
     row.classList.toggle("me", player.id === myId);
+    if (player.id === state.hostId) row.firstChild.after(hostMark());
     return row;
   };
 
@@ -634,6 +635,15 @@ function scoreRow(name, score, color, stripe = color) {
     row.append(cell);
   }
   return row;
+}
+
+function hostMark() {
+  const mark = document.createElement("b");
+  mark.textContent = "👑";
+  mark.title = "Host";
+  mark.setAttribute("aria-label", "Host");
+  mark.setAttribute("role", "img");
+  return mark;
 }
 
 function drawHeads(now) {

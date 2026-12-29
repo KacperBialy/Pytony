@@ -227,6 +227,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #scores li::before { content: ""; flex: none; width: max(6px, .5em); height: 82%; background: var(--stripe) center / 100% 100%; }
 #scores li.out { opacity: .35; }
 #scores li.me::after { content: "(you)"; order: 1; color: var(--muted); font-size: .7em; }
+#scores b { flex: none; font-size: .8em; }
 #scores span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #scores span:last-child { order: 2; margin-left: auto; font-weight: 900; font-size: 1.1em; }
 #scores.teams span:first-child { color: var(--color); }

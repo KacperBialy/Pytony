@@ -18,7 +18,7 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 
 Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams, each skin gets an edge in the team colour. A ring marks your own snake at the start of a round and after everyone swaps places.
 
-The first player in the lobby is the host. The host picks the mode, the target score and the power-ups, and starts the game.
+The first player in the lobby is the host, marked with a 👑 on the player list. The host picks the mode, the target score and the power-ups, and starts the game.
 
 Short on players? The host can add bots in the lobby and set their level: easy, normal or hard. They go after power-ups, cut opponents off and work together in teams. A round ends as soon as only bots are left in it.
 
