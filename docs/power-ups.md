@@ -4,14 +4,14 @@ Jakie power-upy są w grze, jakie z niej wyleciały i jakie są pomysły na nowe
 
 Dodajesz, zmieniasz albo usuwasz power-up? Popraw też ten dokument i ikonę w `docs/power-ups/`.
 
-## Aktualne (33)
+## Aktualne (32)
 
 - **Czas** to długość efektu. Kreska oznacza, że power-up działa jednorazowo.
 - **Zebrany ponownie**, gdy efekt jeszcze trwa, wzmacnia się albo wydłuża, najwyżej do ×3.
 - Efekt, który chroni przed liniami lub ścianami, nie kończy się w środku przeszkody, tylko tuż za nią.
 - Host może w lobby wyłączyć dowolny power-up.
 
-### 🟢 Dobre: dla Ciebie (13)
+### 🟢 Dobre: dla Ciebie (12)
 
 W drużynach efekty czasowe dostaje cała Twoja drużyna.
 
@@ -28,7 +28,6 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 | <img src="power-ups/granny.svg" width="40" alt="Babcia"> | **Babcia** | Jedziesz o połowę wolniej i rozpychasz linie na boki. | 6 s | 22.12 | Zebrany ponownie: działa dłużej. |
 | <img src="power-ups/radomLady.svg" width="40" alt="Baba z Radomia"> | **Baba z Radomia** | Baba pakuje siatki i po ok. 1,5 s znikają wszystkie Twoje linie, a w drużynach także linie drużyny. | – | 22.12 | Do 29.12 działała od razu, teraz czeka na śmiech w nagraniu. |
 | <img src="power-ups/jumper.svg" width="40" alt="Paweł Jumper"> | **Paweł Jumper** | Przeskakujesz następną linię, w którą wjedziesz. Po lądowaniu przez 2 s Tobą buja. | do 10 s | 29.12 | Zebrany ponownie: przeskoczysz jeszcze jedną linię. |
-| <img src="power-ups/swift.svg" width="40" alt="Swift nad rondem"> | **Swift nad rondem** | Lecisz szybciej nad wszystkimi liniami i nie zostawiasz własnej. Ściany nadal zabijają. | 2 s | 29.12 | Na początku nazywał się po prostu „Swift”. Zebrany ponownie: działa dłużej. |
 | <img src="power-ups/resurrection.svg" width="40" alt="Wskrzeszenie"> | **Wskrzeszenie** | Jeden zmarły ziom z Twojej drużyny schodzi z nieba i gra dalej. Po lądowaniu przez 2 s jest nieśmiertelny. Bez zmarłego w drużynie tego nie zbierzesz. | – | 29.12 | Tylko w drużynach. Pojawia się, gdy ktoś ma zmarłego w drużynie, i wtedy ma trzy razy większą szansę niż inne. Najpierw wracają ludzie, potem boty. Ponowna śmierć wskrzeszonego nie daje nikomu punktów. |
 
 ### 🔴 Złe: na przeciwników (14)
@@ -61,7 +60,7 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 | <img src="power-ups/runAway.svg" width="40" alt="Uwaga, uciekać!"> | **Uwaga, uciekać!** | Wszyscy, Ty też, jadą dużo szybciej. | 4 s | 29.12 | Na początku nazywał się „Uciekać!”. Zebrany ponownie: wszyscy jeszcze szybciej. |
 | <img src="power-ups/duel.svg" width="40" alt="Solówka"> | **Solówka** | Linie i efekty znikają, a gracze trafiają parami do zamkniętych boksów. Stoją tam 3 s, a potem walczą przez najwyżej 8 s. Kto w drużynach nie ma pary, przesypia walkę. | – | 29.12 | Pojawia się o połowę rzadziej niż inne i tylko wtedy, gdy żyje co najmniej trzech graczy. Gdy bez drużyn liczba graczy jest nieparzysta, w jednym boksie walczy trzech. |
 
-## Wyleciały (5)
+## Wyleciały (6)
 
 | Ikona | Nazwa | Kategoria | Co robił | W grze | Uwagi |
 |---|---|---|---|---|---|
@@ -70,6 +69,7 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 | <img src="power-ups/polishRoads.svg" width="40" alt="Polskie drogi"> | **Polskie drogi** | 🔴 Zły | Linie przeciwników miały pełno dziur, przez które dało się przejechać. Trwało 6 s. | 22.12–29.12 | Zastąpił je Człowiek widmo: przeciwnicy nie zostawiają żadnej linii. |
 | <img src="power-ups/scythe.svg" width="40" alt="Kosa"> | **Kosa** | 🟣 Dla wszystkich | Od razu ginęła losowa połowa żywych graczy, ale ich linie zostawały na planszy. | 22.12 | Tego samego dnia zastąpił ją Snap Thanosa, który usuwa też linie. |
 | <img src="power-ups/relocation.svg" width="40" alt="Przeprowadzka"> | **Przeprowadzka** | 🟣 Dla wszystkich | Wszyscy żywi gracze od razu zamieniali się miejscami. | 22.12–29.12 | Zastąpiła ją Teleportacja z 3 s odliczania i portalami. Tuż przed zmianą doszły 2 s nieśmiertelności, które zostały. |
+| <img src="power-ups/swift.svg" width="40" alt="Swift nad rondem"> | **Swift nad rondem** | 🟢 Dobry | Leciało się szybciej nad wszystkimi liniami, bez zostawiania własnej. Ściany nadal zabijały. Trwało 2 s. | 29.12 | Filmik nie ma dźwięku, a działanie prawie powtarzało Pendolino. |
 
 **Bogactwo** (🟢 dobry) rzucało na planszę 6 losowych zielonych power-upów. Powstało 23.12, ale zrezygnowaliśmy z niego, zanim trafiło do gry.
 
@@ -148,7 +148,7 @@ Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Ko
 | Działanie | W grze | Pomysły |
 |---|---|---|
 | **Znikają linie** | 🟢 Pacman, 🟢 Baba z Radomia, 🔴 Ale urwał!, 🔴 Człowiek widmo | Eraser, Durczok i brudny stół, „Jak robi helikopter?” |
-| **Przejeżdżasz przez linie** | 🟢 Kebab, 🟢 Pendolino, 🟢 Dresik, 🟢 Babcia, 🟢 Paweł Jumper, 🟢 Swift nad rondem | Hardkorowy Koksu, „Jest wysoko”, „Nie ma takiego bicia!” |
+| **Przejeżdżasz przez linie** | 🟢 Kebab, 🟢 Pendolino, 🟢 Dresik, 🟢 Babcia, 🟢 Paweł Jumper | Hardkorowy Koksu, „Jest wysoko”, „Nie ma takiego bicia!” |
 | **Nic Cię nie zabije albo ściany są otwarte** | 🟢 Schengen, 🟢 Drzemka | „Jem zupę” |
 | **Zmienia prędkość** | 🟢 L4, 🟣 „Uwaga, uciekać!” | Red Turtle, Pan Elektryk |
 | **Zmienia skręcanie** | 🔴 Piwo, 🔴 Tir z naczepą, 🔴 RODO, 🔴 Nokia 3310, 🔴 Anglik, 🔴 Urwany kabel | Szyny były złe, Taki mamy klimat, Finger, „Szatan!”, Maluch |
@@ -162,7 +162,6 @@ Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Ko
 
 W grze:
 
-- **Pendolino i Swift nad rondem** robią prawie to samo: jedziesz szybciej, przenikasz przez linie i nie zostawiasz własnej, a ściany nadal zabijają. Pendolino trwa 3 s, a Swift 2 s.
 - **Dresik i Paweł Jumper** przepuszczają Cię przez jedną linię. Dresik robi w niej dziurę i przyspiesza, a po skoku Jumpera Tobą buja.
 - **Kebab i Paśnik** tak samo pogrubiają. Różnica jest taka, że Kebab taranuje linie i ściany, a Paśnik tylko przeszkadza.
 - **Baba z Radomia i Ale urwał!** będą do siebie podobne, jeśli Baba zacznie kasować linie przeciwników. Ale urwał! kasuje tylko najnowszy kawałek.
@@ -172,7 +171,7 @@ Pomysły, które się dublują:
 - **Finger** i **„Szatan!”** to ten sam pomysł.
 - **Eraser** i **Durczok i brudny stół** to ten sam pomysł.
 - **Hardkorowy Koksu** robiłby to co Kebab.
-- **„Jest wysoko”** robiłoby to co Swift nad rondem.
+- **„Jest wysoko”** robiłoby to co Pendolino.
 - **„Jem zupę”** robiłoby to co Drzemka.
 - **„Nie ma takiego bicia!”** byłoby bliskie Dresikowi.
 - **„Hemoglobina, taka sytuacja”** to „Wiedz, że coś się dzieje”, ale tylko dla przeciwnika.
@@ -183,4 +182,4 @@ Pomysły, które się dublują:
 |---|---|
 | 22.12 | Start gry z 22 power-upami. Doszła Captcha. Kosa zmieniła się w Snap Thanosa. |
 | 23.12 | Doszedł Pies ogrodnika. Woźny zmienił się w Pacmana. |
-| 29.12 | Doszły Urwany kabel, Ale urwał!, Paweł Jumper, Swift nad rondem, Nie będzie niczego, „Wiedz, że coś się dzieje”, Matka wie?, „Uwaga, uciekać!”, Wskrzeszenie i Solówka. Przeprowadzka zmieniła się w Teleportację, a Polskie drogi w Człowieka widmo. Wyleciała Dziura w drodze. Power-upy zaczęły się kumulować, a host może wybierać, które się pojawiają. |
+| 29.12 | Doszły Urwany kabel, Ale urwał!, Paweł Jumper, Swift nad rondem, Nie będzie niczego, „Wiedz, że coś się dzieje”, Matka wie?, „Uwaga, uciekać!”, Wskrzeszenie i Solówka. Przeprowadzka zmieniła się w Teleportację, a Polskie drogi w Człowieka widmo. Wyleciały Dziura w drodze i Swift nad rondem. Power-upy zaczęły się kumulować, a host może wybierać, które się pojawiają. |

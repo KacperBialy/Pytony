@@ -45,7 +45,6 @@ The icons, exact times and the power-ups that are gone are in the [power-up hist
 | Babcia (granny) | You go slowly and push lines aside with your trolley |
 | Baba z Radomia (lady from Radom) | She packs her bags, and about 1.5 seconds later all your team's lines disappear |
 | Paweł Jumper | You jump over the next line you hit, but the landing hurts: you sway for 2 seconds |
-| Swift nad rondem (Suzuki Swift over the roundabout) | You take off for a moment and fly over every line |
 | Wskrzeszenie (resurrection) | One dead teammate comes down from heaven and plays on. Can't crash until 2 seconds after landing |
 
 **Red: bad for your opponents**

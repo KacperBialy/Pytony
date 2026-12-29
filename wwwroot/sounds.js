@@ -175,9 +175,6 @@
     jumper() {
       clipOr("jumper", "goodPowerUp");
     },
-    swift() {
-      clipOr("swift", "goodPowerUp");
-    },
     nothing() {
       clipOr("nothing", "badPowerUp");
     },
@@ -261,7 +258,6 @@
       loadClip("snap", "snap.m4a");
       loadClip("rip", "rip.m4a");
       loadClip("jumper", "jumper.m4a");
-      loadClip("swift", "swift.m4a");
       loadClip("nothing", "nothing.m4a");
       loadClip("happening", "happening.m4a");
       loadClip("trip", "trip.m4a");

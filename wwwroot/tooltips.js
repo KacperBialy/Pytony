@@ -27,7 +27,6 @@ const EFFECTS = [
   { effect: "Mają lagi: obraz się zacina, a wąż skręca z opóźnieniem.", seconds: 5 },
   { effect: "Każdemu przeciwnikowi odpada najnowszy kawałek linii i robi się przejście." },
   { effect: "Przeskakujesz następną linię, w którą wjedziesz. Po lądowaniu przez 2 s Tobą buja.", seconds: 10, atMost: true },
-  { effect: "Lecisz szybciej nad wszystkimi liniami i nie zostawiasz własnej. Ściany nadal zabijają.", seconds: 2 },
   { effect: "Znikają wszystkie power-upy, które leżą na planszy." },
   { effect: "Wszyscy, Ty też, dostają ten sam losowy efekt: dobry albo zły." },
   { effect: "Kolory na ich ekranie ciągle się zmieniają.", seconds: 6 },
