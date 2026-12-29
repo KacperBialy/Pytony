@@ -1,6 +1,6 @@
 # Pickup sound sources
 
-These 13 pickup sounds are cut and mixed from Freesound recordings. Each recording is published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (checked on 2026-12-22).
+These 12 pickup sounds are cut and mixed from Freesound recordings. Each recording is published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (checked on 2026-12-22).
 
 | Power-up | File | Recordings used |
 |---|---|---|
@@ -9,7 +9,6 @@ These 13 pickup sounds are cut and mixed from Freesound recordings. Each recordi
 | Woźny | `janitor.m4a` | [Squeezing sponge into bucket of water](https://freesound.org/people/elliott.klein/sounds/162758/) by elliott.klein |
 | Drzemka | `nap.m4a` | [snoring](https://freesound.org/people/justinstroud/sounds/180148/) by justinstroud |
 | Dresik | `tracksuit.m4a` | [Nissan Maxima burnout](https://freesound.org/people/audible-edge/sounds/71740/) by audible-edge |
-| Dziura w drodze | `pothole.m4a` | [Maxima bumpy car driving](https://freesound.org/people/kyles/sounds/637170/) by kyles, [tire_thump](https://freesound.org/people/ChemiCatz/sounds/267921/) by ChemiCatz, [Hubcap1](https://freesound.org/people/snardin42/sounds/73198/) by snardin42 |
 | Tir z naczepą | `truck.m4a` | [air horn close and loud](https://freesound.org/people/goose278/sounds/174819/) by goose278, [air_brakes_loud_fade_out](https://freesound.org/people/rabbydaw/sounds/504865/) by rabbydaw |
 | RODO | `cookieBanner.m4a` | [computer mouse click](https://freesound.org/people/florianreichelt/sounds/683099/) by florianreichelt, [traditional stamp](https://freesound.org/people/I.fekry/sounds/470710/) by I.fekry |
 | Blackout | `blackout.m4a` | [Circuit Breaker 3 DP](https://freesound.org/people/sribubba/sounds/130154/) by sribubba, [gen_off](https://freesound.org/people/simplen00b/sounds/182328/) by simplen00b |

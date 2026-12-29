@@ -11,7 +11,6 @@ public enum PowerUpKind
     Nap,
     Tracksuit,
     Granny,
-    Pothole,
     Beer,
     Truck,
     CookieBanner,
@@ -36,5 +35,5 @@ public class Mop(int y)
 
 public record PowerUp(int Id, PowerUpKind Kind, int X, int Y)
 {
-    public static bool IsGood(PowerUpKind kind) => kind <= PowerUpKind.Pothole;
+    public static bool IsGood(PowerUpKind kind) => kind <= PowerUpKind.Granny;
 }

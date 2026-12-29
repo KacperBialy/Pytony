@@ -58,7 +58,6 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.Nap] = 3,
         [PowerUpKind.Tracksuit] = 5,
         [PowerUpKind.Granny] = 6,
-        [PowerUpKind.Pothole] = 0,
         [PowerUpKind.Beer] = 6,
         [PowerUpKind.Truck] = 5,
         [PowerUpKind.CookieBanner] = 6,
@@ -603,12 +602,6 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             return;
         }
 
-        if (powerUp.Kind == PowerUpKind.Pothole)
-        {
-            FallThrough(collector);
-            return;
-        }
-
         if (powerUp.Kind == PowerUpKind.Snap)
         {
             TurnToDust(KillRandomHalf());
@@ -662,33 +655,12 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             victim.Stamped = false;
     }
 
-    private void AddPowerUp()
-    {
-        var kind = Random.Shared.GetItems(PowerUpKinds, 1)[0];
-        PlacePowerUp(kind);
-        if (kind == PowerUpKind.Pothole)
-            PlacePowerUp(kind);
-    }
-
-    private void PlacePowerUp(PowerUpKind kind) =>
+    private void AddPowerUp() =>
         _powerUps.Add(new PowerUp(
             ++_nextPowerUpId,
-            kind,
+            Random.Shared.GetItems(PowerUpKinds, 1)[0],
             Random.Shared.Next(40, Width - 40),
             Random.Shared.Next(40, Height - 40)));
-
-    private void FallThrough(Player player)
-    {
-        var exit = _powerUps.FirstOrDefault(u => u.Kind == PowerUpKind.Pothole);
-        if (exit == null)
-            return;
-
-        _powerUps.Remove(exit);
-        player.X = exit.X;
-        player.Y = exit.Y;
-        player.Wrapped = true;
-        MakeHole((exit.X, exit.Y), LandingHoleRadius);
-    }
 
     private static (double X, double Y) Ahead(Player player, double distance) =>
         (player.X + Math.Cos(player.Angle) * distance, player.Y + Math.Sin(player.Angle) * distance);

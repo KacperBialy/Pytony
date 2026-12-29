@@ -135,9 +135,6 @@
     tracksuit() {
       playClip("tracksuit", { length: 2.00, volume: 0.79, release: 0.05 });
     },
-    pothole() {
-      playClip("pothole", { length: 2.20, volume: 1.1, release: 0.05 });
-    },
     truck() {
       playClip("truck", { length: 2.20, volume: 0.85, release: 0.05 });
     },
@@ -217,7 +214,6 @@
       loadClip("janitor", "pacman.m4a");
       loadClip("nap", "nap.m4a");
       loadClip("tracksuit", "tracksuit.m4a");
-      loadClip("pothole", "pothole.m4a");
       loadClip("truck", "truck.m4a");
       loadClip("cookieBanner", "cookieBanner.m4a");
       loadClip("blackout", "blackout.m4a");
