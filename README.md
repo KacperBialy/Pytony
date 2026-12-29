@@ -28,6 +28,8 @@ Short on players? The host can add bots in the lobby and set their level: easy, 
 
 The in-game names are in Polish, because that is half the fun.
 
+The icons, exact times and the power-ups that are gone are in the [power-up history](docs/power-ups.md) (in Polish).
+
 **Green: good for you and your team**
 
 | Power-up | What it does |
