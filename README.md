@@ -41,6 +41,8 @@ The in-game names are in Polish, because that is half the fun.
 | Dresik (tracksuit) | You go faster and shoulder through the first line |
 | Babcia (granny) | You go slowly and push lines aside with your trolley |
 | Baba z Radomia (lady from Radom) | All your team's lines disappear |
+| Paweł Jumper | You jump over the next line you hit, but the landing hurts: you sway for 2 seconds |
+| Swift (Suzuki Swift) | You take off for a moment and fly over every line |
 
 **Red: bad for your opponents**
 
@@ -58,6 +60,8 @@ The in-game names are in Polish, because that is half the fun.
 | Captcha | A captcha covers part of their board until they solve it |
 | Pies ogrodnika (dog in the manger) | They can't pick up power-ups |
 | Urwany kabel (cut cable) | They lag: the picture stutters and their steering comes late |
+| Ale urwał! (what a rip!) | The newest piece of each opponent's line is torn off |
+| Matka wie? (does your mum know?) | The colours on their screen go wild |
 
 **Purple: affects everyone**
 
@@ -65,12 +69,15 @@ The in-game names are in Polish, because that is half the fun.
 |---|---|
 | Snap Thanosa (Thanos snap) | A random half of the living players turns to dust, lines included. Whoever picks it up can be hit too |
 | Teleportacja (teleportation) | After a 3 second countdown, everyone swaps places through portals and can't crash for 2 seconds |
+| Niczego! (there will be nothing) | Every power-up on the board disappears |
+| Coś się dzieje (something is going on) | Everyone gets the same random effect |
+| Uciekać! (run!) | Everyone goes faster |
 
 **Stacking**
 
 Pick up the same power-up again while it still works and it stacks, up to three times. A `×2` or `×3` appears over the head.
 
-- **Gets stronger, and the timer starts over:** Kebab, Pendolino, L4, Dresik, Piwo, Tir z naczepą, Blackout, Wiertarka, Paśnik, Urwany kabel. RODO and Captcha add another window to get through.
+- **Gets stronger, and the timer starts over:** Kebab, Pendolino, L4, Dresik, Piwo, Tir z naczepą, Blackout, Wiertarka, Paśnik, Urwany kabel, Matka wie?, Uciekać!. Paweł Jumper jumps one more line. RODO and Captcha add another window to get through.
 - **Lasts longer:** all other timed effects, such as Schengen, Drzemka, Babcia, Nokia 3310 or Anglik.
 
 ## Run it

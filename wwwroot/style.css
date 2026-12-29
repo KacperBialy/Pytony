@@ -71,6 +71,12 @@ canvas { position: absolute; inset: 0; width: 100%; }
   75% { transform: translate(calc(var(--shake) * -5px), calc(var(--shake) * -3px)); }
 }
 
+.trip canvas { animation: trip var(--trip) linear infinite; }
+@keyframes trip {
+  from { filter: hue-rotate(0deg) saturate(1.8); }
+  to { filter: hue-rotate(360deg) saturate(1.8); }
+}
+
 #cookies {
   position: absolute;
   width: 46%;
@@ -245,11 +251,17 @@ aside footer { display: flex; align-items: center; justify-content: space-betwee
 
 @media (orientation: landscape) and (min-height: 700px) {
   #scores:not(.many) ~ #legend { grid-template: auto 1fr / 1fr 1fr; gap: .6rem; }
-  #scores:not(.many) ~ #legend section:first-child { grid-row: span 2; }
+  #scores:not(.many) ~ #legend section:nth-child(2) { grid-row: span 2; }
   #scores:not(.many) ~ #legend ul { grid-template-columns: 1fr; gap: .15rem; }
   #scores:not(.many) ~ #legend li { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
   #scores:not(.many) ~ #legend svg { flex: none; width: 1.4rem; }
   #scores:not(.many) ~ #legend span { display: inline; }
+}
+
+@media (orientation: landscape) and (min-height: 700px) and (max-height: 860px) {
+  #scores:not(.many) ~ #legend { font-size: .75rem; }
+  #scores:not(.many) ~ #legend ul { gap: .08rem; }
+  #scores:not(.many) ~ #legend svg { width: 1.1rem; }
 }
 
 @media (max-width: 720px) and (orientation: portrait) {

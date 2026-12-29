@@ -268,6 +268,7 @@ public partial class Game
 
     private int SightOf(Player bot) =>
         Has(bot, PowerUpKind.Blackout) || Has(bot, PowerUpKind.Captcha) || Has(bot, PowerUpKind.Drill)
+            || Has(bot, PowerUpKind.Trip)
             ? Math.Min(BotSkill.SightTicks, BlindBotSightTicks)
             : BotSkill.SightTicks;
 
@@ -277,15 +278,16 @@ public partial class Game
         TurnStep * TurnFactorOf(bot),
         SwayOf(bot),
         Has(bot, PowerUpKind.Nokia),
-        _botLevel == BotLevel.Hard ? TicksLeft(bot, PowerUpKind.Beer) : 0,
+        _botLevel == BotLevel.Hard ? Math.Max(TicksLeft(bot, PowerUpKind.Beer), bot.HurtsUntil - _tick) : 0,
         Math.Max(
             Math.Max(TicksLeft(bot, PowerUpKind.Teleport), TicksLeft(bot, PowerUpKind.Nap)),
             Math.Max(TicksLeft(bot, PowerUpKind.Schengen), TicksLeft(bot, PowerUpKind.Kebab))),
-        Math.Max(
-            Math.Max(TicksLeft(bot, PowerUpKind.Teleport), TicksLeft(bot, PowerUpKind.Nap)),
-            Math.Max(
-                TicksLeft(bot, PowerUpKind.Kebab),
-                Math.Max(TicksLeft(bot, PowerUpKind.Pendolino), TicksLeft(bot, PowerUpKind.Granny)))));
+        new[]
+        {
+            TicksLeft(bot, PowerUpKind.Teleport), TicksLeft(bot, PowerUpKind.Nap), TicksLeft(bot, PowerUpKind.Kebab),
+            TicksLeft(bot, PowerUpKind.Pendolino), TicksLeft(bot, PowerUpKind.Granny), TicksLeft(bot, PowerUpKind.Swift),
+            bot.IsJumping ? bot.JumpEndsAt - _tick : 0
+        }.Max());
 
     // Moves one tick ahead, and returns false when that ends in a crash.
     private bool TryStep(Player bot, BotMove move, Course[] courses, int turn, int tick, ref double x, ref double y, ref double angle)
