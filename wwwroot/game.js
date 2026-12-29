@@ -38,7 +38,7 @@ const POWER_UPS = [
   { label: "RODO", text: "Szanujemy Twoją prywatność!", fill: "M12 1.5a10.5 10.5 0 1 0 10.5 10.5a4 4 0 0 1-4.6-3.6A4.5 4.5 0 0 1 12 1.5zM6 9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM7 16a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM13.5 15.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0z" },
   { label: "Nokia 3310", text: "Skręcasz tylko o 90 stopni!", fill: "M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM7.4 4v7h9.2V4zM7.4 13.3h2.3v2.1H7.4zM10.85 13.3h2.3v2.1h-2.3zM14.3 13.3h2.3v2.1h-2.3zM7.4 17.3h2.3v2.1H7.4zM10.85 17.3h2.3v2.1h-2.3zM14.3 17.3h2.3v2.1h-2.3z" },
   { label: "Blackout", text: "Ciemność! Widzisz tylko okolicę!", fill: "M8.5 10.5h7v12h-7zM12 1c2.6 3 3.3 4.5 3.3 5.7a3.3 3.3 0 0 1-6.6 0C8.7 5.5 9.4 4 12 1z" },
-  { label: "Polskie drogi", text: "Twoja linia ma dziury, inni mogą przez nią przejechać!", fill: "M7.5 1h9L23 23H1zM10.9 2.8h2.2v3.4h-2.2zM6.8 11.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM12.8 14a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0zM5.5 19a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z" },
+  { label: "Człowiek widmo", text: "Nie zostawiasz za sobą żadnej linii!", fill: "M3.5 22.5V10.5a8.5 8.5 0 0 1 17 0v12l-2.8-2.7-2.9 2.7-2.8-2.7-2.8 2.7-2.9-2.7zM7 10.5a1.9 2.3 0 1 0 3.8 0a1.9 2.3 0 1 0-3.8 0zM13.2 10.5a1.9 2.3 0 1 0 3.8 0a1.9 2.3 0 1 0-3.8 0z" },
   { label: "Anglik", text: "Ruch jak w Anglii! Lewo to prawo, prawo to lewo!", fill: "M1 8l7-6.5V6h14v4H8v4.5zM23 16l-7 6.5V18H2v-4h14V9.5z" },
   { label: "Wiertarka", text: "Niedziela, 7 rano, a sąsiad wierci!", fill: "M1 4h13.5v8.5H11L12 22H5.5L4.5 12.5H1zM15.5 5.7h3v5h-3zM19 7.3h4.5v1.8H19z" },
   { label: "Paśnik", text: "Tuczysz się! Gruba linia, ciasne przejścia!", fill: "M3 13.5a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM3 2 9.3 3.2 3.2 8.6zM21 2 14.7 3.2 20.8 8.6zM7.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM14.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM7.8 16.2a4.2 3 0 1 0 8.4 0a4.2 3 0 1 0-8.4 0zM9.4 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0zM12.6 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0z" },
@@ -65,7 +65,6 @@ const PICKUP_SOUNDS = {
   11: "truck",
   12: "cookieBanner",
   14: "blackout",
-  15: "polishRoads",
   16: "leftHandTraffic",
   [PIG_KIND]: "pig",
   [SNAP_KIND]: "snap",
@@ -463,11 +462,20 @@ function render() {
     : state.teamMode && !teamsReady ? "Pick teams so that at least two have players." : "";
 
   $("round").textContent = inLobby ? "Players" : `Round ${state.round}`;
-  $("goal-points").textContent = state.target;
+  $("goal-points").textContent = inLobby ? state.target : pointsToWin();
   const rows = scoreRows();
   $("scores").className = `${state.teamMode ? "teams" : ""} ${rows.length > 8 ? "many" : ""}`;
   $("scores").style.setProperty("--rows", Math.max(1, rows.length));
   $("scores").replaceChildren(...rows);
+}
+
+// The winner needs a lead of 2, so a close game moves the goal past the target.
+function pointsToWin() {
+  const scores = state.teamMode
+    ? state.teamScores.filter((_, team) => state.players.some(p => p.team === team))
+    : state.players.map(p => p.score);
+  const [, second = 0] = scores.sort((a, b) => b - a);
+  return Math.max(state.target, second + 2);
 }
 
 function scoreRows() {
@@ -485,9 +493,9 @@ function scoreRows() {
   if (!state.teamMode) return [...state.players].sort(byScore).map(playerRow);
 
   return TEAMS
-    .map((team, index) => ({ ...team, members: state.players.filter(p => p.team === index).sort(byScore) }))
+    .map((team, index) => ({ ...team, index, members: state.players.filter(p => p.team === index).sort(byScore) }))
     .filter(team => team.members.length > 0)
-    .map(team => ({ ...team, score: team.members.reduce((sum, p) => sum + p.score, 0) }))
+    .map(team => ({ ...team, score: state.teamScores[team.index] }))
     .sort(byScore)
     .flatMap(team => {
       const header = scoreRow(team.name, team.score, team.shades[0]);
