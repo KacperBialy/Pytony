@@ -177,10 +177,11 @@ public partial class Game
 
     private int BestTurn(Player bot, List<Player> alive)
     {
+        alive = alive.Where(p => p.Box == bot.Box).ToList();
         var others = alive.Where(p => p != bot).ToList();
         var courses = others.Select(CourseOf).ToArray();
         var team = alive.Where(p => p.IsBot && Side(p) == Side(bot)).ToList();
-        var target = Has(bot, PowerUpKind.DogInTheManger)
+        var target = InDuel || Has(bot, PowerUpKind.DogInTheManger)
             ? null
             : _powerUps
                 .Where(u => u.Kind != PowerUpKind.Snap && CanTake(bot, u.Kind) && team.All(p => Detour(p, u) >= Detour(bot, u)))

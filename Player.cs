@@ -30,6 +30,7 @@ public class Player
     public bool Wrapped { get; set; }
     public bool Stamped { get; set; }
     public int ShouldersReady { get; set; }
+    public int? Box { get; set; }
     public int JumpEndsAt { get; set; }
     public int HurtsUntil { get; set; }
     public bool IsJumping => JumpEndsAt > 0;

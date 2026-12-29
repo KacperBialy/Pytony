@@ -56,6 +56,7 @@ const POWER_UPS = [
   { label: "Matka wie?", text: "Matka wie, że ćpiesz? Kolory wariują!", startText: "Kolory Ci wariują!", stronger: "kolory wariują jeszcze szybciej", fill: "M12 4.5C6.5 4.5 2.5 8.5.5 12c2 3.5 6 7.5 11.5 7.5S21.5 15.5 23.5 12C21.5 8.5 17.5 4.5 12 4.5zM6.5 12a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0zM8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0zM10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" },
   { label: "Uciekać!", text: "Uwaga, uciekać! Wszyscy przyspieszają!", startText: "Uwaga, wszyscy przyspieszają!", stronger: "wszyscy jeszcze szybciej", fill: "M1.5 4 9.5 12 1.5 20V15L4.5 12 1.5 9zM8.5 4 16.5 12 8.5 20V15L11.5 12 8.5 9zM15.5 4 23.5 12 15.5 20V15L18.5 12 15.5 9z" },
   { label: "Wskrzeszenie", text: "Alleluja! Zmarły ziom wraca do gry!", startText: "Wracasz do gry i przez chwilę nic Cię nie zabije!", fill: "M7.4 10.8a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0zM6.6 12.2C3.5 8.4 1.6 8 .3 8.4c.2 5.6 2.6 9.6 7.9 10.6zM17.4 12.2C20.5 8.4 22.4 8 23.7 8.4c-.2 5.6-2.6 9.6-7.9 10.6zM8.5 16.5h7l1.8 6H6.7z", line: "M7.5 3.2a4.5 1.7 0 1 0 9 0a4.5 1.7 0 1 0-9 0z", width: 1.5 },
+  { label: "Solówka", text: "Każdy dostaje przeciwnika! Walka za 3 sekundy!", fill: "M3.7 2.5h1.4a1.7 1.7 0 0 1 1.7 1.7v7H2v-7a1.7 1.7 0 0 1 1.7-1.7zM9.1 1.5h1.4a1.7 1.7 0 0 1 1.7 1.7v8H7.4v-8a1.7 1.7 0 0 1 1.7-1.7zM14.5 1.5h1.4a1.7 1.7 0 0 1 1.7 1.7v8h-4.8v-8a1.7 1.7 0 0 1 1.7-1.7zM19.9 2.5h.6a1.7 1.7 0 0 1 1.7 1.7v7h-4v-7a1.7 1.7 0 0 1 1.7-1.7zM2 12h11.2a2.3 2.3 0 0 1 0 4.6H4.6A2.6 2.6 0 0 1 2 14zM16.3 12h5.9v2.6a5 5 0 0 1-3.2 4.6v3.6H6v-5.4h7.4a3.1 3.1 0 0 0 2.9-5.4z" },
 ];
 const stackText = kind => POWER_UPS[kind].stronger ?? "działa dłużej";
 const CHILD_BENEFIT_KIND = 3;
@@ -72,8 +73,9 @@ const NOTHING_KIND = 27;
 const HAPPENING_KIND = 28;
 const TRIP_KIND = 29;
 const RUN_AWAY_KIND = 30;
+const DUEL_KIND = 32;
 // These have no timed effect of their own to announce, so everyone is told when they are picked up.
-const ANNOUNCED_KINDS = [SNAP_KIND, RADOM_LADY_KIND, TELEPORT_KIND, RIP_KIND, NOTHING_KIND, HAPPENING_KIND];
+const ANNOUNCED_KINDS = [SNAP_KIND, RADOM_LADY_KIND, TELEPORT_KIND, RIP_KIND, NOTHING_KIND, HAPPENING_KIND, DUEL_KIND];
 const RESURRECTION_KIND = 31;
 const PICKUP_SOUNDS = {
   0: "kebab",
@@ -103,7 +105,7 @@ const PICKUP_SOUNDS = {
   [RESURRECTION_KIND]: "resurrection",
 };
 const GOOD_KINDS = [0, 1, 2, CHILD_BENEFIT_KIND, 4, 5, 6, 7, 8, RADOM_LADY_KIND, JUMPER_KIND, SWIFT_KIND, RESURRECTION_KIND];
-const NEUTRAL_KINDS = [SNAP_KIND, TELEPORT_KIND, NOTHING_KIND, HAPPENING_KIND, RUN_AWAY_KIND];
+const NEUTRAL_KINDS = [SNAP_KIND, TELEPORT_KIND, NOTHING_KIND, HAPPENING_KIND, RUN_AWAY_KIND, DUEL_KIND];
 const categoryOf = kind => NEUTRAL_KINDS.includes(kind) ? "neutral" : GOOD_KINDS.includes(kind) ? "good" : "bad";
 const SHAPES = {
   good: "M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z",
@@ -139,6 +141,7 @@ const CAPTCHA_KINDS = [0, 1, 9, 10, 12, 16];
 const MOP_HEIGHT = 100;
 const MOP_STEP = 8;
 const PILE_RADIUS = 3;
+const BOX_WALL = 4;
 const WIPE_MARGIN = 3;
 const DARKNESS_RADIUS = [130, 105, 85];
 
@@ -172,6 +175,9 @@ let cheerTimer = 0;
 let lastCountdown = 0;
 let ringUntil = 0;
 let teleportMs = 0;
+let boxes = [];
+let duelMs = 0;
+let duelStartsMs = 0;
 let frozenUntil = 0;
 let nextFreezeAt = 0;
 let jumping = [];
@@ -214,6 +220,8 @@ connection.on("round", ({ start, history }) => {
   portals.clear();
   heaven.clear();
   teleportMs = 0;
+  boxes = [];
+  duelStartsMs = 0;
   mops = [];
   for (const move of start) moveTo(...move);
   for (const tick of history) applyTick(tick);
@@ -231,9 +239,9 @@ connection.on("powerUps", next => playback.addEvent(() => {
   powerUps = next;
 }));
 
-// Teleportacja beeps through its countdown and gets its own sound once everyone jumps.
+// Teleportacja beeps through its countdown, and both this and Solówka get their own sound once everyone jumps.
 function playPickup(kind) {
-  if (kind === TELEPORT_KIND) return;
+  if ([TELEPORT_KIND, DUEL_KIND].includes(kind)) return;
   playSound(PICKUP_SOUNDS[kind] ?? (categoryOf(kind) === "good" ? "goodPowerUp" : "badPowerUp"));
 }
 
@@ -244,9 +252,11 @@ connection.on("tick", tick => {
     const before = positions.get(myId)?.effects ?? 0;
     const levelsBefore = positions.get(myId)?.levels ?? {};
     const secondsBefore = teleportSeconds();
+    const duelSecondsBefore = duelSeconds();
     const wasHurt = hurt.includes(myId);
     applyTick(tick, shownAt);
     if (teleportSeconds() && teleportSeconds() !== secondsBefore) playSound("countdown");
+    if (duelSeconds() !== duelSecondsBefore) playSound(duelSeconds() ? "countdown" : "start");
     if (tick.portals?.length > 0) {
       playSound("teleport");
       ringUntil = shownAt + RING_MS;
@@ -262,8 +272,14 @@ connection.on("tick", tick => {
 });
 
 const teleportSeconds = () => Math.ceil(teleportMs / 1000);
+const duelSeconds = () => Math.ceil(duelStartsMs / 1000);
 
-function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims, teleportMs: msToTeleport = 0, portals: opened = [], ripped = [], jumping: inAir = [], hurt: landed = [], revived = [] }, shownAt) {
+function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims, teleportMs: msToTeleport = 0, portals: opened = [], ripped = [], jumping: inAir = [], hurt: landed = [], revived = [], cleared, ...tick }, shownAt) {
+  ({ boxes, duelMs, duelStartsMs } = tick);
+  if (cleared) {
+    trails.clearRect(0, 0, 1200, 800);
+    for (const { id, alive } of state.players) if (!alive) dusted.add(id);
+  }
   jumping = inAir;
   hurt = landed;
   teleportMs = msToTeleport;
@@ -308,7 +324,7 @@ connection.onreconnected(() => {
   if (sessionStorage.joined) join();
 });
 
-const activeKinds = effects => [...POWER_UPS.keys()].filter(kind => effects & 1 << kind);
+const activeKinds = effects => [...POWER_UPS.keys()].filter(kind => kind !== DUEL_KIND && effects & 1 << kind);
 
 function moveTo(id, x, y, drawing, angle, radius = RADIUS, speed = SPEED, effects = 0, ...details) {
   const active = activeKinds(effects);
@@ -624,7 +640,8 @@ function drawHeads(now) {
   lastCountdown = secondsLeft;
 
   heads.textAlign = "center";
-  for (const powerUp of powerUps) drawPowerUp(powerUp);
+  if (boxes.length > 0) drawBoxes();
+  else for (const powerUp of powerUps) drawPowerUp(powerUp);
   if (state.phase === "Playing" && mops.length > 0) drawPacmen(now);
 
   portals.draw(heads, trails.canvas, now, lightMode);
@@ -671,7 +688,7 @@ function drawHeads(now) {
     if (player.alive && effects & NAP && speed === 0 && !lightMode) drawZzz(headX, headY, now);
     if (player.id === myId && player.alive && effects & BLACKOUT) myDarkHead = { x: headX, y: headY, radius: darknessRadius(position) };
 
-    if (isAngel && speed === 0) line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
+    if (player.alive && speed === 0 && (isAngel || duelSeconds() && !(effects & NAP))) line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
 
     if (counting) {
       line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
@@ -684,6 +701,16 @@ function drawHeads(now) {
   rips.draw(heads, now);
   if (myDarkHead) drawDarkness(myDarkHead);
   if (teleporting) drawTeleportCountdown();
+}
+
+function drawBoxes() {
+  heads.save();
+  heads.strokeStyle = heads.fillStyle = "#b18cff";
+  heads.lineWidth = BOX_WALL;
+  for (const [x, y, size] of boxes) heads.strokeRect(x + BOX_WALL / 2, y + BOX_WALL / 2, size - BOX_WALL, size - BOX_WALL);
+  heads.font = "900 34px system-ui";
+  heads.fillText(duelSeconds() ? `SOLÓWKA ZA ${duelSeconds()}` : `SOLÓWKA ${Math.ceil(duelMs / 1000)}`, 600, 38);
+  heads.restore();
 }
 
 function drawTeleportCountdown() {

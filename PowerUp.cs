@@ -33,7 +33,8 @@ public enum PowerUpKind
     Happening,
     Trip,
     RunAway,
-    Resurrection
+    Resurrection,
+    Duel
 }
 
 public class Mop(int y)

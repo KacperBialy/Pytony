@@ -33,6 +33,7 @@ const EFFECTS = [
   { effect: "Kolory na ich ekranie ciągle się zmieniają.", seconds: 6 },
   { effect: "Wszyscy, Ty też, jadą dużo szybciej.", seconds: 4 },
   { effect: "Jeden zmarły ziom z Twojej drużyny schodzi z nieba i gra dalej. Po lądowaniu przez 2 s jest nieśmiertelny. Bez zmarłego w drużynie tego nie zbierzesz." },
+  { effect: "Linie i efekty znikają, a gracze trafiają parami do zamkniętych boksów. Stoją tam 3 s, a potem walczą przez najwyżej 8 s. Kto w drużynach nie ma pary, przesypia walkę." },
 ];
 const TARGETS = { good: "Dla Ciebie", bad: "Na przeciwników", neutral: "Dla wszystkich" };
 const HOVER_RADIUS = 24;
@@ -77,7 +78,7 @@ function hoveredPowerUp(now) {
   if (row) return { kind: Number(row.dataset.kind), box: row.getBoundingClientRect() };
 
   // A mouse left lying on the board must not cover it when a power-up appears under it.
-  if (mouse.target !== heads.canvas || !state || state.phase === "Lobby" || now - mouse.movedAt > IDLE_MOUSE_MS) return null;
+  if (mouse.target !== heads.canvas || boxes.length > 0 || !state || state.phase === "Lobby" || now - mouse.movedAt > IDLE_MOUSE_MS) return null;
 
   const board = heads.canvas.getBoundingClientRect();
   const scale = board.width / 1200;

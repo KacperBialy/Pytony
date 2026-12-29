@@ -443,6 +443,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _revived.Clear();
         _teleportsAt.Clear();
         _portals.Clear();
+        ClearBoxes();
+        _cleared = false;
         _history.Clear();
         _ticksToPowerUp = MinPowerUpDelayTicks;
 
@@ -635,7 +637,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
     // Nappers and players coming down from heaven don't move, and stay protected for a while once they do.
     private bool StandsStill(Player player) =>
-        StandsStill(player, PowerUpKind.Nap) || StandsStill(player, PowerUpKind.Resurrection);
+        _tick < _duelStartsAt || StandsStill(player, PowerUpKind.Nap) || StandsStill(player, PowerUpKind.Resurrection);
 
     private bool StandsStill(Player player, PowerUpKind kind) =>
         player.Effects.TryGetValue(kind, out var effect) && effect.ExpiresAt - _tick > WakeUpProtectionTicks;
@@ -695,11 +697,20 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     {
         var changed = false;
 
+        if (InDuel && IsDuelOver())
+            EndDuel();
+
+        if (_duelPending)
+            StartDuel();
+
         if (_teleportsAt.TryPeek(out var teleportAt) && _tick >= teleportAt)
         {
             _teleportsAt.Dequeue();
             SwapPlaces();
         }
+
+        if (InDuel)
+            return;
 
         foreach (var player in _players.Where(p => p.Alive && !Has(p, PowerUpKind.DogInTheManger)))
         foreach (var powerUp in _powerUps.Where(u => IsTouching(player, u) && CanTake(player, u.Kind)).ToList())
@@ -751,6 +762,12 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         if (powerUp.Kind == PowerUpKind.Snap)
         {
             TurnToDust(KillRandomHalf());
+            return;
+        }
+
+        if (powerUp.Kind == PowerUpKind.Duel)
+        {
+            _duelPending = true;
             return;
         }
 
@@ -884,8 +901,9 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private PowerUpKind RandomKind()
     {
         var chances = _players.Any(p => p.Alive && DeadTeammates(p).Any()) ? ResurrectionChances : 0;
+        var isDuelAllowed = _players.Count(p => p.Alive) > 2 && Random.Shared.Next(2) == 0;
         var kinds = PowerUpKinds
-            .Where(kind => kind != PowerUpKind.Resurrection)
+            .Where(kind => kind != PowerUpKind.Resurrection && (kind != PowerUpKind.Duel || isDuelAllowed))
             .Concat(Enumerable.Repeat(PowerUpKind.Resurrection, chances))
             .ToArray();
         return Random.Shared.GetItems(kinds, 1)[0];
@@ -1113,6 +1131,10 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             dusted = _dusted.ToArray(),
             revived = _revived.ToArray(),
             teleportMs = _teleportsAt.TryPeek(out var teleportAt) ? (teleportAt - _tick) * 1000 / TicksPerSecond : 0,
+            cleared = _cleared,
+            boxes = _boxes.ToArray(),
+            duelStartsMs = Math.Max(0, _duelStartsAt - _tick) * 1000 / TicksPerSecond,
+            duelMs = InDuel ? (_duelEndsAt - _tick) * 1000 / TicksPerSecond : 0,
             portals = _portals.ToArray()
         };
         _history.Add(message);
@@ -1126,6 +1148,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _dusted.Clear();
         _revived.Clear();
         _portals.Clear();
+        _cleared = false;
         foreach (var player in moved)
             player.Moved = player.Wrapped = player.Stamped = false;
     }

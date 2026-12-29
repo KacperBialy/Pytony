@@ -74,8 +74,9 @@ The in-game names are in Polish, because that is half the fun.
 | Niczego! (there will be nothing) | Every power-up on the board disappears |
 | Coś się dzieje (something is going on) | Everyone gets the same random effect |
 | Uciekać! (run!) | Everyone goes faster |
+| Solówka (one-on-one) | All lines and effects disappear and everyone lands in a closed box with a random opponent. Nobody moves for 3 seconds, then they fight for up to 8. An odd player makes one fight a threesome, and in teams anyone without an opponent sleeps through it |
 
-Wskrzeszenie only shows up in team games while someone has a dead teammate, and only a player with a dead teammate can pick it up.
+Wskrzeszenie only shows up in team games while someone has a dead teammate, and only a player with a dead teammate can pick it up. Solówka shows up half as often as the others, and only while at least three players are alive.
 
 **Stacking**
 
