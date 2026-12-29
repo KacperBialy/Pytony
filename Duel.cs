@@ -29,6 +29,7 @@ public partial class Game
             return;
 
         _teleportsAt.Clear();
+        _waitingForSound.Clear();
         _mops.Clear();
         _piles.Clear();
         Array.Clear(_owner);

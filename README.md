@@ -41,7 +41,7 @@ The in-game names are in Polish, because that is half the fun.
 | Drzemka (nap) | You stop for 3 seconds and can't crash until 2 seconds after you wake up |
 | Dresik (tracksuit) | You go faster and shoulder through the first line |
 | Babcia (granny) | You go slowly and push lines aside with your trolley |
-| Baba z Radomia (lady from Radom) | All your team's lines disappear |
+| Baba z Radomia (lady from Radom) | She packs her bags, and about 1.5 seconds later all your team's lines disappear |
 | Paweł Jumper | You jump over the next line you hit, but the landing hurts: you sway for 2 seconds |
 | Swift nad rondem (Suzuki Swift over the roundabout) | You take off for a moment and fly over every line |
 | Wskrzeszenie (resurrection) | One dead teammate comes down from heaven and plays on. Can't crash until 2 seconds after landing |
@@ -69,7 +69,7 @@ The in-game names are in Polish, because that is half the fun.
 
 | Power-up | What it does |
 |---|---|
-| Snap Thanosa (Thanos snap) | A random half of the living players turns to dust, lines included. Whoever picks it up can be hit too |
+| Snap Thanosa (Thanos snap) | When Thanos snaps, about 3 seconds after the pickup, a random half of the living players turns to dust, lines included. Whoever picks it up can be hit too |
 | Teleportacja (teleportation) | After a 3 second countdown, everyone swaps places through portals and can't crash for 2 seconds |
 | Niczego! (there will be nothing) | Every power-up on the board disappears |
 | Coś się dzieje (something is going on) | Everyone gets the same random effect |
