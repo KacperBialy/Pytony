@@ -132,6 +132,14 @@ Działanie to luźne propozycje Claude'a, nic tu nie jest jeszcze wybrane.
 | **Pan Elektryk ma dość wyzysku** | Razi prądem i na moment zatrzymuje przeciwników. |
 | **Forfiter i szwajgier**, **„Bartek szukał dziewczyny”**, **„Zajęcie wymagające krzepy”**, **Kapitan Bomba** | Jeszcze bez pomysłu. |
 
+### Tryby gry
+
+Nowe tryby, a nie power-upy.
+
+| Nazwa | Dla kogo | Zasady |
+|---|---|---|
+| **Red Light Green Light** | Jeden gracz | Wąż nie jedzie sam, tylko wtedy, gdy trzymasz W albo strzałkę w górę. Na Red Light musisz puścić klawisz, inaczej giniesz. |
+
 ## Według działania
 
 Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Pomysłów bez opisanego działania tu nie ma.
