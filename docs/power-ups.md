@@ -56,9 +56,9 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 |---|---|---|---|---|---|
 | <img src="power-ups/snap.svg" width="40" alt="Snap Thanosa"> | **Snap Thanosa** | Gdy Thanos pstryknie, po ok. 3 s, losowa połowa żywych graczy ginie razem ze swoimi liniami. Ty też możesz. | – | 22.12 | Zastąpił Kosę. Do 29.12 działał od razu, teraz czeka na pstryknięcie w nagraniu. |
 | <img src="power-ups/teleport.svg" width="40" alt="Teleportacja"> | **Teleportacja** | Po 3 s odliczania wszyscy żywi gracze losowo zamieniają się miejscami i przez 2 s są nieśmiertelni. | – | 29.12 | Zastąpiła Przeprowadzkę. |
-| <img src="power-ups/nothing.svg" width="40" alt="Niczego!"> | **Niczego!** | Znikają wszystkie power-upy, które leżą na planszy. | – | 29.12 | – |
-| <img src="power-ups/happening.svg" width="40" alt="Coś się dzieje"> | **Coś się dzieje** | Wszyscy, Ty też, dostają ten sam losowy efekt: dobry albo zły. | – | 29.12 | Losuje spośród efektów czasowych, które host zaznaczył w lobby. Gdy nie zaznaczył żadnego, losuje ze wszystkich. |
-| <img src="power-ups/runAway.svg" width="40" alt="Uciekać!"> | **Uciekać!** | Wszyscy, Ty też, jadą dużo szybciej. | 4 s | 29.12 | Zebrany ponownie: wszyscy jeszcze szybciej. |
+| <img src="power-ups/nothing.svg" width="40" alt="Nie będzie niczego"> | **Nie będzie niczego** | Znikają wszystkie power-upy, które leżą na planszy. | – | 29.12 | Na początku nazywał się „Niczego!”. |
+| <img src="power-ups/happening.svg" width="40" alt="Wiedz, że coś się dzieje"> | **Wiedz, że coś się dzieje** | Wszyscy, Ty też, dostają ten sam losowy efekt: dobry albo zły. | – | 29.12 | Na początku nazywał się „Coś się dzieje”. Losuje spośród efektów czasowych, które host zaznaczył w lobby. Gdy nie zaznaczył żadnego, losuje ze wszystkich. |
+| <img src="power-ups/runAway.svg" width="40" alt="Uwaga, uciekać!"> | **Uwaga, uciekać!** | Wszyscy, Ty też, jadą dużo szybciej. | 4 s | 29.12 | Na początku nazywał się „Uciekać!”. Zebrany ponownie: wszyscy jeszcze szybciej. |
 | <img src="power-ups/duel.svg" width="40" alt="Solówka"> | **Solówka** | Linie i efekty znikają, a gracze trafiają parami do zamkniętych boksów. Stoją tam 3 s, a potem walczą przez najwyżej 8 s. Kto w drużynach nie ma pary, przesypia walkę. | – | 29.12 | Pojawia się o połowę rzadziej niż inne i tylko wtedy, gdy żyje co najmniej trzech graczy. Gdy bez drużyn liczba graczy jest nieparzysta, w jednym boksie walczy trzech. |
 
 ## Wyleciały (5)
@@ -141,11 +141,11 @@ Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Ko
 | **Znikają linie** | 🟢 Pacman, 🟢 Baba z Radomia, 🔴 Ale urwał!, 🔴 Człowiek widmo | Eraser, Cheese, Durczok i brudny stół, „Jak robi helikopter?” |
 | **Przejeżdżasz przez linie** | 🟢 Kebab, 🟢 Pendolino, 🟢 Dresik, 🟢 Babcia, 🟢 Paweł Jumper, 🟢 Swift nad rondem | Hardkorowy Koksu, „Jest wysoko”, „Nie ma takiego bicia!” |
 | **Nic Cię nie zabije albo ściany są otwarte** | 🟢 Schengen, 🟢 Drzemka | No Draw, Open Walls, „Jem zupę” |
-| **Zmienia prędkość** | 🟢 L4, 🟣 Uciekać! | Red Turtle, Red Speed, Pan Elektryk |
+| **Zmienia prędkość** | 🟢 L4, 🟣 „Uwaga, uciekać!” | Red Turtle, Red Speed, Pan Elektryk |
 | **Zmienia skręcanie** | 🔴 Piwo, 🔴 Tir z naczepą, 🔴 RODO, 🔴 Nokia 3310, 🔴 Anglik, 🔴 Urwany kabel | Szyny były złe, Taki mamy klimat, Finger, „Szatan!”, Small Turn, Green Corner |
 | **Zmienia to, co widać** | 🔴 Blackout, 🔴 Wiertarka, 🔴 Captcha, 🔴 Matka wie? | Peleryna niewidka, Kameleon |
 | **Zmienia grubość** | 🔴 Paśnik | Thin |
-| **Działa na power-upy albo losuje efekt** | 🟢 800+, 🔴 Pies ogrodnika, 🟣 Niczego!, 🟣 Coś się dzieje | Moving Powerups, „Hemoglobina, taka sytuacja” |
+| **Działa na power-upy albo losuje efekt** | 🟢 800+, 🔴 Pies ogrodnika, 🟣 Nie będzie niczego, 🟣 „Wiedz, że coś się dzieje” | Moving Powerups, „Hemoglobina, taka sytuacja” |
 | **Zabija, ożywia albo przenosi graczy** | 🟣 Snap Thanosa, 🟣 Teleportacja, 🟢 Wskrzeszenie, 🟣 Solówka | Split |
 | **Zmienia planszę albo zasady rundy** | – | Closing Walls, Portier z łódzkiej politechniki, „Gdzie są flagi?!” |
 
@@ -166,7 +166,7 @@ Pomysły, które się dublują:
 - **„Jest wysoko”** robiłoby to co Swift nad rondem.
 - **„Jem zupę”** robiłoby to co Drzemka.
 - **„Nie ma takiego bicia!”** byłoby bliskie Dresikowi.
-- **„Hemoglobina, taka sytuacja”** to Coś się dzieje, ale tylko dla przeciwnika.
+- **„Hemoglobina, taka sytuacja”** to „Wiedz, że coś się dzieje”, ale tylko dla przeciwnika.
 
 ## Kalendarium
 
@@ -174,4 +174,4 @@ Pomysły, które się dublują:
 |---|---|
 | 22.12 | Start gry z 22 power-upami. Doszła Captcha. Kosa zmieniła się w Snap Thanosa. |
 | 23.12 | Doszedł Pies ogrodnika. Woźny zmienił się w Pacmana. |
-| 29.12 | Doszły Urwany kabel, Ale urwał!, Paweł Jumper, Swift nad rondem, Niczego!, Coś się dzieje, Matka wie?, Uciekać!, Wskrzeszenie i Solówka. Przeprowadzka zmieniła się w Teleportację, a Polskie drogi w Człowieka widmo. Wyleciała Dziura w drodze. Power-upy zaczęły się kumulować, a host może wybierać, które się pojawiają. |
+| 29.12 | Doszły Urwany kabel, Ale urwał!, Paweł Jumper, Swift nad rondem, Nie będzie niczego, „Wiedz, że coś się dzieje”, Matka wie?, „Uwaga, uciekać!”, Wskrzeszenie i Solówka. Przeprowadzka zmieniła się w Teleportację, a Polskie drogi w Człowieka widmo. Wyleciała Dziura w drodze. Power-upy zaczęły się kumulować, a host może wybierać, które się pojawiają. |

@@ -73,9 +73,9 @@ The icons, exact times and the power-ups that are gone are in the [power-up hist
 |---|---|
 | Snap Thanosa (Thanos snap) | When Thanos snaps, about 3 seconds after the pickup, a random half of the living players turns to dust, lines included. Whoever picks it up can be hit too |
 | Teleportacja (teleportation) | After a 3 second countdown, everyone swaps places through portals and can't crash for 2 seconds |
-| Niczego! (there will be nothing) | Every power-up on the board disappears |
-| Coś się dzieje (something is going on) | Everyone gets the same random effect |
-| Uciekać! (run!) | Everyone goes faster |
+| Nie będzie niczego (there will be nothing) | Every power-up on the board disappears |
+| Wiedz, że coś się dzieje (something is going on) | Everyone gets the same random effect |
+| Uwaga, uciekać! (run!) | Everyone goes faster |
 | Solówka (one-on-one) | All lines and effects disappear and everyone lands in a closed box with a random opponent. Nobody moves for 3 seconds, then they fight for up to 8. An odd player makes one fight a threesome, and in teams anyone without an opponent sleeps through it |
 
 Wskrzeszenie only shows up in team games while someone has a dead teammate, and only a player with a dead teammate can pick it up. Solówka shows up half as often as the others, and only while at least three players are alive.
@@ -85,13 +85,13 @@ Wskrzeszenie only shows up in team games while someone has a dead teammate, and 
 In the lobby, the host can turn power-ups off, set how often they appear and tick which ones can appear. Everyone in the lobby can see the choice. Out of the box all of them are on.
 
 - **How often:** a new one every 4–10 seconds (Rare), 2–5 (Normal), 1–2.5 (Often) or about one per second (Crazy). Often and Crazy also fit more of them on the board.
-- 800+ only adds power-ups that are ticked, and Coś się dzieje only picks effects that are ticked. If none of the ticked ones has a timed effect, it picks from all of them.
+- 800+ only adds power-ups that are ticked, and "Wiedz, że coś się dzieje" only picks effects that are ticked. If none of the ticked ones has a timed effect, it picks from all of them.
 
 **Stacking**
 
 Pick up the same power-up again while it still works and it stacks, up to three times. A `×2` or `×3` appears over the head.
 
-- **Gets stronger, and the timer starts over:** Kebab, Pendolino, L4, Dresik, Piwo, Tir z naczepą, Blackout, Wiertarka, Paśnik, Urwany kabel, Matka wie?, Uciekać!. Paweł Jumper jumps one more line. RODO and Captcha add another window to get through.
+- **Gets stronger, and the timer starts over:** Kebab, Pendolino, L4, Dresik, Piwo, Tir z naczepą, Blackout, Wiertarka, Paśnik, Urwany kabel, Matka wie?, "Uwaga, uciekać!". Paweł Jumper jumps one more line. RODO and Captcha add another window to get through.
 - **Lasts longer:** all other timed effects, such as Schengen, Drzemka, Babcia, Nokia 3310 or Anglik.
 
 ## Run it

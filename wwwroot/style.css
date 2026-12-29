@@ -279,7 +279,7 @@ aside footer { display: flex; align-items: center; justify-content: space-betwee
 #tooltip p { margin-top: .2rem; }
 
 @media (orientation: landscape) and (min-height: 700px) {
-  #scores:not(.many) ~ #legend { grid-template: auto 1fr / 1fr 1fr; gap: .6rem; font-size: .75rem; }
+  #scores:not(.many) ~ #legend { grid-template: auto 1fr / repeat(2, minmax(0, 1fr)); gap: .6rem; font-size: .75rem; }
   #scores:not(.many) ~ #legend section:nth-child(2) { grid-row: span 2; }
   #scores:not(.many) ~ #legend ul { grid-template-columns: 1fr; gap: .08rem; }
   #scores:not(.many) ~ #legend li { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
