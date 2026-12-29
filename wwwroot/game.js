@@ -50,7 +50,6 @@ const POWER_UPS = [
   { label: "Urwany kabel", text: "Urwiesz mi kabel od internetu! Lagi i ping w kosmos!", stronger: "jeszcze większy ping", fill: "M5.5 1h13v9.5h-3v3h-7v-3h-3zM7.6 3v4h1.4V3zM10.1 3v4h1.4V3zM12.6 3v4H14V3zM15.1 3v4h1.4V3z", line: "M12 13v3.6M3 22.8h5c3 0 4-1 4-3.3M6.8 15.2 9 17.4M17.2 15.2 15 17.4", width: 2.2 },
   { label: "Ale urwał!", text: "Ale to było dobre! Przeciwnicy tracą kawałek linii!", fill: "M1 9.5h8l-2 2.5 2.5 2.5H1zM23 9.5h-8L17 12l-2.5 2.5H23z", line: "M12 1.5V7M7 2.5 9 7.5M17 2.5 15 7.5M12 22.5V17M7 21.5 9 16.5M17 21.5 15 16.5", width: 1.8 },
   { label: "Paweł Jumper", text: "Przeskoczysz jedną linię, ale lądowanie boli!", stronger: "przeskoczysz jeszcze jedną linię", fill: "M10.7 3.2a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0zM1 20h22v2.6H1z", line: "M12.5 6.5 10.5 12.5 15 14.5 13 18.5M10.5 12.5 5 13.5 3 17M12.3 8 6 6.5M12.5 8 18.5 10.5 21 7.5", width: 2.3 },
-  { label: "Swift nad rondem", text: "Lecisz nad wszystkimi liniami!", fill: "M1 11.5l2.8-1.2L7 5h8.5l3.7 4.5 3.8 1.3V15H1zM8 6.8 6 10h4.7V6.8zM12.3 6.8V10h4.5l-2.3-3.2zM3.6 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM15.4 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z", line: "M2 20.5h6M10.5 20.5h9M6 23h8", width: 1.5 },
   { label: "Nie będzie niczego", text: "Znikają wszystkie power-upy z planszy!", line: "M12 2.5a9.5 9.5 0 1 0 .01 0M5.3 5.3 18.7 18.7", width: 3 },
   { label: "Wiedz, że coś się dzieje", text: "Losowy efekt dla wszystkich!", fill: "M12 .5 23.8 22.5H.2zM10.6 8l.5 7.5h1.8l.5-7.5zM10.5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z" },
   { label: "Matka wie?", text: "Matka wie, że ćpiesz? Kolory wariują!", startText: "Kolory Ci wariują!", stronger: "kolory wariują jeszcze szybciej", fill: "M12 4.5C6.5 4.5 2.5 8.5.5 12c2 3.5 6 7.5 11.5 7.5S21.5 15.5 23.5 12C21.5 8.5 17.5 4.5 12 4.5zM6.5 12a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0zM8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0zM10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" },
@@ -68,15 +67,14 @@ const DOG_KIND = 22;
 const CUT_CABLE_KIND = 23;
 const RIP_KIND = 24;
 const JUMPER_KIND = 25;
-const SWIFT_KIND = 26;
-const NOTHING_KIND = 27;
-const HAPPENING_KIND = 28;
-const TRIP_KIND = 29;
-const RUN_AWAY_KIND = 30;
-const DUEL_KIND = 32;
+const NOTHING_KIND = 26;
+const HAPPENING_KIND = 27;
+const TRIP_KIND = 28;
+const RUN_AWAY_KIND = 29;
+const DUEL_KIND = 31;
 // These have no timed effect of their own to announce, so everyone is told when they are picked up.
 const ANNOUNCED_KINDS = [SNAP_KIND, RADOM_LADY_KIND, TELEPORT_KIND, RIP_KIND, NOTHING_KIND, HAPPENING_KIND, DUEL_KIND];
-const RESURRECTION_KIND = 31;
+const RESURRECTION_KIND = 30;
 const PICKUP_SOUNDS = {
   0: "kebab",
   2: "sickLeave",
@@ -97,14 +95,13 @@ const PICKUP_SOUNDS = {
   [CUT_CABLE_KIND]: "cutCable",
   [RIP_KIND]: "rip",
   [JUMPER_KIND]: "jumper",
-  [SWIFT_KIND]: "swift",
   [NOTHING_KIND]: "nothing",
   [HAPPENING_KIND]: "happening",
   [TRIP_KIND]: "trip",
   [RUN_AWAY_KIND]: "runAway",
   [RESURRECTION_KIND]: "resurrection",
 };
-const GOOD_KINDS = [0, 1, 2, CHILD_BENEFIT_KIND, 4, 5, 6, 7, 8, RADOM_LADY_KIND, JUMPER_KIND, SWIFT_KIND, RESURRECTION_KIND];
+const GOOD_KINDS = [0, 1, 2, CHILD_BENEFIT_KIND, 4, 5, 6, 7, 8, RADOM_LADY_KIND, JUMPER_KIND, RESURRECTION_KIND];
 const NEUTRAL_KINDS = [SNAP_KIND, TELEPORT_KIND, NOTHING_KIND, HAPPENING_KIND, RUN_AWAY_KIND, DUEL_KIND];
 const categoryOf = kind => NEUTRAL_KINDS.includes(kind) ? "neutral" : GOOD_KINDS.includes(kind) ? "good" : "bad";
 const SHAPES = {
@@ -130,7 +127,6 @@ const DRILL = 1 << 16;
 const CAPTCHA = 1 << 21;
 const CUT_CABLE = 1 << CUT_CABLE_KIND;
 const FREEZE_MS = [200, 300, 400];
-const SWIFT = 1 << SWIFT_KIND;
 const TRIP = 1 << TRIP_KIND;
 const AIRBORNE_SCALE = 1.7;
 const TRIP_SECONDS = [3, 2, 1.4];
@@ -719,7 +715,7 @@ function drawHeads(now) {
       paintTrail(heads, trailTexture(player.id, effects), position, { x: headX, y: headY }, radius, travelled + lead);
     }
     if (teleporting && player.alive) portals.drawOpening(heads, headX, headY, 1 - teleportMs / TELEPORT_DELAY_MS, now, lightMode);
-    const airborne = player.alive && (effects & SWIFT || jumping.includes(player.id));
+    const airborne = player.alive && jumping.includes(player.id);
     if (airborne) drawShadow(headX, headY, radius);
     if (isAngel) heaven.drawWings(heads, headX, headY, radius + 1, now);
     drawHead(heads, headColors(player.id), headX, headY, angle, (radius + 1) * (airborne ? AIRBORNE_SCALE : 1));

@@ -286,7 +286,7 @@ public partial class Game
         new[]
         {
             TicksLeft(bot, PowerUpKind.Teleport), TicksLeft(bot, PowerUpKind.Nap), TicksLeft(bot, PowerUpKind.Kebab),
-            TicksLeft(bot, PowerUpKind.Pendolino), TicksLeft(bot, PowerUpKind.Granny), TicksLeft(bot, PowerUpKind.Swift),
+            TicksLeft(bot, PowerUpKind.Pendolino), TicksLeft(bot, PowerUpKind.Granny),
             TicksLeft(bot, PowerUpKind.Resurrection),
             bot.IsJumping ? bot.JumpEndsAt - _tick : 0
         }.Max());

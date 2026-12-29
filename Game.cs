@@ -34,7 +34,6 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private const int WakeUpProtectionTicks = 2 * TicksPerSecond;
     private const double PendolinoSpeedFactor = 1.6;
     private const double TracksuitSpeedFactor = 1.4;
-    private const double SwiftSpeedFactor = 1.5;
     private const double RunAwaySpeedFactor = 1.5;
     private const int JumpTicks = 7 * TicksPerSecond / 10;
     private const int HurtTicks = 2 * TicksPerSecond;
@@ -92,7 +91,6 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         [PowerUpKind.DogInTheManger] = 5,
         [PowerUpKind.CutCable] = 5,
         [PowerUpKind.Jumper] = 10,
-        [PowerUpKind.Swift] = 2,
         [PowerUpKind.Trip] = 6,
         [PowerUpKind.RunAway] = 4,
         [PowerUpKind.Resurrection] = 4
@@ -116,7 +114,9 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     {
         [PowerUpKind.Snap] = ("snap.m4a", 2.88),
         [PowerUpKind.RadomLady] = ("radomLady.m4a", 1.4),
-        [PowerUpKind.RunAway] = ("runAway.m4a", 0.9)
+        [PowerUpKind.RunAway] = ("runAway.m4a", 0.9),
+        [PowerUpKind.Nothing] = ("nothing.m4a", 2.37),
+        [PowerUpKind.Happening] = ("happening.m4a", 1.26)
     };
 
     private readonly Lock _lock = new();
@@ -680,7 +680,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private static bool IgnoresTrails(Player player) =>
         Has(player, PowerUpKind.Pendolino) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Granny)
         || Has(player, PowerUpKind.Teleport) || Has(player, PowerUpKind.Nap) || Has(player, PowerUpKind.Resurrection)
-        || Has(player, PowerUpKind.Swift) || player.IsJumping;
+        || player.IsJumping;
 
     private static bool Has(Player player, PowerUpKind kind) => player.Effects.ContainsKey(kind);
 
@@ -695,7 +695,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
 
     private static bool LeavesTrail(Player player) =>
         player.Drawing && !Has(player, PowerUpKind.Pendolino) && !Has(player, PowerUpKind.GhostMan)
-        && !Has(player, PowerUpKind.Swift) && !player.IsJumping;
+        && !player.IsJumping;
 
     private static double RadiusOf(Player player) =>
         Math.Max(LevelOf(player, PowerUpKind.Kebab), LevelOf(player, PowerUpKind.Pig)) is > 0 and var level
@@ -722,7 +722,6 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         * (Has(player, PowerUpKind.Granny) ? GrannySpeedFactor : 1)
         * SpedUp(PendolinoSpeedFactor, LevelOf(player, PowerUpKind.Pendolino))
         * SpedUp(TracksuitSpeedFactor, LevelOf(player, PowerUpKind.Tracksuit))
-        * (Has(player, PowerUpKind.Swift) ? SwiftSpeedFactor : 1)
         * SpedUp(RunAwaySpeedFactor, LevelOf(player, PowerUpKind.RunAway));
 
     private void ExpireEffects(Player player)
@@ -731,7 +730,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         {
             var wouldCrash = kind switch
             {
-                PowerUpKind.Pendolino or PowerUpKind.Granny or PowerUpKind.Swift => HitsTrail(player),
+                PowerUpKind.Pendolino or PowerUpKind.Granny => HitsTrail(player),
                 PowerUpKind.Jumper => player.IsJumping,
                 PowerUpKind.Schengen => HitsWall(player),
                 PowerUpKind.Kebab or PowerUpKind.Teleport or PowerUpKind.Nap or PowerUpKind.Resurrection =>
