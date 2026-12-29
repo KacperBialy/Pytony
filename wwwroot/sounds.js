@@ -145,7 +145,7 @@
       playClip("cookieBanner", { length: 1.25, volume: 1.4, release: 0.05 });
     },
     blackout() {
-      playClip("blackout", { length: 2.45, volume: 0.91, release: 0.05 });
+      playClip("blackout", { length: 0.55, volume: 1, release: 0.05 });
     },
     polishRoads() {
       playClip("polishRoads", { length: 2.40, volume: 0.67, release: 0.05 });
