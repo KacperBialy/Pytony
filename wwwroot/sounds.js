@@ -147,6 +147,10 @@
     blackout() {
       playClip("blackout", { length: 0.55, volume: 1, release: 0.05 });
     },
+    ghostMan() {
+      if (clips.ghostMan) playClip("ghostMan", { length: 3.22, volume: 1, release: 0.05 });
+      else sounds.badPowerUp();
+    },
     leftHandTraffic() {
       playClip("leftHandTraffic", { length: 1.60, volume: 0.85, release: 0.05 });
     },
@@ -218,6 +222,7 @@
       loadClip("truck", "truck.m4a");
       loadClip("cookieBanner", "cookieBanner.m4a");
       loadClip("blackout", "blackout.m4a");
+      loadClip("ghostMan", "ghostMan.m4a");
       loadClip("leftHandTraffic", "leftHandTraffic.m4a");
       loadClip("radomLady", "radomLady.m4a");
       loadClip("captcha", "captcha.m4a");
