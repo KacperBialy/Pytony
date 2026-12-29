@@ -66,11 +66,22 @@ for (const row of document.querySelectorAll("#legend li")) {
   row.setAttribute("aria-label", `${POWER_UPS[row.dataset.kind].label}: ${describe(row.dataset.kind)}`);
 }
 
+for (const row of document.querySelectorAll("#picker li")) {
+  const button = document.createElement("button");
+  button.className = "info";
+  button.textContent = "?";
+  button.setAttribute("aria-label", `${POWER_UPS[row.dataset.kind].label}: ${describe(row.dataset.kind)}`);
+  row.append(button);
+}
+
 function hoveredPowerUp(now) {
+  // Forget the tap for good, or its tooltip would pop up when the player dies.
+  if (mouse?.isTap && isSteering()) mouse = null;
   if (!mouse) return null;
 
-  const row = mouse.target.closest?.("#legend li, #picker li");
-  if (row) return { kind: Number(row.dataset.kind), box: row.getBoundingClientRect() };
+  // On the picker a tap already switches the power-up on or off, so touch has its own button there.
+  const row = mouse.target.closest?.(mouse.isTap ? "#legend li, #picker .info" : "#legend li, #picker li")?.closest("li");
+  if (row) return row.checkVisibility() ? { kind: Number(row.dataset.kind), box: row.getBoundingClientRect() } : null;
 
   // A mouse left lying on the board must not cover it when a power-up appears under it.
   if (mouse.target !== heads.canvas || boxes.length > 0 || !state || state.phase === "Lobby" || now - mouse.movedAt > IDLE_MOUSE_MS) return null;
@@ -84,6 +95,11 @@ function hoveredPowerUp(now) {
 
   const radius = HOVER_RADIUS * scale;
   return { kind: powerUp.kind, box: new DOMRect(board.left + powerUp.x * scale - radius, board.top + powerUp.y * scale - radius, radius * 2, radius * 2) };
+}
+
+// Every touch turns the snake while its player is alive, so a tap must not open anything then.
+function isSteering() {
+  return !!state && state.phase !== "Lobby" && !!state.players.find(p => p.id === myId)?.alive;
 }
 
 function isInDarkness({ x, y }) {
@@ -112,13 +128,23 @@ function updateTooltip(now) {
   const left = Math.min(Math.max(TOOLTIP_GAP, box.left + (box.width - width) / 2), innerWidth - width - TOOLTIP_GAP);
   const above = box.top - height - TOOLTIP_GAP;
   tooltip.style.left = `${left}px`;
-  tooltip.style.top = `${above >= TOOLTIP_GAP ? above : box.bottom + TOOLTIP_GAP}px`;
+  const below = Math.max(TOOLTIP_GAP, Math.min(box.bottom + TOOLTIP_GAP, innerHeight - height - TOOLTIP_GAP));
+  tooltip.style.top = `${above >= TOOLTIP_GAP ? above : below}px`;
 }
 
 addEventListener("pointermove", event => {
-  mouse = event.pointerType === "mouse"
-    ? { x: event.clientX, y: event.clientY, target: event.target, movedAt: performance.now() }
-    : null;
+  if (event.pointerType !== "mouse") return;
+  mouse = { x: event.clientX, y: event.clientY, target: event.target, movedAt: performance.now() };
 });
-document.documentElement.addEventListener("pointerleave", () => { mouse = null; });
+// A click comes only from a tap, not from scrolling. A second tap on the same power-up closes the tooltip.
+addEventListener("click", event => {
+  if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+  const wasOpen = !tooltip.hidden && tooltipKind;
+  mouse = { x: event.clientX, y: event.clientY, target: event.target, movedAt: performance.now(), isTap: true };
+  if (hoveredPowerUp(performance.now())?.kind === wasOpen) mouse = null;
+});
+addEventListener("pointercancel", () => { mouse = null; });
+document.documentElement.addEventListener("pointerleave", event => {
+  if (event.pointerType === "mouse") mouse = null;
+});
 requestAnimationFrame(updateTooltip);
