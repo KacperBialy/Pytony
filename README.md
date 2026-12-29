@@ -12,7 +12,8 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 - Everyone leaves a line behind. Hit a line or a wall and you are out for the round.
 - Lines have small gaps you can slip through.
 - You score a point for every opponent who crashes while you are still alive.
-- The first player or team to reach the target score wins.
+- In teams, the team scores one point for every opponent who crashes while at least one of its players is still alive.
+- The first player or team to reach the target score with a lead of at least 2 points wins. Without that lead, the game goes on.
 
 Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from.
 
