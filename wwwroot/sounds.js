@@ -173,7 +173,7 @@
     childBenefit() {
       playClip("money", { length: 1.6, volume: 0.5, release: 0.1 });
     },
-    relocation() {
+    teleport() {
       playClip("faaaa", { length: 2.2, volume: 0.43, release: 0.2 });
     },
     roundEnd() {

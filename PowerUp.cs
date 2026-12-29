@@ -23,7 +23,7 @@ public enum PowerUpKind
     Pig,
     Snap,
     RadomLady,
-    Relocation,
+    Teleport,
     Captcha,
     DogInTheManger
 }
