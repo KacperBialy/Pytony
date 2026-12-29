@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,36 +15,36 @@
     <aside>
       <header>
         <h2 id="round"></h2>
-        <div id="goal"><b id="goal-points"></b>to win</div>
+        <div id="goal"><b id="goal-points"></b>do wygranej</div>
       </header>
       <ol id="scores"></ol>
       <div id="actions">
-        <button id="stop" hidden>End game</button>
-        <button id="light" title="Light mode: smoother on slow computers">Lite</button>
-        <button id="full" title="Full screen" aria-label="Full screen">
+        <button id="stop" hidden>Zakończ grę</button>
+        <button id="light" title="Lekka grafika działa płynniej na słabszych komputerach"></button>
+        <button id="full" title="Pełny ekran" aria-label="Pełny ekran">
           <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
         </button>
         <button id="mute"></button>
-        <input id="volume" type="range" min="0" max="100" title="Volume" aria-label="Volume">
+        <input id="volume" type="range" min="0" max="100" title="Głośność" aria-label="Głośność">
       </div>
       <div id="legend">
         <section>
-          <h3 id="legend-side">You</h3>
+          <h3 id="legend-side">Ty</h3>
           <ul id="legend-good"></ul>
         </section>
         <section>
-          <h3>Opponents</h3>
+          <h3>Przeciwnicy</h3>
           <ul id="legend-bad"></ul>
         </section>
         <section>
-          <h3>Everyone</h3>
+          <h3>Wszyscy</h3>
           <ul id="legend-neutral"></ul>
         </section>
       </div>
-      <p class="help">Steer with ← → or A D.<br>On a phone, hold the left or right side of the screen.</p>
+      <p class="help">Steruj ← → lub A D.<br>Na telefonie przytrzymaj lewą lub prawą stronę ekranu.</p>
       <footer>
         <p id="version"></p>
-        <button id="install" hidden>Install app</button>
+        <button id="install" hidden>Zainstaluj</button>
       </footer>
     </aside>
 
@@ -56,58 +56,58 @@
 
       <form id="join" class="panel" hidden>
         <h1>Curves</h1>
-        <input id="name" maxlength="16" placeholder="Your name" autocomplete="off" aria-label="Your name">
-        <button class="primary">Join</button>
+        <input id="name" maxlength="16" placeholder="Twoje imię" autocomplete="off" aria-label="Twoje imię">
+        <button class="primary">Dołącz</button>
         <p id="join-error"></p>
       </form>
 
       <div id="lobby" class="panel" hidden>
-        <h1 id="lobby-title">Curves</h1>
+        <h1 id="lobby-title">Nowa gra</h1>
         <div class="row">
-          <span>Mode</span>
+          <span>Tryb</span>
           <div class="switch">
             <button id="mode-solo">Solo</button>
-            <button id="mode-teams">Teams</button>
+            <button id="mode-teams">Drużyny</button>
           </div>
         </div>
         <div class="row" id="team-count-row">
-          <span>Teams</span>
+          <span>Liczba drużyn</span>
           <div class="switch" id="team-count"></div>
         </div>
         <div class="row" id="team-row">
-          <span>Your team</span>
+          <span>Twoja drużyna</span>
           <div id="teams"></div>
         </div>
         <div class="row" id="bots-row">
-          <span>Bots</span>
+          <span>Boty</span>
           <div id="bots">
-            <button id="bots-fewer" aria-label="Fewer bots">−</button>
+            <button id="bots-fewer" aria-label="Mniej botów">−</button>
             <b id="bots-count"></b>
-            <button id="bots-more" aria-label="More bots">+</button>
+            <button id="bots-more" aria-label="Więcej botów">+</button>
           </div>
         </div>
         <div class="row" id="bot-level-row">
-          <span>Bot level</span>
+          <span>Poziom botów</span>
           <div class="switch" id="bot-level"></div>
         </div>
         <label class="row" id="power-ups-row">
-          <span>Power-ups</span>
+          <span>Power-upy</span>
           <input id="power-ups" type="checkbox">
         </label>
         <div class="row" id="picker-row">
-          <span>Which ones</span>
+          <span>Które</span>
           <button id="picker-open"></button>
         </div>
         <div class="row" id="frequency-row">
-          <span>How often</span>
+          <span>Jak często</span>
           <div class="switch" id="frequency"></div>
         </div>
         <label class="row">
-          <span>Points to win</span>
+          <span>Punkty do wygranej</span>
           <input id="target" type="number" min="1" max="500">
         </label>
         <div id="skin-row">
-          <div class="row"><span>Your skin</span><b id="skin-name"></b></div>
+          <div class="row"><span>Twoja skórka</span><b id="skin-name"></b></div>
           <div id="skins"></div>
         </div>
         <button id="start" class="primary">Start</button>
@@ -115,15 +115,15 @@
       </div>
       <div id="picker" class="panel" hidden>
         <div class="row">
-          <h1>Power-ups</h1>
+          <h1>Power-upy</h1>
           <b id="picker-count"></b>
         </div>
         <div class="row" id="picker-all">
-          <button id="picker-select">Select all</button>
-          <button id="picker-clear">Deselect all</button>
+          <button id="picker-select">Zaznacz wszystkie</button>
+          <button id="picker-clear">Odznacz wszystkie</button>
         </div>
         <div id="picker-groups"></div>
-        <button id="picker-done" class="primary">Done</button>
+        <button id="picker-done" class="primary">Gotowe</button>
       </div>
       <div id="cookies" hidden>
         <b>🍪 Szanujemy Twoją prywatność</b>
@@ -143,10 +143,17 @@
       </div>
       <div id="cheer"></div>
     </div>
-    <button id="exit-full" title="Exit full screen" aria-label="Exit full screen">
+    <button id="exit-full" title="Zamknij pełny ekran" aria-label="Zamknij pełny ekran">
       <svg viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
     </button>
   </main>
+  <dialog id="stop-dialog" aria-labelledby="stop-question">
+    <p id="stop-question">Zakończyć grę? Wyniki przepadną.</p>
+    <form method="dialog">
+      <button>Anuluj</button>
+      <button id="stop-confirm" class="primary">Zakończ</button>
+    </form>
+  </dialog>
   <script src="signalr.min.js?v={version}"></script>
   <script src="cheers.js?v={version}"></script>
   <script src="sounds.js?v={version}"></script>

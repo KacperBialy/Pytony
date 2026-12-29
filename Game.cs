@@ -60,7 +60,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private const int MaxPlayers = 16;
     private const int SkinCount = 22;
     private const int WinningLead = 2;
-    private static readonly string[] TeamNames = ["Red", "Blue", "Green", "Yellow"];
+    private static readonly string[] TeamNames = ["Czerwoni", "Niebiescy", "Zieloni", "Żółci"];
     private static readonly PowerUpKind[] PowerUpKinds = Enum.GetValues<PowerUpKind>();
     private static readonly Dictionary<PowerUpFrequency, (double DelayFactor, int MaxPowerUps)> Frequencies = new()
     {
@@ -129,6 +129,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private bool _teamMode;
     private int _teamCount = 2;
     private readonly int[] _teamScores = new int[TeamNames.Length];
+    private readonly int[] _teamScoresAtRoundStart = new int[TeamNames.Length];
     private bool _powerUpsEnabled = true;
     private PowerUpFrequency _powerUpFrequency = PowerUpFrequency.Normal;
     private readonly HashSet<PowerUpKind> _allowedPowerUps = [.. PowerUpKinds];
@@ -207,7 +208,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
             }
 
             name = name.Trim();
-            player.Name = name.Length == 0 ? $"Player {player.Id}" : name[..Math.Min(name.Length, 16)];
+            player.Name = name.Length == 0 ? $"Gracz {player.Id}" : name[..Math.Min(name.Length, 16)];
             player.ConnectionId = connectionId;
             if (_phase == Phase.Lobby)
                 SyncBots();
@@ -228,13 +229,13 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
             player.LaggingTurns.Clear();
             player.Turn = 0;
 
-            if (_phase == Phase.Lobby)
+            if (Host == null)
+                AbandonGame();
+            else if (_phase == Phase.Lobby)
             {
                 _players.Remove(player);
                 SyncBots();
             }
-            else if (Host == null)
-                BackToLobby("");
             else if (_phase == Phase.Playing && player.Alive)
                 Kill([player]);
 
@@ -416,10 +417,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
             if (!IsHostInLobby(connectionId) || (_teamMode && _players.Select(Side).Distinct().Count() < 2))
                 return;
 
-            foreach (var player in _players)
-                player.Score = 0;
-            Array.Clear(_teamScores);
-
+            ResetScores();
             _round = 0;
             StartRound();
         }
@@ -432,7 +430,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
             if (_phase == Phase.Lobby || Host?.ConnectionId != connectionId)
                 return;
 
-            BackToLobby("");
+            AbandonGame();
             SendState();
         }
     }
@@ -444,7 +442,9 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
 
     private int Side(Player player) => _teamMode ? player.Team : player.Id;
 
-    private string SideName(Player player) => _teamMode ? $"{TeamNames[player.Team]} team" : player.Name;
+    private string SideName(Player player) => _teamMode ? TeamNames[player.Team] : player.Name;
+
+    private string Wins => _teamMode ? "wygrywają" : "wygrywa";
 
     private int FreeId() => Enumerable.Range(1, MaxPlayers).First(id => _players.All(p => p.Id != id));
 
@@ -495,12 +495,14 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         ClearBoxes();
         _cleared = false;
         _history.Clear();
+        _teamScores.CopyTo(_teamScoresAtRoundStart, 0);
         _ticksToPowerUp = PowerUpDelay(MinPowerUpDelayTicks);
 
         foreach (var player in _players)
         {
             player.InRound = player.Alive = player.IsPresent;
             player.WasRevived = false;
+            player.ScoreAtRoundStart = player.Score;
         }
 
         var spawned = new List<Player>();
@@ -1173,9 +1175,9 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
 
         _phase = Phase.RoundEnd;
         _phaseTicksLeft = RoundEndTicks;
-        _banner = sidesLeft.Count == 1 ? $"{SideName(sidesLeft[0].First())} wins the round"
-            : sidesLeft.Count > 1 ? "Bots win the round"
-            : _sidesAtStart > 1 ? "Draw" : "Crashed";
+        _banner = sidesLeft.Count == 1 ? $"{SideName(sidesLeft[0].First())} {Wins} rundę"
+            : sidesLeft.Count > 1 ? "Boty wygrywają rundę"
+            : _sidesAtStart > 1 ? "Remis" : "Kraksa";
     }
 
     private void FinishRound()
@@ -1187,13 +1189,26 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
 
         if (sides[0].Score >= _target && (sides.Count == 1 || sides[0].Score - sides[1].Score >= WinningLead))
         {
-            BackToLobby($"{sides[0].Name} wins the game!");
+            BackToLobby($"{sides[0].Name} {Wins} grę!");
             SendState();
         }
         else
         {
             StartRound();
         }
+    }
+
+    private void AbandonGame()
+    {
+        BackToLobby("");
+        ResetScores();
+    }
+
+    private void ResetScores()
+    {
+        foreach (var player in _players)
+            player.Score = 0;
+        Array.Clear(_teamScores);
     }
 
     private void BackToLobby(string banner)
@@ -1281,6 +1296,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         teamMode = _teamMode,
         teamCount = _teamCount,
         teamScores = _teamScores.ToArray(),
+        teamGains = _teamScores.Zip(_teamScoresAtRoundStart, (now, before) => now - before).ToArray(),
         target = _target,
         powerUps = _powerUpsEnabled,
         powerUpFrequency = (int)_powerUpFrequency,
@@ -1299,6 +1315,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
             team = p.Team,
             skin = p.Skin,
             score = p.Score,
+            gain = p.Score - p.ScoreAtRoundStart,
             alive = p.Alive,
             inRound = p.InRound,
             connected = p.IsPresent,
