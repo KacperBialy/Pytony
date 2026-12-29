@@ -5,7 +5,7 @@ namespace Curves;
 
 public enum Phase { Lobby, Countdown, Playing, RoundEnd }
 
-public partial class Game(IHubContext<GameHub> hub) : BackgroundService
+public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environment) : BackgroundService
 {
     private const int Width = 1200;
     private const int Height = 800;
@@ -111,6 +111,14 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         PowerUpKind.CutCable, PowerUpKind.Jumper, PowerUpKind.Trip, PowerUpKind.RunAway
     ];
 
+    // Seconds into the pickup sound at which the power-up takes effect. All others work at once, and so do these while their file is missing.
+    private static readonly Dictionary<PowerUpKind, (string Clip, double Seconds)> SoundCues = new()
+    {
+        [PowerUpKind.Snap] = ("snap.m4a", 2.88),
+        [PowerUpKind.RadomLady] = ("radomLady.m4a", 1.4),
+        [PowerUpKind.RunAway] = ("runAway.m4a", 0.9)
+    };
+
     private readonly Lock _lock = new();
     private readonly List<Player> _players = [];
     private readonly int[] _owner = new int[Width * Height];
@@ -134,6 +142,9 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private readonly List<int> _dusted = [];
     private readonly List<int> _revived = [];
     private readonly Queue<int> _teleportsAt = [];
+    private readonly List<(int At, PowerUp PowerUp, Player Collector)> _waitingForSound = [];
+    private readonly List<PowerUpKind> _picked = [];
+    private bool _happened;
     private readonly List<int[]> _portals = [];
     private readonly List<object> _history = [];
     private int[][] _startPositions = [];
@@ -478,6 +489,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _dusted.Clear();
         _revived.Clear();
         _teleportsAt.Clear();
+        _waitingForSound.Clear();
+        _happened = false;
         _portals.Clear();
         ClearBoxes();
         _cleared = false;
@@ -745,6 +758,15 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             SwapPlaces();
         }
 
+        foreach (var waiting in _waitingForSound.Where(w => _tick >= w.At).ToList())
+        {
+            _waitingForSound.Remove(waiting);
+            Apply(waiting.PowerUp, waiting.Collector);
+            changed = true;
+            if (_phase != Phase.Playing)
+                return;
+        }
+
         if (InDuel)
             return;
 
@@ -754,7 +776,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             if (!_powerUps.Remove(powerUp))
                 continue;
 
-            Apply(powerUp, player);
+            Take(powerUp, player);
             changed = true;
         }
 
@@ -779,6 +801,26 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
     private IEnumerable<Player> DeadTeammates(Player player) =>
         _players.Where(p => p.InRound && !p.Alive && p.IsPresent && Side(p) == Side(player));
+
+    private void Take(PowerUp powerUp, Player collector)
+    {
+        _picked.Add(powerUp.Kind);
+        if (!SoundCues.TryGetValue(powerUp.Kind, out var cue) || !environment.WebRootFileProvider.GetFileInfo(cue.Clip).Exists)
+        {
+            Apply(powerUp, collector);
+            return;
+        }
+
+        // The same sound starts over when it is picked up again, so the ones still waiting for it do too.
+        var at = _tick + (int)(cue.Seconds * TicksPerSecond);
+        for (var i = 0; i < _waitingForSound.Count; i++)
+        {
+            if (_waitingForSound[i].PowerUp.Kind == powerUp.Kind)
+                _waitingForSound[i] = _waitingForSound[i] with { At = at };
+        }
+
+        _waitingForSound.Add((at, powerUp, collector));
+    }
 
     private void Apply(PowerUp powerUp, Player collector)
     {
@@ -833,6 +875,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
         if (powerUp.Kind is PowerUpKind.Happening or PowerUpKind.RunAway)
         {
+            _happened |= powerUp.Kind == PowerUpKind.Happening;
             var kind = powerUp.Kind == PowerUpKind.RunAway ? powerUp.Kind : RandomEffect();
             foreach (var player in _players.Where(p => p.Alive))
                 Affect(player, kind);
@@ -1181,6 +1224,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             revived = _revived.ToArray(),
             teleportMs = _teleportsAt.TryPeek(out var teleportAt) ? (teleportAt - _tick) * 1000 / TicksPerSecond : 0,
             cleared = _cleared,
+            happened = _happened,
             boxes = _boxes.ToArray(),
             duelStartsMs = Math.Max(0, _duelStartsAt - _tick) * 1000 / TicksPerSecond,
             duelMs = InDuel ? (_duelEndsAt - _tick) * 1000 / TicksPerSecond : 0,
@@ -1197,7 +1241,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _dusted.Clear();
         _revived.Clear();
         _portals.Clear();
-        _cleared = false;
+        _cleared = _happened = false;
         foreach (var player in moved)
             player.Moved = player.Wrapped = player.Stamped = false;
     }
@@ -1225,7 +1269,11 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
     private void SendState() => _ = hub.Clients.All.SendAsync("state", StateMessage());
 
-    private void SendPowerUps() => _ = hub.Clients.All.SendAsync("powerUps", _powerUps.ToArray());
+    private void SendPowerUps()
+    {
+        _ = hub.Clients.All.SendAsync("powerUps", _powerUps.ToArray(), _picked.ToArray());
+        _picked.Clear();
+    }
 
     private object StateMessage() => new
     {

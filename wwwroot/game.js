@@ -133,7 +133,6 @@ const FREEZE_MS = [200, 300, 400];
 const SWIFT = 1 << SWIFT_KIND;
 const TRIP = 1 << TRIP_KIND;
 const AIRBORNE_SCALE = 1.7;
-const HAPPENING_MS = 500;
 const TRIP_SECONDS = [3, 2, 1.4];
 const RESURRECTION = 1 << RESURRECTION_KIND;
 const TELEPORT_DELAY_MS = 3000;
@@ -182,7 +181,6 @@ let frozenUntil = 0;
 let nextFreezeAt = 0;
 let jumping = [];
 let hurt = [];
-let happeningAt = -Infinity;
 let pickerOpen = false;
 const positions = new Map();
 const dusted = new Set();
@@ -228,14 +226,13 @@ connection.on("round", ({ start, history }) => {
   for (const tick of history) applyTick(tick);
 });
 
-connection.on("powerUps", next => playback.addEvent(() => {
-  const missing = powerUps.filter(({ id }) => !next.some(powerUp => powerUp.id === id));
-  const taken = missing.find(({ kind }) => kind === NOTHING_KIND) ?? missing[0];
-  if (taken && state?.phase === "Playing") playPickup(taken.kind);
-  if (taken?.kind === HAPPENING_KIND) happeningAt = performance.now();
-  if (ANNOUNCED_KINDS.includes(taken?.kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
-    const { label, text } = POWER_UPS[taken.kind];
-    showCheer(`${exclaim(label)} ${text}`);
+connection.on("powerUps", (next, picked = []) => playback.addEvent(() => {
+  for (const kind of picked) {
+    if (state?.phase === "Playing") playPickup(kind);
+    if (ANNOUNCED_KINDS.includes(kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
+      const { label, text } = POWER_UPS[kind];
+      showCheer(`${exclaim(label)} ${text}`);
+    }
   }
   powerUps = next;
 }));
@@ -266,7 +263,7 @@ connection.on("tick", tick => {
       if (id === myId) ringUntil = shownAt + RING_MS;
       else showCheer(`Alleluja! ${state.players.find(p => p.id === id)?.name} wraca do gry!`);
     }
-    announceEffects(before, positions.get(myId)?.effects ?? 0);
+    announceEffects(before, positions.get(myId)?.effects ?? 0, tick.happened);
     announceStacks(levelsBefore, positions.get(myId)?.levels ?? {});
     if (hurt.includes(myId) && !wasHurt) showCheer("Auć! Lądowanie boli!");
   });
@@ -360,10 +357,10 @@ function eraseTrail(from, to, radius) {
 
 const exclaim = label => /[!?]$/.test(label) ? label : `${label}!`;
 
-function announceEffects(before, after) {
+function announceEffects(before, after, happened) {
   const started = POWER_UPS.find((_, kind) => after & ~before & 1 << kind);
   if (started) {
-    const cause = performance.now() - happeningAt < HAPPENING_MS ? "Coś się dzieje… " : "";
+    const cause = happened ? "Coś się dzieje… " : "";
     showCheer(`${cause}${exclaim(started.label)} ${started.startText ?? started.text}`);
   }
   if (after & ~before & COOKIES) showCookies();
