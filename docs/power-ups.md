@@ -1,6 +1,6 @@
 # Historia power-upów
 
-Jakie power-upy są w grze, a jakie z niej wyleciały. Stan na 29 grudnia 2026. Wszystkie daty są z 2026 roku i oznaczają dzień, w którym zmiana trafiła na `main`.
+Jakie power-upy są w grze, jakie z niej wyleciały i jakie są pomysły na nowe. Stan na 29 grudnia 2026. Wszystkie daty są z 2026 roku i oznaczają dzień, w którym zmiana trafiła na `main`.
 
 Dodajesz, zmieniasz albo usuwasz power-up? Popraw też ten dokument i ikonę w `docs/power-ups/`.
 
@@ -72,6 +72,18 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 | <img src="power-ups/relocation.svg" width="40" alt="Przeprowadzka"> | **Przeprowadzka** | 🟣 Dla wszystkich | Wszyscy żywi gracze od razu zamieniali się miejscami. | 22.12–29.12 | Zastąpiła ją Teleportacja z 3 s odliczania i portalami. Tuż przed zmianą doszły 2 s nieśmiertelności, które zostały. |
 
 **Bogactwo** powstało 23.12, ale zrezygnowaliśmy z niego, zanim trafiło do gry.
+
+## Pomysły
+
+Jeszcze niezrobione, bez ikon. Znak zapytania oznacza, że coś jest do ustalenia.
+
+| Nazwa | Kategoria | Co ma robić | Do ustalenia |
+|---|---|---|---|
+| **Peleryna niewidka** | 🟢 Dobry | Na 5 s stajesz się niewidzialny, a linia, którą wtedy rysujesz, też jest niewidzialna. Po 5 s znowu Cię widać. | Żeby nie była za mocna, inni mogliby widzieć Cię z małej odległości jako przezroczystego ducha. |
+| **Szyny były złe** | 🔴 Zły | Przeciwnicy się wykolejają, zamiast jechać prosto (?) | Na czym dokładnie polega wykolejenie. |
+| **Taki mamy klimat** | 🔴 Zły | Lód: przeciwnicy się ślizgają (?) | Czy to ma być lód i jak działa poślizg. |
+| **Jestem hardkorem** | ? | ? | Na razie jest tylko nazwa. |
+| **Kameleon** albo **Eliksir wielosokowy** | 🟢 Dobry | Przez jakiś czas wyglądasz jak inny gracz albo przeciwnik. | Nazwa i czas trwania. |
 
 ## Kalendarium
 
