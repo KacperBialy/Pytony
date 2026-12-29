@@ -1,3 +1,4 @@
+// `seconds` also marks the effects that stack; what stacking does is in POWER_UPS.
 // What each power-up does and for how long, in the order of POWER_UPS. Seconds match EffectSeconds in Game.cs.
 const EFFECTS = [
   { effect: "Robisz się gruby i przebijasz się przez linie i ściany.", seconds: 5 },
@@ -9,19 +10,18 @@ const EFFECTS = [
   { effect: "Stoisz w miejscu i nic nie może Cię zabić.", seconds: 3 },
   { effect: "Jedziesz szybciej i przebijasz pierwszą linię, w którą wjedziesz.", seconds: 5 },
   { effect: "Jedziesz o połowę wolniej i rozpychasz linie na boki.", seconds: 6 },
-  { effect: "Wpadasz w jedną dziurę i wypadasz drugą." },
   { effect: "Buja nimi na boki, trudno jechać prosto.", seconds: 6 },
   { effect: "Skręcają bardzo szeroko, jak ciężarówka.", seconds: 5 },
   { effect: "Nie mogą skręcać, dopóki nie zaakceptują ciasteczek.", seconds: 6, atMost: true },
   { effect: "Skręcają tylko pod kątem 90 stopni.", seconds: 5 },
   { effect: "Widzą tylko to, co jest tuż obok nich.", seconds: 5 },
-  { effect: "Ich linie mają pełno dziur, przez które można przejechać.", seconds: 6 },
+  { effect: "Nie zostawiają za sobą żadnej linii.", seconds: 6 },
   { effect: "Lewo i prawo zamieniają się miejscami.", seconds: 4 },
   { effect: "Trzęsie im się cały ekran.", seconds: 5 },
   { effect: "Robią się grubi i trudniej im się przecisnąć.", seconds: 6 },
   { effect: "Losowa połowa żywych graczy ginie razem ze swoimi liniami. Ty też możesz." },
   { effect: "Znikają wszystkie Twoje linie, a w drużynach także linie drużyny." },
-  { effect: "Wszyscy żywi gracze losowo zamieniają się miejscami i są nieśmiertelni.", seconds: 2 },
+  { effect: "Po 3 s odliczania wszyscy żywi gracze losowo zamieniają się miejscami i przez 2 s są nieśmiertelni." },
   { effect: "Captcha zasłania im część planszy, dopóki jej nie rozwiążą.", seconds: 10, atMost: true },
   { effect: "Nie mogą zbierać power-upów.", seconds: 5 },
 ];
@@ -43,7 +43,7 @@ let tooltipKind = null;
 
 function describe(kind) {
   const { effect, seconds, atMost } = EFFECTS[kind];
-  return seconds ? `${effect} Trwa ${atMost ? "najwyżej " : ""}${seconds} s.` : effect;
+  return seconds ? `${effect} Trwa ${atMost ? "najwyżej " : ""}${seconds} s. Zebrane ponownie: ${stackText(kind)}.` : effect;
 }
 
 // Only timed effects are shared with the team, the instant ones happen once.
@@ -84,7 +84,7 @@ function hoveredPowerUp(now) {
 function isInDarkness({ x, y }) {
   const me = positions.get(myId);
   const isAlive = state.players.find(p => p.id === myId)?.alive;
-  return !!isAlive && !!me && !!(me.effects & BLACKOUT) && Math.hypot(me.x - x, me.y - y) > DARKNESS_RADIUS;
+  return !!isAlive && !!me && !!(me.effects & BLACKOUT) && Math.hypot(me.x - x, me.y - y) > darknessRadius(me);
 }
 
 function updateTooltip(now) {

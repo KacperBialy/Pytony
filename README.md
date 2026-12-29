@@ -12,7 +12,8 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 - Everyone leaves a line behind. Hit a line or a wall and you are out for the round.
 - Lines have small gaps you can slip through.
 - You score a point for every opponent who crashes while you are still alive.
-- The first player or team to reach the target score wins.
+- In teams, the team scores one point for every opponent who crashes while at least one of its players is still alive.
+- The first player or team to reach the target score with a lead of at least 2 points wins. Without that lead, the game goes on.
 
 Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams, each skin gets an edge in the team colour. A ring marks your own snake at the start of a round and after everyone swaps places.
 
@@ -39,7 +40,6 @@ The in-game names are in Polish, because that is half the fun.
 | Drzemka (nap) | You stop for a moment and nothing can hurt you |
 | Dresik (tracksuit) | You go faster and shoulder through the first line |
 | Babcia (granny) | You go slowly and push lines aside with your trolley |
-| Dziura w drodze (pothole) | You fall in here and come out there |
 | Baba z Radomia (lady from Radom) | All your team's lines disappear |
 
 **Red: bad for your opponents**
@@ -51,7 +51,7 @@ The in-game names are in Polish, because that is half the fun.
 | RODO (GDPR) | They can't steer until they accept the cookies |
 | Nokia 3310 | They can only turn by 90 degrees |
 | Blackout | They only see what is right around them |
-| Polskie drogi (Polish roads) | Their lines are full of holes |
+| Człowiek widmo (ghost man) | They leave no line behind them |
 | Anglik (Englishman) | Left is right and right is left |
 | Wiertarka (drill) | Their screen shakes |
 | Paśnik (feeder) | They get fat |
@@ -63,7 +63,14 @@ The in-game names are in Polish, because that is half the fun.
 | Power-up | What it does |
 |---|---|
 | Snap Thanosa (Thanos snap) | A random half of the living players turns to dust, lines included. Whoever picks it up can be hit too |
-| Przeprowadzka (moving house) | Everyone swaps places and can't crash for 2 seconds |
+| Teleportacja (teleportation) | After a 3 second countdown, everyone swaps places through portals and can't crash for 2 seconds |
+
+**Stacking**
+
+Pick up the same power-up again while it still works and it stacks, up to three times. A `×2` or `×3` appears over the head.
+
+- **Gets stronger, and the timer starts over:** Kebab, Pendolino, L4, Dresik, Piwo, Tir z naczepą, Blackout, Wiertarka, Paśnik. RODO and Captcha add another window to get through.
+- **Lasts longer:** all other timed effects, such as Schengen, Drzemka, Babcia, Nokia 3310 or Anglik.
 
 ## Run it
 
