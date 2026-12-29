@@ -13,11 +13,14 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const int TicksPerBroadcast = 2;
     private const double Radius = 4;
     private const double ThickRadius = 8;
+    private const double ThickRadiusPerLevel = 2;
+    private const int MaxLevel = 3;
     private const int GrannyPushRadius = 12;
     private const int GrannyPileDistance = 16;
     private const double PileRadius = 3;
     private const int ShoulderReach = 10;
     private const int ShoulderHoleRadius = 14;
+    private const int ShoulderHoleMargin = 6;
     private const int LandingHoleRadius = 20;
     private const int MopHalfHeight = 50;
     private const int MopStep = 8;
@@ -37,7 +40,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const int MinHoleyLineLength = 25;
     private const int MaxHoleyLineLength = 60;
     private const int BonusPowerUps = 3;
-    private const int OwnTrailGraceTicks = 20;
+    private const int OwnTrailGrace = 32;
     private const int PowerUpRadius = 20;
     private const int MaxPowerUps = 6;
     private const int MinPowerUpDelayTicks = 2 * TicksPerSecond;
@@ -74,10 +77,19 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.DogInTheManger] = 5
     };
 
+    // Picked up again while still active, these get stronger. All other effects last longer instead.
+    private static readonly HashSet<PowerUpKind> StrongerKinds =
+    [
+        PowerUpKind.Kebab, PowerUpKind.Pendolino, PowerUpKind.SickLeave, PowerUpKind.Tracksuit,
+        PowerUpKind.Beer, PowerUpKind.Truck, PowerUpKind.CookieBanner, PowerUpKind.Blackout,
+        PowerUpKind.Drill, PowerUpKind.Pig, PowerUpKind.Captcha
+    ];
+
     private readonly Lock _lock = new();
     private readonly List<Player> _players = [];
     private readonly int[] _owner = new int[Width * Height];
-    private readonly int[] _stampedAt = new int[Width * Height];
+    private readonly double[] _stampedAt = new double[Width * Height];
+    private readonly double[] _travelled = new double[MaxPlayers + 1];
 
     private Phase _phase = Phase.Lobby;
     private bool _teamMode;
@@ -204,13 +216,27 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     public void AcceptCookies(string connectionId)
     {
         lock (_lock)
-            Find(connectionId)?.Effects.Remove(PowerUpKind.CookieBanner);
+        {
+            if (Find(connectionId) is { } player)
+                Dismiss(player, PowerUpKind.CookieBanner);
+        }
     }
 
     public void SolveCaptcha(string connectionId)
     {
         lock (_lock)
-            Find(connectionId)?.Effects.Remove(PowerUpKind.Captcha);
+        {
+            if (Find(connectionId) is { } player)
+                Dismiss(player, PowerUpKind.Captcha);
+        }
+    }
+
+    private void Dismiss(Player player, PowerUpKind kind)
+    {
+        if (LevelOf(player, kind) > 1)
+            player.Effects[kind] = player.Effects[kind] with { Since = _tick, Level = LevelOf(player, kind) - 1 };
+        else
+            player.Effects.Remove(kind);
     }
 
     public void SetTeam(string connectionId, int team)
@@ -364,6 +390,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _tick = 0;
         _banner = "";
         Array.Clear(_owner);
+        Array.Clear(_travelled);
         _powerUps.Clear();
         _mops.Clear();
         _holes.Clear();
@@ -410,6 +437,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         player.Drawing = true;
         player.DistanceToGapChange = Random.Shared.Next(MinLineLength, MaxLineLength);
         player.Effects.Clear();
+        player.ShouldersReady = 0;
         player.Moved = false;
         player.Wrapped = player.Stamped = false;
     }
@@ -434,6 +462,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
                 WrapAround(player);
 
             player.Moved = true;
+            _travelled[player.Id] += step;
 
             player.DistanceToGapChange -= step;
             if (player.DistanceToGapChange <= 0)
@@ -441,14 +470,14 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
                 player.Drawing = !player.Drawing;
                 player.DistanceToGapChange = player.Drawing
                     ? NextLineLength(player)
-                    : GapClearance + (Has(player, PowerUpKind.Kebab) ? ThickRadius : 2 * RadiusOf(player));
+                    : GapClearance + (Has(player, PowerUpKind.Kebab) ? 1 : 2) * RadiusOf(player);
             }
         }
 
-        foreach (var player in alive.Where(p => p.ShoulderReady && Has(p, PowerUpKind.Tracksuit) && HitsTrail(p)))
+        foreach (var player in alive.Where(p => p.ShouldersReady > 0 && Has(p, PowerUpKind.Tracksuit) && HitsTrail(p)))
         {
-            player.ShoulderReady = false;
-            MakeHole(Ahead(player, ShoulderReach), ShoulderHoleRadius);
+            player.ShouldersReady--;
+            MakeHole(Ahead(player, ShoulderReach), Math.Max(ShoulderHoleRadius, (int)RadiusOf(player) + ShoulderHoleMargin));
         }
 
         var crashed = alive.Where(HasCrashed).ToList();
@@ -494,8 +523,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         var direction = Has(player, PowerUpKind.LeftHandTraffic) ? -1 : 1;
         if (!Has(player, PowerUpKind.Nokia))
         {
-            var sway = Has(player, PowerUpKind.Beer) ? Math.Sin(_tick * BeerSwayFrequency) * BeerSwayFactor : 0;
-            var turn = player.Turn * direction * (Has(player, PowerUpKind.Truck) ? TruckTurnFactor : 1);
+            var sway = Math.Sin(_tick * BeerSwayFrequency) * SwayOf(player);
+            var turn = player.Turn * direction * TurnFactorOf(player);
             return (turn + sway) * TurnStep;
         }
 
@@ -528,7 +557,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         CellsAround(player.X, player.Y, RadiusOf(player) - HitTolerance).Any(cell => IsObstacle(cell, player));
 
     private bool IsObstacle(int cell, Player player) =>
-        _owner[cell] != 0 && (_owner[cell] != player.Id || _tick - _stampedAt[cell] > OwnTrailGraceTicks);
+        _owner[cell] != 0 && (_owner[cell] != player.Id || _travelled[player.Id] - _stampedAt[cell] > OwnTrailGrace);
 
     private static bool IgnoresWalls(Player player) =>
         Has(player, PowerUpKind.Schengen) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Relocation);
@@ -539,22 +568,36 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
     private static bool Has(Player player, PowerUpKind kind) => player.Effects.ContainsKey(kind);
 
+    private static int LevelOf(Player player, PowerUpKind kind) => player.Effects.GetValueOrDefault(kind).Level;
+
     private static bool LeavesTrail(Player player) => player.Drawing && !Has(player, PowerUpKind.Pendolino);
 
     private static double RadiusOf(Player player) =>
-        Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Pig) ? ThickRadius : Radius;
+        Math.Max(LevelOf(player, PowerUpKind.Kebab), LevelOf(player, PowerUpKind.Pig)) is > 0 and var level
+            ? ThickRadius + (level - 1) * ThickRadiusPerLevel
+            : Radius;
+
+    private static double SwayOf(Player player) => BeerSwayFactor * LevelOf(player, PowerUpKind.Beer);
+
+    private static double TurnFactorOf(Player player) => Slowed(TruckTurnFactor, LevelOf(player, PowerUpKind.Truck));
+
+    // Each level slows down less than the one before, so that nobody ever comes to a halt.
+    private static double Slowed(double factor, int level) => 1 / (1 + (1 / factor - 1) * level);
+
+    // Every level after the first adds half as much speed, so that a stack can still be steered.
+    private static double SpedUp(double factor, int level) => level == 0 ? 1 : 1 + (factor - 1) * (level + 1) / 2;
 
     private static double SpeedOf(Player player) =>
         Speed
         * (Has(player, PowerUpKind.Nap) ? 0 : 1)
-        * (Has(player, PowerUpKind.SickLeave) ? SickLeaveSpeedFactor : 1)
+        * Slowed(SickLeaveSpeedFactor, LevelOf(player, PowerUpKind.SickLeave))
         * (Has(player, PowerUpKind.Granny) ? GrannySpeedFactor : 1)
-        * (Has(player, PowerUpKind.Pendolino) ? PendolinoSpeedFactor : 1)
-        * (Has(player, PowerUpKind.Tracksuit) ? TracksuitSpeedFactor : 1);
+        * SpedUp(PendolinoSpeedFactor, LevelOf(player, PowerUpKind.Pendolino))
+        * SpedUp(TracksuitSpeedFactor, LevelOf(player, PowerUpKind.Tracksuit));
 
     private void ExpireEffects(Player player)
     {
-        foreach (var (kind, expiresAt) in player.Effects)
+        foreach (var (kind, effect) in player.Effects)
         {
             var wouldCrash = kind switch
             {
@@ -564,7 +607,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
                 _ => false
             };
 
-            if (_tick >= expiresAt && !wouldCrash)
+            if (_tick >= effect.ExpiresAt && !wouldCrash)
                 player.Effects.Remove(kind);
         }
     }
@@ -639,12 +682,28 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
         foreach (var player in _players.Where(p => p.Alive && Side(p) == Side(collector) == PowerUp.IsGood(powerUp.Kind)))
         {
-            player.Effects[powerUp.Kind] = _tick + EffectSeconds[powerUp.Kind] * TicksPerSecond;
+            AddEffect(player, powerUp.Kind);
             player.PressedTurn = 0;
-            player.ShoulderReady |= powerUp.Kind == PowerUpKind.Tracksuit;
+            if (powerUp.Kind == PowerUpKind.Tracksuit)
+                player.ShouldersReady = LevelOf(player, powerUp.Kind) == 1 ? 1 : Math.Min(player.ShouldersReady + 1, MaxLevel);
             if (powerUp.Kind == PowerUpKind.PolishRoads && player.Drawing)
                 player.DistanceToGapChange = Math.Min(player.DistanceToGapChange, MaxHoleyLineLength);
         }
+    }
+
+    private void AddEffect(Player player, PowerUpKind kind)
+    {
+        var ticks = EffectSeconds[kind] * TicksPerSecond;
+        if (!player.Effects.TryGetValue(kind, out var current))
+        {
+            player.Effects[kind] = new Effect(_tick, _tick + ticks, ticks, 1);
+            return;
+        }
+
+        if (!StrongerKinds.Contains(kind))
+            ticks = Math.Min(Math.Max(0, current.ExpiresAt - _tick) + ticks, MaxLevel * ticks);
+
+        player.Effects[kind] = new Effect(current.Since, _tick + ticks, ticks, Math.Min(current.Level + 1, MaxLevel));
     }
 
     private List<Player> KillRandomHalf()
@@ -728,7 +787,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             foreach (var cell in CellsAround(x, y, PileRadius))
             {
                 _owner[cell] = owner;
-                _stampedAt[cell] = _tick;
+                _stampedAt[cell] = _travelled[owner];
             }
 
             _piles.Add([Tenths(x), Tenths(y), owner, AngleOf(player)]);
@@ -748,7 +807,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             var player = alive[i];
             (player.X, player.Y, player.Angle) = places[(i + 1) % places.Length];
             player.Wrapped = true;
-            player.Effects[PowerUpKind.Relocation] = _tick + EffectSeconds[PowerUpKind.Relocation] * TicksPerSecond;
+            AddEffect(player, PowerUpKind.Relocation);
             MakeHole((player.X, player.Y), LandingHoleRadius);
         }
     }
@@ -792,7 +851,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         foreach (var cell in CellsAround(player.X, player.Y, RadiusOf(player)))
         {
             _owner[cell] = player.Id;
-            _stampedAt[cell] = _tick;
+            _stampedAt[cell] = _travelled[player.Id];
         }
 
         player.Stamped = true;
@@ -900,11 +959,12 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         (int)RadiusOf(player),
         (int)SpeedOf(player),
         player.Effects.Keys.Sum(kind => 1 << (int)kind),
-        .. player.Effects.OrderBy(effect => effect.Key).Select(effect => PercentLeft(effect.Key, effect.Value))
+        .. player.Effects.OrderBy(effect => effect.Key).Select(effect => PercentLeft(effect.Value)),
+        .. player.Effects.OrderBy(effect => effect.Key).Select(effect => effect.Value.Level)
     ];
 
-    private int PercentLeft(PowerUpKind kind, int expiresAt) =>
-        Math.Max(0, (expiresAt - _tick) * 100 / (EffectSeconds[kind] * TicksPerSecond));
+    private int PercentLeft(Effect effect) =>
+        Math.Max(0, (effect.ExpiresAt - _tick) * 100 / effect.Ticks);
 
     private static int Tenths(double value) => (int)Math.Round(value * 10);
 

@@ -1,3 +1,4 @@
+// `seconds` also marks the effects that stack; what stacking does is in POWER_UPS.
 // What each power-up does and for how long, in the order of POWER_UPS. Seconds match EffectSeconds in Game.cs.
 const EFFECTS = [
   { effect: "Robisz się gruby i przebijasz się przez linie i ściany.", seconds: 5 },
@@ -43,7 +44,7 @@ let tooltipKind = null;
 
 function describe(kind) {
   const { effect, seconds, atMost } = EFFECTS[kind];
-  return seconds ? `${effect} Trwa ${atMost ? "najwyżej " : ""}${seconds} s.` : effect;
+  return seconds ? `${effect} Trwa ${atMost ? "najwyżej " : ""}${seconds} s. Zebrane ponownie: ${stackText(kind)}.` : effect;
 }
 
 // Only timed effects are shared with the team, the instant ones happen once.
@@ -84,7 +85,7 @@ function hoveredPowerUp(now) {
 function isInDarkness({ x, y }) {
   const me = positions.get(myId);
   const isAlive = state.players.find(p => p.id === myId)?.alive;
-  return !!isAlive && !!me && !!(me.effects & BLACKOUT) && Math.hypot(me.x - x, me.y - y) > DARKNESS_RADIUS;
+  return !!isAlive && !!me && !!(me.effects & BLACKOUT) && Math.hypot(me.x - x, me.y - y) > darknessRadius(me);
 }
 
 function updateTooltip(now) {

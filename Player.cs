@@ -1,5 +1,7 @@
 namespace Curves;
 
+public readonly record struct Effect(int Since, int ExpiresAt, int Ticks, int Level);
+
 public class Player
 {
     public required int Id { get; init; }
@@ -21,9 +23,9 @@ public class Player
     public int PressedTurn { get; set; }
     public bool Drawing { get; set; }
     public double DistanceToGapChange { get; set; }
-    public Dictionary<PowerUpKind, int> Effects { get; } = [];
+    public Dictionary<PowerUpKind, Effect> Effects { get; } = [];
     public bool Moved { get; set; }
     public bool Wrapped { get; set; }
     public bool Stamped { get; set; }
-    public bool ShoulderReady { get; set; }
+    public int ShouldersReady { get; set; }
 }

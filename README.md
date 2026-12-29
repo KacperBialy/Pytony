@@ -64,6 +64,13 @@ The in-game names are in Polish, because that is half the fun.
 | Snap Thanosa (Thanos snap) | A random half of the living players turns to dust, lines included. Whoever picks it up can be hit too |
 | Przeprowadzka (moving house) | Everyone swaps places and can't crash for 2 seconds |
 
+**Stacking**
+
+Pick up the same power-up again while it still works and it stacks, up to three times. A `×2` or `×3` appears over the head.
+
+- **Gets stronger, and the timer starts over:** Kebab, Pendolino, L4, Dresik, Piwo, Tir z naczepą, Blackout, Wiertarka, Paśnik. RODO and Captcha add another window to get through.
+- **Lasts longer:** all other timed effects, such as Schengen, Drzemka, Babcia, Nokia 3310 or Anglik.
+
 ## Run it
 
 With the [.NET 10 SDK](https://dotnet.microsoft.com/download):

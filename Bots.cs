@@ -76,6 +76,7 @@ public partial class Game
         double Step,
         double Radius,
         double TurnStep,
+        double Sway,
         bool OnNokia,
         int SwaysUntil,
         int WallsFrom,
@@ -154,9 +155,9 @@ public partial class Game
         foreach (var bot in alive.Where(p => p.IsBot))
         {
             if (TicksWith(bot, PowerUpKind.CookieBanner) > BotSkill.ReactionTicks)
-                bot.Effects.Remove(PowerUpKind.CookieBanner);
+                Dismiss(bot, PowerUpKind.CookieBanner);
             if (TicksWith(bot, PowerUpKind.Captcha) > 3 * BotSkill.ReactionTicks)
-                bot.Effects.Remove(PowerUpKind.Captcha);
+                Dismiss(bot, PowerUpKind.Captcha);
 
             if ((_tick + bot.Id) % BotSkill.ThinkTicks != 0)
                 continue;
@@ -173,9 +174,7 @@ public partial class Game
     }
 
     private int TicksWith(Player player, PowerUpKind kind) =>
-        player.Effects.TryGetValue(kind, out var expiresAt)
-            ? _tick - (expiresAt - EffectSeconds[kind] * TicksPerSecond)
-            : 0;
+        player.Effects.TryGetValue(kind, out var effect) ? _tick - effect.Since : 0;
 
     private int BestTurn(Player bot, List<Player> alive)
     {
@@ -225,6 +224,7 @@ public partial class Game
     {
         var move = MoveOf(bot);
         var trail = new (double X, double Y)[MaxLegs * LegTicks / BotPathStepTicks];
+        var gracePoints = (int)Math.Min(trail.Length, OwnTrailGrace / (move.Step * BotPathStepTicks));
         var (longest, best, tried) = (-1, 0, 0);
         Explore(bot.X, bot.Y, bot.Angle, 0, 0);
         return best;
@@ -249,7 +249,7 @@ public partial class Game
                     if (tick % BotPathStepTicks == 0)
                     {
                         var point = tick / BotPathStepTicks - 1;
-                        var older = Math.Max(0, point - OwnTrailGraceTicks / BotPathStepTicks);
+                        var older = Math.Max(0, point - gracePoints);
                         trail[point] = (legX, legY);
                         if (tick > move.TrailsFrom && Crosses(trail.AsSpan(0, older), trail[point], 2 * move.Radius))
                             break;
@@ -275,7 +275,8 @@ public partial class Game
     private BotMove MoveOf(Player bot) => new(
         SpeedOf(bot) / TicksPerSecond,
         RadiusOf(bot),
-        TurnStep * (Has(bot, PowerUpKind.Truck) ? TruckTurnFactor : 1),
+        TurnStep * TurnFactorOf(bot),
+        SwayOf(bot),
         Has(bot, PowerUpKind.Nokia),
         _botLevel == BotLevel.Hard ? TicksLeft(bot, PowerUpKind.Beer) : 0,
         Math.Max(
@@ -290,7 +291,7 @@ public partial class Game
     {
         angle += move.OnNokia ? turn * Math.PI / 2 : turn * move.TurnStep;
         if (tick < move.SwaysUntil && !move.OnNokia)
-            angle += Math.Sin((_tick + tick) * BeerSwayFrequency) * BeerSwayFactor * TurnStep;
+            angle += Math.Sin((_tick + tick) * BeerSwayFrequency) * move.Sway * TurnStep;
 
         x += Math.Cos(angle) * move.Step;
         y += Math.Sin(angle) * move.Step;
@@ -305,7 +306,7 @@ public partial class Game
             return false;
 
         return tick <= move.TrailsFrom
-            || (!MeetsTrail(bot, x, y, angle, radius, tick) && !MeetsOther(x, y, radius, tick, courses));
+            || (!MeetsTrail(bot, x, y, angle, radius, tick * move.Step) && !MeetsOther(x, y, radius, tick, courses));
     }
 
     private static double Detour(Player bot, PowerUp powerUp)
@@ -383,7 +384,7 @@ public partial class Game
                     continue;
 
                 if (x < radius || y < radius || x > Width - radius || y > Height - radius
-                    || MeetsTrail(victim, x, y, angle, radius, tick))
+                    || MeetsTrail(victim, x, y, angle, radius, tick * step))
                     break;
 
                 points.Add((x, y));
@@ -489,9 +490,9 @@ public partial class Game
     }
 
     private int TicksLeft(Player player, PowerUpKind kind) =>
-        player.Effects.TryGetValue(kind, out var expiresAt) ? expiresAt - _tick : 0;
+        player.Effects.TryGetValue(kind, out var effect) ? effect.ExpiresAt - _tick : 0;
 
-    private bool MeetsTrail(Player bot, double x, double y, double angle, double radius, int ticksAhead)
+    private bool MeetsTrail(Player bot, double x, double y, double angle, double radius, double distanceAhead)
     {
         var (sin, cos) = Math.SinCos(angle);
         foreach (var probe in BotProbes)
@@ -503,7 +504,7 @@ public partial class Game
 
             var cell = cellY * Width + cellX;
             if (_owner[cell] != 0
-                && (_owner[cell] != bot.Id || _tick + ticksAhead - _stampedAt[cell] > OwnTrailGraceTicks))
+                && (_owner[cell] != bot.Id || _travelled[bot.Id] + distanceAhead - _stampedAt[cell] > OwnTrailGrace))
                 return true;
         }
 
