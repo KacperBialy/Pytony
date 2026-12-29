@@ -77,6 +77,15 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 
 Jeszcze niezrobione, bez ikon. Znak zapytania oznacza, że coś jest do ustalenia.
 
+### Zmiany w obecnych
+
+| Nazwa | Jest | Ma być | Dlaczego | Do ustalenia |
+|---|---|---|---|---|
+| **Teleportacja** | 🟣 Dla wszystkich: wszyscy zamieniają się miejscami. | 🟢 Dobry: teleportuje tylko Ciebie. | Teraz robi za duże zamieszanie, a tak daje szansę ucieczki. | Od razu czy po 3 s odliczania i gdzie lądujesz. |
+| **Baba z Radomia** | 🟢 Dobry: kasuje linie Twoje i Twojej drużyny. | 🔴 Zły: kasuje linie przeciwników. | Brak linii ułatwia grę innym. | – |
+
+### Nowe
+
 | Nazwa | Kategoria | Co ma robić | Do ustalenia |
 |---|---|---|---|
 | **Peleryna niewidka** | 🟢 Dobry | Na 5 s stajesz się niewidzialny, a linia, którą wtedy rysujesz, też jest niewidzialna. Po 5 s znowu Cię widać. | Żeby nie była za mocna, inni mogliby widzieć Cię z małej odległości jako przezroczystego ducha. |
@@ -84,6 +93,44 @@ Jeszcze niezrobione, bez ikon. Znak zapytania oznacza, że coś jest do ustaleni
 | **Taki mamy klimat** | 🔴 Zły | Lód: przeciwnicy się ślizgają (?) | Czy to ma być lód i jak działa poślizg. |
 | **Jestem hardkorem** | ? | ? | Na razie jest tylko nazwa. |
 | **Kameleon** albo **Eliksir wielosokowy** | 🟢 Dobry | Przez jakiś czas wyglądasz jak inny gracz albo przeciwnik. | Nazwa i czas trwania. |
+
+### Z CurveCrash
+
+Power-upy z [CurveCrash](https://curvecrash.com/about), których u nas nie ma.
+
+| Nazwa | Co robi |
+|---|---|
+| **Split** | Twój wąż dzieli się na trzy i sterujesz wszystkimi naraz. |
+| **Closing Walls** | Plansza się zwęża, aż robi się bardzo mała. |
+| **Finger** | Przeciwnicy skręcają tylko w jedną stronę. |
+| **No Draw** | Strefa, w której nikt nie może zginąć. |
+| **Moving Powerups** | Power-upy jeżdżą po planszy. |
+| **Cheese** | Większe dziury w liniach. |
+| **Thin** | Jesteś o połowę cieńszy. |
+| **Small Turn** | Skręcasz ciaśniej. |
+| **Eraser** | Znikają linie wszystkich. |
+| **Open Walls** | Ściany nie zabijają nikogo. Nasz Schengen działa tylko na zbierającego i jego drużynę. |
+| **Red Turtle** i **Red Speed** | Spowalniasz albo przyspieszasz samych przeciwników. |
+| **Green Corner** | Sam skręcasz pod kątem 90 stopni. Nasza Nokia 3310 działa tylko na przeciwników. |
+
+### Z polskich filmików
+
+Działanie to luźne propozycje Claude'a, nic tu nie jest jeszcze wybrane.
+
+| Filmik | Co mógłby robić |
+|---|---|
+| **„Jak robi helikopter?”** | Kręcisz się w miejscu i kosisz linie dookoła. |
+| **Hardkorowy Koksu, „nie ma lipy!”** | Taranujesz linie. |
+| **Durczok i brudny stół** | Znikają linie wszystkich, jak Eraser. |
+| **„Gdzie są flagi?!”** | Wszyscy ścigają się do flagi. |
+| **„Jest wysoko”** | Na chwilę lecisz nad liniami. |
+| **„Jem zupę”** | Stoisz i nic Ci nie grozi. |
+| **„Hemoglobina, taka sytuacja”** | Losowy efekt dla przeciwnika. |
+| **„Nie ma takiego bicia!”** | Jedno zderzenie Ci uchodzi. |
+| **„Szatan!”** | Przeciwnicy skręcają tylko w jedną stronę, jak Finger. |
+| **Portier z łódzkiej politechniki** | Zamyka przeciwnikom kawałek planszy. |
+| **Pan Elektryk ma dość wyzysku** | Razi prądem i na moment zatrzymuje przeciwników. |
+| **Forfiter i szwajgier**, **„Bartek szukał dziewczyny”**, **„Zajęcie wymagające krzepy”**, **Kapitan Bomba**, **Testoviron** | Jeszcze bez pomysłu. |
 
 ## Kalendarium
 
