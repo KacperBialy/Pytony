@@ -15,7 +15,9 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 - In teams, the team scores one point for every opponent who crashes while at least one of its players is still alive.
 - The first player or team to reach the target score with a lead of at least 2 points wins. Without that lead, the game goes on.
 
-Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from.
+Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams, each skin gets an edge in the team colour. A ring marks your own snake at the start of a round and after everyone swaps places.
+
+The first player in the lobby is the host. The host picks the mode, the target score and whether power-ups are on, and starts the game.
 
 Short on players? The host can add bots in the lobby and set their level: easy, normal or hard. They go after power-ups, cut opponents off and work together in teams. A round ends as soon as only bots are left in it.
 
@@ -88,13 +90,34 @@ PORT=8080 docker compose up -d --build
 
 Then open http://localhost:8080.
 
+Every push to `main` that changes the game also publishes an image for amd64 and arm64 to Docker Hub:
+
+```bash
+docker run -d -p 8080:5080 kacperbialy/pytony:latest
+```
+
+To play with friends over the internet without a server, use `play.sh`. It starts the game and opens a public [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) to it (needs `cloudflared`):
+
+```bash
+bash play.sh
+```
+
+To put it on your own server over SSH (needs `rsync` here and Docker there, the port defaults to 80):
+
+```bash
+bash deploy.sh user@server 8080
+```
+
 ## Good to know
 
 - **Slow computer?** Turn on `Lite` for a lower resolution and fewer effects.
 - **Want a bigger board?** The full screen button hides everything except the board.
+- **Too loud?** There is a volume slider and a mute button next to it. The browser remembers the volume.
 - **Install it as an app** with the `Install app` button in Chrome or Edge. This needs HTTPS or localhost.
 - There is one shared room per server, and scores live in memory, so a restart resets the game.
 
 ## Tech
 
 ASP.NET Core and SignalR on the server, plain JavaScript and canvas in the browser. The server runs the whole simulation at 60 ticks per second and broadcasts it 30 times per second. No database, no frontend build step.
+
+Sources of the recorded pickup sounds are listed in [docs/sounds.md](docs/sounds.md).

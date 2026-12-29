@@ -1,12 +1,11 @@
 # Pickup sound sources
 
-These 12 pickup sounds are cut and mixed from Freesound recordings. Each recording is published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (checked on 2026-12-22, Teleportacja on 2026-12-29).
+These 11 pickup sounds are cut and mixed from Freesound recordings. Each recording is published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (checked on 2026-12-22, Teleportacja on 2026-12-29).
 
 | Power-up | File | Recordings used |
 |---|---|---|
 | Kebab | `kebab.m4a` | [Fx_cuchillo_afilàndose](https://freesound.org/people/Metalchemyx/sounds/515280/) by Metalchemyx, [frying steak](https://freesound.org/people/simosco/sounds/235537/) by simosco |
 | L4 | `sickLeave.m4a` | [cough1](https://freesound.org/people/loisgwenllian/sounds/142604/) by loisgwenllian |
-| Woźny | `janitor.m4a` | [Squeezing sponge into bucket of water](https://freesound.org/people/elliott.klein/sounds/162758/) by elliott.klein |
 | Drzemka | `nap.m4a` | [snoring](https://freesound.org/people/justinstroud/sounds/180148/) by justinstroud |
 | Dresik | `tracksuit.m4a` | [Nissan Maxima burnout](https://freesound.org/people/audible-edge/sounds/71740/) by audible-edge |
 | Tir z naczepą | `truck.m4a` | [air horn close and loud](https://freesound.org/people/goose278/sounds/174819/) by goose278, [air_brakes_loud_fade_out](https://freesound.org/people/rabbydaw/sounds/504865/) by rabbydaw |
