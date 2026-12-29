@@ -147,9 +147,6 @@
     blackout() {
       playClip("blackout", { length: 2.45, volume: 0.91, release: 0.05 });
     },
-    polishRoads() {
-      playClip("polishRoads", { length: 2.40, volume: 0.67, release: 0.05 });
-    },
     leftHandTraffic() {
       playClip("leftHandTraffic", { length: 1.60, volume: 0.85, release: 0.05 });
     },
@@ -221,7 +218,6 @@
       loadClip("truck", "truck.m4a");
       loadClip("cookieBanner", "cookieBanner.m4a");
       loadClip("blackout", "blackout.m4a");
-      loadClip("polishRoads", "polishRoads.m4a");
       loadClip("leftHandTraffic", "leftHandTraffic.m4a");
       loadClip("radomLady", "radomLady.m4a");
       loadClip("captcha", "captcha.m4a");
