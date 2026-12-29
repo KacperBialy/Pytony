@@ -22,31 +22,33 @@ const stars = Array.from({ length: 12 }, (_, star) => {
   });
   return `M${corners.join("L")}z`;
 }).join("");
+// `stronger` says what picking it up again while still active does, for StrongerKinds in Game.cs. The others last longer.
 const POWER_UPS = [
-  { label: "Kebab", text: "Taranujesz linie i ściany!", fill: "M5.5 4h13l-.8 3.3H6.3zM6.5 8.3h11l-.9 3.3H7.4zM7.6 12.6h8.8l-.9 3.3h-7zM8.7 16.9h6.6l-1 3.1H9.7z", line: "M12 1v22", width: 1.8 },
-  { label: "Pendolino", text: "Pędzisz przez wszystkie linie!", fill: "M1 17V7.5h11c5.5 0 9 3.5 11 9.5zM14 9.7v3.6h5.2C17.8 11.2 16 10 14 9.7zM3.3 9.7h3v3.3h-3zM8.3 9.7h3v3.3h-3zM1 19h22v2.4H1z" },
-  { label: "L4", text: "Zwolnienie lekarskie, czyli zwalniasz!", glyph: "L4", size: 17 },
+  { label: "Kebab", text: "Taranujesz linie i ściany!", stronger: "jeszcze grubszy kebab", fill: "M5.5 4h13l-.8 3.3H6.3zM6.5 8.3h11l-.9 3.3H7.4zM7.6 12.6h8.8l-.9 3.3h-7zM8.7 16.9h6.6l-1 3.1H9.7z", line: "M12 1v22", width: 1.8 },
+  { label: "Pendolino", text: "Pędzisz przez wszystkie linie!", stronger: "jeszcze szybciej", fill: "M1 17V7.5h11c5.5 0 9 3.5 11 9.5zM14 9.7v3.6h5.2C17.8 11.2 16 10 14 9.7zM3.3 9.7h3v3.3h-3zM8.3 9.7h3v3.3h-3zM1 19h22v2.4H1z" },
+  { label: "L4", text: "Zwolnienie lekarskie, czyli zwalniasz!", stronger: "jeszcze wolniej", glyph: "L4", size: 17 },
   { label: "800+", text: "Trzy nowe power-upy na planszy!", glyph: "800+", size: 11.5 },
   { label: "Pacman", text: "Waka waka! Pacman zjada pas planszy!", fill: "M10 12 18.2 6.3a10 10 0 1 0 0 11.4zM15.8 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM20.4 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0z" },
   { label: "Schengen", text: "Granice otwarte, ściany nie istnieją!", fill: stars },
   { label: "Drzemka", text: "Śpisz i nic Cię nie rusza!", glyph: "Zzz", size: 13 },
-  { label: "Dresik", text: "Szybki jesteś! Pierwszą linię bierzesz z bara!", fill: "M1.5 20 6.5 4h4L5.5 20zM8 20 13 4h4L12 20zM14.5 20 19.5 4h4L18.5 20z" },
+  { label: "Dresik", text: "Szybki jesteś! Pierwszą linię bierzesz z bara!", stronger: "jeszcze szybciej i kolejna linia z bara", fill: "M1.5 20 6.5 4h4L5.5 20zM8 20 13 4h4L12 20zM14.5 20 19.5 4h4L18.5 20z" },
   { label: "Babcia", text: "Z wózkiem, powoli, wszystko na boki!", fill: "M5 6h18l-2.6 9.5H8zM7.5 20.3a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM16 20.3a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM10 8.3v4.8h1.7V8.3zM13.6 8.3v4.8h1.7V8.3zM17.2 8.3v4.8h1.7V8.3z", line: "M.5 2.5h3.8L7.5 16", width: 2.4 },
-  { label: "Piwo", text: "Lekko Cię buja...", fill: "M4 8.2h12.5v14.3H4zM6.4 11v8.7h2V11zM11.6 11v8.7h2V11zM17.5 10h2.8a2.7 2.7 0 0 1 2.7 2.7v4.6a2.7 2.7 0 0 1-2.7 2.7h-2.8v-2.6h2.7v-4.8h-2.7zM2.8 5.2a3 3 0 0 1 4-2.8a4 4 0 0 1 6.8 0a3 3 0 0 1 4 2.8a2 2 0 0 1-1.4 1.9H4.2a2 2 0 0 1-1.4-1.9z" },
-  { label: "Tir z naczepą", text: "Skręcasz jak na rondzie w Radomiu!", fill: "M.5 5h14v11.5H.5zM15.5 8.3h4.3l3.7 4.4v3.8h-8zM17.2 10v2.9h3.9L18.8 10zM2 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM8 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM17 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z" },
-  { label: "RODO", text: "Szanujemy Twoją prywatność!", fill: "M12 1.5a10.5 10.5 0 1 0 10.5 10.5a4 4 0 0 1-4.6-3.6A4.5 4.5 0 0 1 12 1.5zM6 9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM7 16a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM13.5 15.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0z" },
+  { label: "Piwo", text: "Lekko Cię buja...", stronger: "buja jeszcze mocniej", fill: "M4 8.2h12.5v14.3H4zM6.4 11v8.7h2V11zM11.6 11v8.7h2V11zM17.5 10h2.8a2.7 2.7 0 0 1 2.7 2.7v4.6a2.7 2.7 0 0 1-2.7 2.7h-2.8v-2.6h2.7v-4.8h-2.7zM2.8 5.2a3 3 0 0 1 4-2.8a4 4 0 0 1 6.8 0a3 3 0 0 1 4 2.8a2 2 0 0 1-1.4 1.9H4.2a2 2 0 0 1-1.4-1.9z" },
+  { label: "Tir z naczepą", text: "Skręcasz jak na rondzie w Radomiu!", stronger: "skręca jeszcze szerzej", fill: "M.5 5h14v11.5H.5zM15.5 8.3h4.3l3.7 4.4v3.8h-8zM17.2 10v2.9h3.9L18.8 10zM2 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM8 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM17 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z" },
+  { label: "RODO", text: "Szanujemy Twoją prywatność!", stronger: "kolejne ciasteczka do zaakceptowania", fill: "M12 1.5a10.5 10.5 0 1 0 10.5 10.5a4 4 0 0 1-4.6-3.6A4.5 4.5 0 0 1 12 1.5zM6 9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM7 16a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM13.5 15.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0z" },
   { label: "Nokia 3310", text: "Skręcasz tylko o 90 stopni!", fill: "M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM7.4 4v7h9.2V4zM7.4 13.3h2.3v2.1H7.4zM10.85 13.3h2.3v2.1h-2.3zM14.3 13.3h2.3v2.1h-2.3zM7.4 17.3h2.3v2.1H7.4zM10.85 17.3h2.3v2.1h-2.3zM14.3 17.3h2.3v2.1h-2.3z" },
-  { label: "Blackout", text: "Ciemność! Widzisz tylko okolicę!", fill: "M8.5 10.5h7v12h-7zM12 1c2.6 3 3.3 4.5 3.3 5.7a3.3 3.3 0 0 1-6.6 0C8.7 5.5 9.4 4 12 1z" },
+  { label: "Blackout", text: "Ciemność! Widzisz tylko okolicę!", stronger: "jeszcze ciemniej", fill: "M8.5 10.5h7v12h-7zM12 1c2.6 3 3.3 4.5 3.3 5.7a3.3 3.3 0 0 1-6.6 0C8.7 5.5 9.4 4 12 1z" },
   { label: "Człowiek widmo", text: "Nie zostawiasz za sobą żadnej linii!", fill: "M3.5 22.5V10.5a8.5 8.5 0 0 1 17 0v12l-2.8-2.7-2.9 2.7-2.8-2.7-2.8 2.7-2.9-2.7zM7 10.5a1.9 2.3 0 1 0 3.8 0a1.9 2.3 0 1 0-3.8 0zM13.2 10.5a1.9 2.3 0 1 0 3.8 0a1.9 2.3 0 1 0-3.8 0z" },
   { label: "Anglik", text: "Ruch jak w Anglii! Lewo to prawo, prawo to lewo!", fill: "M1 8l7-6.5V6h14v4H8v4.5zM23 16l-7 6.5V18H2v-4h14V9.5z" },
-  { label: "Wiertarka", text: "Niedziela, 7 rano, a sąsiad wierci!", fill: "M1 4h13.5v8.5H11L12 22H5.5L4.5 12.5H1zM15.5 5.7h3v5h-3zM19 7.3h4.5v1.8H19z" },
-  { label: "Paśnik", text: "Tuczysz się! Gruba linia, ciasne przejścia!", fill: "M3 13.5a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM3 2 9.3 3.2 3.2 8.6zM21 2 14.7 3.2 20.8 8.6zM7.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM14.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM7.8 16.2a4.2 3 0 1 0 8.4 0a4.2 3 0 1 0-8.4 0zM9.4 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0zM12.6 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0z" },
+  { label: "Wiertarka", text: "Niedziela, 7 rano, a sąsiad wierci!", stronger: "trzęsie jeszcze mocniej", fill: "M1 4h13.5v8.5H11L12 22H5.5L4.5 12.5H1zM15.5 5.7h3v5h-3zM19 7.3h4.5v1.8H19z" },
+  { label: "Paśnik", text: "Tuczysz się! Gruba linia, ciasne przejścia!", stronger: "jeszcze grubiej", fill: "M3 13.5a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM3 2 9.3 3.2 3.2 8.6zM21 2 14.7 3.2 20.8 8.6zM7.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM14.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM7.8 16.2a4.2 3 0 1 0 8.4 0a4.2 3 0 1 0-8.4 0zM9.4 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0zM12.6 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0z" },
   { label: "Snap Thanosa", text: "Losowa połowa graczy rozsypuje się w pył!", fill: "M11 3.5V20.5A8.5 8.5 0 0 1 11 3.5zM12 4h3.4v3.4H12zM12 8.6h3.4V12H12zM12 13.2h3.4v3.4H12zM12 17.8h2.6v2.6H12zM16.6 6h2.6v2.6h-2.6zM16.8 11h2.6v2.6h-2.6zM16.4 15.8h2.4v2.4h-2.4zM20.4 3h2v2h-2zM21 8.4h1.8v1.8H21zM20.6 14.2h1.8V16h-1.8z" },
   { label: "Baba z Radomia", text: "Chytra baba wyniosła wszystkie szlaczki drużyny!", fill: "M3 9h18l-1.6 13.5H4.6z", line: "M7.5 10V6.5a4.5 4.5 0 0 1 9 0V10", width: 2.2 },
   { label: "Teleportacja", text: "Za 3 sekundy wszyscy zamieniają się miejscami!", startText: "Przez 2 sekundy nic Cię nie zabije!", fill: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM6.6 12a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0-10.8 0zM10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0z", line: "M12 4H18.5M17.7 6.3 22.3 10.9M20 12V18.5M17.7 17.7 13.1 22.3M12 20H5.5M6.3 17.7 1.7 13.1M4 12V5.5M6.3 6.3 10.9 1.7", width: 1.6 },
-  { label: "Captcha", text: "Udowodnij, że nie jesteś wężem!", line: "M20 12v8.5H3.5V4H15M8 11l4 4.5L22 4", width: 2.8 },
+  { label: "Captcha", text: "Udowodnij, że nie jesteś wężem!", stronger: "kolejna captcha do rozwiązania", line: "M20 12v8.5H3.5V4H15M8 11l4 4.5L22 4", width: 2.8 },
   { label: "Pies ogrodnika", text: "Sam nie zje i Tobie power-upa nie da!", fill: "M5.6 3.5C2 3 .6 6.5.8 11c.1 3.2 1 5.5 2.5 5.5s2-2.5 2-5.5zM18.4 3.5C22 3 23.4 6.5 23.2 11c-.1 3.2-1 5.5-2.5 5.5s-2-2.5-2-5.5zM7.2 3h9.6c.8 3 1.1 6.5 1.1 10 0 5.5-2.2 9.5-5.9 9.5S6.1 18.5 6.1 13c0-3.5.3-7 1.1-10zM8 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM13.2 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM9.4 15.5a2.6 1.8 0 1 0 5.2 0a2.6 1.8 0 1 0-5.2 0z" },
 ];
+const stackText = kind => POWER_UPS[kind].stronger ?? "działa dłużej";
 const CHILD_BENEFIT_KIND = 3;
 const PIG_KIND = 17;
 const SNAP_KIND = 18;
@@ -99,7 +101,7 @@ const MOP_HEIGHT = 100;
 const MOP_STEP = 8;
 const PILE_RADIUS = 3;
 const WIPE_MARGIN = 3;
-const DARKNESS_RADIUS = 130;
+const DARKNESS_RADIUS = [130, 105, 85];
 
 const $ = id => document.getElementById(id);
 const trails = $("trails").getContext("2d");
@@ -191,6 +193,7 @@ connection.on("tick", tick => {
   playback.addTick(performance.now(), shownAt => {
     lastTickAt = shownAt;
     const before = positions.get(myId)?.effects ?? 0;
+    const levelsBefore = positions.get(myId)?.levels ?? {};
     const secondsBefore = teleportSeconds();
     applyTick(tick, shownAt);
     if (teleportSeconds() && teleportSeconds() !== secondsBefore) playSound("countdown");
@@ -199,6 +202,7 @@ connection.on("tick", tick => {
       ringUntil = shownAt + RING_MS;
     }
     announceEffects(before, positions.get(myId)?.effects ?? 0);
+    announceStacks(levelsBefore, positions.get(myId)?.levels ?? {});
   });
 });
 
@@ -241,8 +245,13 @@ connection.onreconnected(() => {
   if (sessionStorage.joined) join();
 });
 
-function moveTo(id, x, y, drawing, angle, radius = RADIUS, speed = SPEED, effects = 0, ...percentsLeft) {
-  const next = { x: x / 10, y: y / 10, angle: angle / 1000, drawing, radius, speed, effects, percentsLeft, travelled: 0, tail: [] };
+const activeKinds = effects => [...POWER_UPS.keys()].filter(kind => effects & 1 << kind);
+
+function moveTo(id, x, y, drawing, angle, radius = RADIUS, speed = SPEED, effects = 0, ...details) {
+  const active = activeKinds(effects);
+  const percentsLeft = details.slice(0, active.length);
+  const levels = Object.fromEntries(active.map((kind, i) => [1 << kind, details[active.length + i] ?? 1]));
+  const next = { x: x / 10, y: y / 10, angle: angle / 1000, drawing, radius, speed, effects, percentsLeft, levels, travelled: 0, tail: [] };
   const previous = positions.get(id);
   if (previous) {
     next.travelled = previous.travelled + Math.hypot(next.x - previous.x, next.y - previous.y);
@@ -272,17 +281,26 @@ function eraseTrail(from, to, radius) {
 function announceEffects(before, after) {
   const started = POWER_UPS.find((_, kind) => after & ~before & 1 << kind);
   if (started) showCheer(`${started.label}! ${started.startText ?? started.text}`);
-  if (after & ~before & COOKIES) {
-    $("cookies-text").textContent = COOKIES_TEXT;
-    placeRandomly($("cookies"));
-  }
+  if (after & ~before & COOKIES) showCookies();
   if (after & ~before & CAPTCHA) newCaptcha("");
-  if (after & ~before & SCHENGEN) playSound("schengen");
-  if (after & ~before & PENDOLINO) playSound("pendolino");
-  if (after & ~before & GRANNY) playSound("granny");
-  if (after & ~before & NOKIA) playSound("nokia");
-  if (after & ~before & BEER) playSound("beer");
-  if (after & ~before & DRILL) playSound("drill");
+  playEffectSounds(after & ~before);
+}
+
+function playEffectSounds(effects) {
+  if (effects & SCHENGEN) playSound("schengen");
+  if (effects & PENDOLINO) playSound("pendolino");
+  if (effects & GRANNY) playSound("granny");
+  if (effects & NOKIA) playSound("nokia");
+  if (effects & BEER) playSound("beer");
+  if (effects & DRILL) playSound("drill");
+}
+
+function announceStacks(before, after) {
+  const stacked = Object.keys(after).map(Number).filter(effect => after[effect] > before[effect]);
+  if (stacked.length === 0) return;
+  const kind = Math.log2(stacked[0]);
+  showCheer(`${POWER_UPS[kind].label} ×${after[stacked[0]]}: ${stackText(kind)}!`);
+  playEffectSounds(stacked.reduce((effects, effect) => effects | effect, 0));
 }
 
 function pickSound(previous, next) {
@@ -549,7 +567,7 @@ function drawHeads(now) {
     const position = positions.get(player.id);
     if (!position || !player.inRound || dusted.has(player.id)) continue;
 
-    const { x, y, angle, drawing, radius, speed, effects, percentsLeft, travelled } = position;
+    const { x, y, angle, drawing, radius, speed, effects, percentsLeft, levels, travelled } = position;
     const lead = player.alive ? secondsAhead * speed : 0;
     const headX = x + Math.cos(angle) * lead;
     const headY = y + Math.sin(angle) * lead;
@@ -564,16 +582,17 @@ function drawHeads(now) {
     heads.strokeStyle = heads.fillStyle = colorOf(player.id);
 
     if (player.alive && effects) {
-      const active = [...POWER_UPS.keys()].filter(kind => effects & 1 << kind);
+      const active = activeKinds(effects);
       active.forEach((kind, i) => {
         const iconX = headX + (i - (active.length - 1) / 2) * 30;
         drawIcon(kind, iconX, headY - 28, .65);
         drawTimer(iconX, headY - 28, percentsLeft[i], SIDE_COLORS[categoryOf(kind)]);
+        if (levels[1 << kind] > 1) drawLevel(iconX, headY - 45, levels[1 << kind]);
       });
     }
 
     if (player.alive && effects & NAP && !lightMode) drawZzz(headX, headY, now);
-    if (player.id === myId && player.alive && effects & BLACKOUT) myDarkHead = { x: headX, y: headY };
+    if (player.id === myId && player.alive && effects & BLACKOUT) myDarkHead = { x: headX, y: headY, radius: darknessRadius(position) };
 
     if (counting) {
       line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
@@ -599,8 +618,22 @@ function drawTeleportCountdown() {
   heads.restore();
 }
 
-function drawDarkness({ x, y }) {
-  const gradient = heads.createRadialGradient(x, y, DARKNESS_RADIUS * .7, x, y, DARKNESS_RADIUS);
+const darknessRadius = ({ levels }) => DARKNESS_RADIUS[levels[BLACKOUT] - 1];
+
+function drawLevel(x, y, level) {
+  heads.save();
+  heads.font = "900 13px system-ui";
+  heads.lineWidth = 3;
+  heads.lineJoin = "round";
+  heads.strokeStyle = "#000";
+  heads.fillStyle = "#ffd02e";
+  heads.strokeText(`×${level}`, x, y);
+  heads.fillText(`×${level}`, x, y);
+  heads.restore();
+}
+
+function drawDarkness({ x, y, radius }) {
+  const gradient = heads.createRadialGradient(x, y, radius * .7, x, y, radius);
   gradient.addColorStop(0, "transparent");
   gradient.addColorStop(1, "#000");
   heads.fillStyle = gradient;
@@ -681,10 +714,11 @@ function drawZzz(x, y, now) {
 
 function updateMyScreen() {
   const me = state?.players.find(p => p.id === myId);
-  const effects = positions.get(myId)?.effects ?? 0;
+  const { effects = 0, levels = {} } = positions.get(myId) ?? {};
   $("cookies").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & COOKIES);
   $("captcha").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & CAPTCHA);
   $("arena").classList.toggle("drill", state?.phase === "Playing" && !!me?.alive && !!(effects & DRILL));
+  $("arena").style.setProperty("--shake", .4 + .6 * (levels[DRILL] ?? 1));
 }
 
 function drawPowerUp({ kind, x, y }) {
@@ -742,8 +776,18 @@ function line(fromX, fromY, toX, toY, width) {
 }
 
 const COOKIES_TEXT = "My i nasi 847 partnerów chcemy wiedzieć, dokąd skręcasz.";
-$("cookies-accept").onclick = () => connection.send("AcceptCookies");
+$("cookies-accept").onclick = () => {
+  connection.send("AcceptCookies");
+  if (myLevel(COOKIES) > 1) showCookies();
+};
 $("cookies-manage").onclick = () => { $("cookies-text").textContent = "Ładowanie partnera 1 z 847…"; };
+
+const myLevel = effect => positions.get(myId)?.levels[effect] ?? 0;
+
+function showCookies() {
+  $("cookies-text").textContent = COOKIES_TEXT;
+  placeRandomly($("cookies"));
+}
 
 function placeRandomly(element) {
   const x = Math.random() * 100;
@@ -784,8 +828,10 @@ function newCaptcha(hint) {
 $("captcha-verify").onclick = () => {
   $("captcha-verify").blur();
   const solved = captchaTiles.every(tile => tile.classList.contains("on") === (Number(tile.dataset.kind) === captchaTarget));
-  if (solved) connection.send("SolveCaptcha");
-  else newCaptcha("Źle! Na pewno nie jesteś wężem?");
+  if (solved) {
+    connection.send("SolveCaptcha");
+    if (myLevel(CAPTCHA) > 1) newCaptcha("Jeszcze jedna!");
+  } else newCaptcha("Źle! Na pewno nie jesteś wężem?");
 };
 
 function applyMute() {
