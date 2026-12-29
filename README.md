@@ -43,7 +43,7 @@ The in-game names are in Polish, because that is half the fun.
 | Babcia (granny) | You go slowly and push lines aside with your trolley |
 | Baba z Radomia (lady from Radom) | All your team's lines disappear |
 | Paweł Jumper | You jump over the next line you hit, but the landing hurts: you sway for 2 seconds |
-| Swift (Suzuki Swift) | You take off for a moment and fly over every line |
+| Swift nad rondem (Suzuki Swift over the roundabout) | You take off for a moment and fly over every line |
 | Wskrzeszenie (resurrection) | One dead teammate comes down from heaven and plays on. Can't crash until 2 seconds after landing |
 
 **Red: bad for your opponents**
