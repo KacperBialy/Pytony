@@ -48,6 +48,13 @@ const POWER_UPS = [
   { label: "Captcha", text: "Udowodnij, że nie jesteś wężem!", stronger: "kolejna captcha do rozwiązania", line: "M20 12v8.5H3.5V4H15M8 11l4 4.5L22 4", width: 2.8 },
   { label: "Pies ogrodnika", text: "Sam nie zje i Tobie power-upa nie da!", fill: "M5.6 3.5C2 3 .6 6.5.8 11c.1 3.2 1 5.5 2.5 5.5s2-2.5 2-5.5zM18.4 3.5C22 3 23.4 6.5 23.2 11c-.1 3.2-1 5.5-2.5 5.5s-2-2.5-2-5.5zM7.2 3h9.6c.8 3 1.1 6.5 1.1 10 0 5.5-2.2 9.5-5.9 9.5S6.1 18.5 6.1 13c0-3.5.3-7 1.1-10zM8 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM13.2 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM9.4 15.5a2.6 1.8 0 1 0 5.2 0a2.6 1.8 0 1 0-5.2 0z" },
   { label: "Urwany kabel", text: "Urwiesz mi kabel od internetu! Lagi i ping w kosmos!", stronger: "jeszcze większy ping", fill: "M5.5 1h13v9.5h-3v3h-7v-3h-3zM7.6 3v4h1.4V3zM10.1 3v4h1.4V3zM12.6 3v4H14V3zM15.1 3v4h1.4V3z", line: "M12 13v3.6M3 22.8h5c3 0 4-1 4-3.3M6.8 15.2 9 17.4M17.2 15.2 15 17.4", width: 2.2 },
+  { label: "Ale urwał!", text: "Ale to było dobre! Przeciwnicy tracą kawałek linii!", fill: "M1 9.5h8l-2 2.5 2.5 2.5H1zM23 9.5h-8L17 12l-2.5 2.5H23z", line: "M12 1.5V7M7 2.5 9 7.5M17 2.5 15 7.5M12 22.5V17M7 21.5 9 16.5M17 21.5 15 16.5", width: 1.8 },
+  { label: "Paweł Jumper", text: "Przeskoczysz jedną linię, ale lądowanie boli!", stronger: "przeskoczysz jeszcze jedną linię", fill: "M10.7 3.2a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0zM1 20h22v2.6H1z", line: "M12.5 6.5 10.5 12.5 15 14.5 13 18.5M10.5 12.5 5 13.5 3 17M12.3 8 6 6.5M12.5 8 18.5 10.5 21 7.5", width: 2.3 },
+  { label: "Swift", text: "Lecisz nad rondem i nad wszystkimi liniami!", fill: "M1 11.5l2.8-1.2L7 5h8.5l3.7 4.5 3.8 1.3V15H1zM8 6.8 6 10h4.7V6.8zM12.3 6.8V10h4.5l-2.3-3.2zM3.6 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM15.4 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z", line: "M2 20.5h6M10.5 20.5h9M6 23h8", width: 1.5 },
+  { label: "Niczego!", text: "Nie będzie power-upów, nie będzie niczego!", line: "M12 2.5a9.5 9.5 0 1 0 .01 0M5.3 5.3 18.7 18.7", width: 3 },
+  { label: "Coś się dzieje", text: "Losowy efekt dla wszystkich!", fill: "M12 .5 23.8 22.5H.2zM10.6 8l.5 7.5h1.8l.5-7.5zM10.5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z" },
+  { label: "Matka wie?", text: "Matka wie, że ćpiesz? Kolory wariują!", startText: "Kolory Ci wariują!", stronger: "kolory wariują jeszcze szybciej", fill: "M12 4.5C6.5 4.5 2.5 8.5.5 12c2 3.5 6 7.5 11.5 7.5S21.5 15.5 23.5 12C21.5 8.5 17.5 4.5 12 4.5zM6.5 12a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0zM8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0zM10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" },
+  { label: "Uciekać!", text: "Uwaga, uciekać! Wszyscy przyspieszają!", startText: "Uwaga, wszyscy przyspieszają!", stronger: "wszyscy jeszcze szybciej", fill: "M1.5 4 9.5 12 1.5 20V15L4.5 12 1.5 9zM8.5 4 16.5 12 8.5 20V15L11.5 12 8.5 9zM15.5 4 23.5 12 15.5 20V15L18.5 12 15.5 9z" },
 ];
 const stackText = kind => POWER_UPS[kind].stronger ?? "działa dłużej";
 const CHILD_BENEFIT_KIND = 3;
@@ -56,6 +63,16 @@ const SNAP_KIND = 18;
 const RADOM_LADY_KIND = 19;
 const TELEPORT_KIND = 20;
 const DOG_KIND = 22;
+const CUT_CABLE_KIND = 23;
+const RIP_KIND = 24;
+const JUMPER_KIND = 25;
+const SWIFT_KIND = 26;
+const NOTHING_KIND = 27;
+const HAPPENING_KIND = 28;
+const TRIP_KIND = 29;
+const RUN_AWAY_KIND = 30;
+// These have no timed effect of their own to announce, so everyone is told when they are picked up.
+const ANNOUNCED_KINDS = [SNAP_KIND, RADOM_LADY_KIND, TELEPORT_KIND, RIP_KIND, NOTHING_KIND, HAPPENING_KIND];
 const PICKUP_SOUNDS = {
   0: "kebab",
   2: "sickLeave",
@@ -73,9 +90,18 @@ const PICKUP_SOUNDS = {
   [RADOM_LADY_KIND]: "radomLady",
   21: "captcha",
   [DOG_KIND]: "dogInTheManger",
-  23: "cutCable",
+  [CUT_CABLE_KIND]: "cutCable",
+  [RIP_KIND]: "rip",
+  [JUMPER_KIND]: "jumper",
+  [SWIFT_KIND]: "swift",
+  [NOTHING_KIND]: "nothing",
+  [HAPPENING_KIND]: "happening",
+  [TRIP_KIND]: "trip",
+  [RUN_AWAY_KIND]: "runAway",
 };
-const categoryOf = kind => [SNAP_KIND, TELEPORT_KIND].includes(kind) ? "neutral" : kind < 9 || kind === RADOM_LADY_KIND ? "good" : "bad";
+const GOOD_KINDS = [0, 1, 2, CHILD_BENEFIT_KIND, 4, 5, 6, 7, 8, RADOM_LADY_KIND, JUMPER_KIND, SWIFT_KIND];
+const NEUTRAL_KINDS = [SNAP_KIND, TELEPORT_KIND, NOTHING_KIND, HAPPENING_KIND, RUN_AWAY_KIND];
+const categoryOf = kind => NEUTRAL_KINDS.includes(kind) ? "neutral" : GOOD_KINDS.includes(kind) ? "good" : "bad";
 const SHAPES = {
   good: "M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z",
   bad: "M-8.3-20H8.3L20-8.3V8.3L8.3 20H-8.3L-20 8.3V-8.3z",
@@ -97,8 +123,13 @@ const NOKIA = 1 << 12;
 const BLACKOUT = 1 << 13;
 const DRILL = 1 << 16;
 const CAPTCHA = 1 << 21;
-const CUT_CABLE = 1 << 23;
+const CUT_CABLE = 1 << CUT_CABLE_KIND;
 const FREEZE_MS = [200, 300, 400];
+const SWIFT = 1 << SWIFT_KIND;
+const TRIP = 1 << TRIP_KIND;
+const AIRBORNE_SCALE = 1.7;
+const HAPPENING_MS = 500;
+const TRIP_SECONDS = [3, 2, 1.4];
 const TELEPORT_DELAY_MS = 3000;
 const CAPTCHA_KINDS = [0, 1, 9, 10, 12, 16];
 const MOP_HEIGHT = 100;
@@ -139,6 +170,9 @@ let ringUntil = 0;
 let teleportMs = 0;
 let frozenUntil = 0;
 let nextFreezeAt = 0;
+let jumping = [];
+let hurt = [];
+let happeningAt = -Infinity;
 const positions = new Map();
 const dusted = new Set();
 
@@ -171,6 +205,8 @@ connection.on("round", ({ start, history }) => {
   positions.clear();
   dusted.clear();
   dust.clear();
+  rips.clear();
+  jumping = hurt = [];
   portals.clear();
   teleportMs = 0;
   mops = [];
@@ -179,11 +215,13 @@ connection.on("round", ({ start, history }) => {
 });
 
 connection.on("powerUps", next => playback.addEvent(() => {
-  const taken = powerUps.find(({ id }) => !next.some(powerUp => powerUp.id === id));
+  const missing = powerUps.filter(({ id }) => !next.some(powerUp => powerUp.id === id));
+  const taken = missing.find(({ kind }) => kind === NOTHING_KIND) ?? missing[0];
   if (taken && state?.phase === "Playing") playPickup(taken.kind);
-  if ([SNAP_KIND, RADOM_LADY_KIND, TELEPORT_KIND].includes(taken?.kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
+  if (taken?.kind === HAPPENING_KIND) happeningAt = performance.now();
+  if (ANNOUNCED_KINDS.includes(taken?.kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
     const { label, text } = POWER_UPS[taken.kind];
-    showCheer(`${label}! ${text}`);
+    showCheer(`${exclaim(label)} ${text}`);
   }
   powerUps = next;
 }));
@@ -201,6 +239,7 @@ connection.on("tick", tick => {
     const before = positions.get(myId)?.effects ?? 0;
     const levelsBefore = positions.get(myId)?.levels ?? {};
     const secondsBefore = teleportSeconds();
+    const wasHurt = hurt.includes(myId);
     applyTick(tick, shownAt);
     if (teleportSeconds() && teleportSeconds() !== secondsBefore) playSound("countdown");
     if (tick.portals?.length > 0) {
@@ -209,16 +248,20 @@ connection.on("tick", tick => {
     }
     announceEffects(before, positions.get(myId)?.effects ?? 0);
     announceStacks(levelsBefore, positions.get(myId)?.levels ?? {});
+    if (hurt.includes(myId) && !wasHurt) showCheer("Auć! Lądowanie boli!");
   });
 });
 
 const teleportSeconds = () => Math.ceil(teleportMs / 1000);
 
-function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims, teleportMs: msToTeleport = 0, portals: opened = [] }, shownAt) {
+function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims, teleportMs: msToTeleport = 0, portals: opened = [], ripped = [], jumping: inAir = [], hurt: landed = [] }, shownAt) {
+  jumping = inAir;
+  hurt = landed;
   teleportMs = msToTeleport;
   if (shownAt) portals.open(opened.map(place => place.map(tenths => tenths / 10)), shownAt);
   if (victims.length > 0 && shownAt) turnToDust(moves.filter(([id]) => victims.includes(id)), wiped, shownAt);
   for (const id of victims) dusted.add(id);
+  for (const spans of ripped) rips.tear(trails, spans, shownAt);
   for (const [x, y, length] of wiped) trails.clearRect(x - WIPE_MARGIN, y - WIPE_MARGIN, length + WIPE_MARGIN * 2, 1 + WIPE_MARGIN * 2);
   for (const [x, y] of mopped) trails.clearRect(x, y - MOP_HEIGHT / 2, MOP_STEP, MOP_HEIGHT);
   mops = mopped;
@@ -284,9 +327,14 @@ function eraseTrail(from, to, radius) {
   trails.globalCompositeOperation = "source-over";
 }
 
+const exclaim = label => /[!?]$/.test(label) ? label : `${label}!`;
+
 function announceEffects(before, after) {
   const started = POWER_UPS.find((_, kind) => after & ~before & 1 << kind);
-  if (started) showCheer(`${started.label}! ${started.startText ?? started.text}`);
+  if (started) {
+    const cause = performance.now() - happeningAt < HAPPENING_MS ? "Coś się dzieje… " : "";
+    showCheer(`${cause}${exclaim(started.label)} ${started.startText ?? started.text}`);
+  }
   if (after & ~before & COOKIES) showCookies();
   if (after & ~before & CAPTCHA) newCaptcha("");
   playEffectSounds(after & ~before);
@@ -584,7 +632,10 @@ function drawHeads(now) {
       paintTrail(heads, trailTexture(player.id, effects), position, { x: headX, y: headY }, radius, travelled + lead);
     }
     if (teleporting && player.alive) portals.drawOpening(heads, headX, headY, 1 - teleportMs / TELEPORT_DELAY_MS, now, lightMode);
-    drawHead(heads, headColors(player.id), headX, headY, angle, radius + 1);
+    const airborne = player.alive && (effects & SWIFT || jumping.includes(player.id));
+    if (airborne) drawShadow(headX, headY, radius);
+    drawHead(heads, headColors(player.id), headX, headY, angle, (radius + 1) * (airborne ? AIRBORNE_SCALE : 1));
+    if (player.alive && hurt.includes(player.id)) drawStars(headX, headY, radius, now);
     if (player.id === myId && player.alive && (counting || now < ringUntil)) drawMyRing(headX, headY, radius + 7, now);
     heads.strokeStyle = heads.fillStyle = colorOf(player.id);
 
@@ -609,6 +660,7 @@ function drawHeads(now) {
   }
 
   dust.draw(heads, now);
+  rips.draw(heads, now);
   if (myDarkHead) drawDarkness(myDarkHead);
   if (teleporting) drawTeleportCountdown();
 }
@@ -666,6 +718,22 @@ function drawHead(context, [color, accent], x, y, angle, radius) {
     circle(.45, side, .19, "#111111");
   }
   context.restore();
+}
+
+function drawShadow(x, y, radius) {
+  heads.fillStyle = "#ffffff38";
+  heads.beginPath();
+  heads.ellipse(x + 9, y + 15, radius * 1.7, radius * 1.1, 0, 0, Math.PI * 2);
+  heads.fill();
+}
+
+function drawStars(x, y, radius, now) {
+  heads.fillStyle = "#ffd02e";
+  heads.font = "900 11px system-ui";
+  for (let i = 0; i < 3; i++) {
+    const angle = now / 250 + i * Math.PI * 2 / 3;
+    heads.fillText("★", x + Math.cos(angle) * (radius + 9), y + 4 + Math.sin(angle) * (radius + 9));
+  }
 }
 
 function drawMyRing(x, y, radius, now) {
@@ -742,6 +810,8 @@ function updateMyScreen() {
   $("captcha").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & CAPTCHA);
   $("ping").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & CUT_CABLE);
   $("arena").classList.toggle("drill", state?.phase === "Playing" && !!me?.alive && !!(effects & DRILL));
+  $("arena").classList.toggle("trip", state?.phase === "Playing" && !!me?.alive && !!(effects & TRIP));
+  $("arena").style.setProperty("--trip", `${TRIP_SECONDS[(levels[TRIP] ?? 1) - 1]}s`);
   $("arena").style.setProperty("--shake", .4 + .6 * (levels[DRILL] ?? 1));
 }
 

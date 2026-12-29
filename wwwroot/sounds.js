@@ -72,6 +72,12 @@
     play(source, options);
   }
 
+  // Plays the clip, or the plain pickup sound for as long as its file is missing.
+  function clipOr(name, fallback) {
+    if (clips[name]) playClip(name, { length: clips[name].duration, volume: 1, release: 0.05 });
+    else sounds[fallback]();
+  }
+
   const sounds = {
     countdown() {
       tone("triangle", [880, 880], { length: 0.09, volume: 0.6 });
@@ -161,8 +167,28 @@
       playClip("dogInTheManger", { length: 3.33, volume: 1, release: 0.05 });
     },
     cutCable() {
-      if (clips.cutCable) playClip("cutCable", { length: clips.cutCable.duration, volume: 1, release: 0.05 });
-      else sounds.badPowerUp();
+      clipOr("cutCable", "badPowerUp");
+    },
+    rip() {
+      clipOr("rip", "badPowerUp");
+    },
+    jumper() {
+      clipOr("jumper", "goodPowerUp");
+    },
+    swift() {
+      clipOr("swift", "goodPowerUp");
+    },
+    nothing() {
+      clipOr("nothing", "badPowerUp");
+    },
+    happening() {
+      clipOr("happening", "badPowerUp");
+    },
+    trip() {
+      clipOr("trip", "badPowerUp");
+    },
+    runAway() {
+      clipOr("runAway", "badPowerUp");
     },
     crash() {
       tone("triangle", [170, 70], { length: 0.16, volume: 0.45 });
@@ -229,6 +255,13 @@
       loadClip("dogInTheManger", "dogInTheManger.m4a");
       loadClip("cutCable", "cutCable.m4a");
       loadClip("snap", "snap.m4a");
+      loadClip("rip", "rip.m4a");
+      loadClip("jumper", "jumper.m4a");
+      loadClip("swift", "swift.m4a");
+      loadClip("nothing", "nothing.m4a");
+      loadClip("happening", "happening.m4a");
+      loadClip("trip", "trip.m4a");
+      loadClip("runAway", "runAway.m4a");
       loadClip("polsat", "polsat.m4a");
       loadClip("gurom", "gurom.m4a");
       Promise.all([loadClip("czesio", "czesio.m4a"), context.resume()]).then(() => playSound("hello"), () => {});
