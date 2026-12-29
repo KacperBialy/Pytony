@@ -32,7 +32,6 @@ const POWER_UPS = [
   { label: "Drzemka", text: "Śpisz i nic Cię nie rusza!", glyph: "Zzz", size: 13 },
   { label: "Dresik", text: "Szybki jesteś! Pierwszą linię bierzesz z bara!", fill: "M1.5 20 6.5 4h4L5.5 20zM8 20 13 4h4L12 20zM14.5 20 19.5 4h4L18.5 20z" },
   { label: "Babcia", text: "Z wózkiem, powoli, wszystko na boki!", fill: "M5 6h18l-2.6 9.5H8zM7.5 20.3a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM16 20.3a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM10 8.3v4.8h1.7V8.3zM13.6 8.3v4.8h1.7V8.3zM17.2 8.3v4.8h1.7V8.3z", line: "M.5 2.5h3.8L7.5 16", width: 2.4 },
-  { label: "Dziura w drodze", text: "Wpadasz tu, wypadasz tam!", fill: "M1 12a11 7.5 0 1 0 22 0a11 7.5 0 1 0-22 0zM4.5 12.8a7.5 4.3 0 1 0 15 0a7.5 4.3 0 1 0-15 0zM9 13.5a3 1.7 0 1 0 6 0a3 1.7 0 1 0-6 0z" },
   { label: "Piwo", text: "Lekko Cię buja...", fill: "M4 8.2h12.5v14.3H4zM6.4 11v8.7h2V11zM11.6 11v8.7h2V11zM17.5 10h2.8a2.7 2.7 0 0 1 2.7 2.7v4.6a2.7 2.7 0 0 1-2.7 2.7h-2.8v-2.6h2.7v-4.8h-2.7zM2.8 5.2a3 3 0 0 1 4-2.8a4 4 0 0 1 6.8 0a3 3 0 0 1 4 2.8a2 2 0 0 1-1.4 1.9H4.2a2 2 0 0 1-1.4-1.9z" },
   { label: "Tir z naczepą", text: "Skręcasz jak na rondzie w Radomiu!", fill: "M.5 5h14v11.5H.5zM15.5 8.3h4.3l3.7 4.4v3.8h-8zM17.2 10v2.9h3.9L18.8 10zM2 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM8 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM17 19.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z" },
   { label: "RODO", text: "Szanujemy Twoją prywatność!", fill: "M12 1.5a10.5 10.5 0 1 0 10.5 10.5a4 4 0 0 1-4.6-3.6A4.5 4.5 0 0 1 12 1.5zM6 9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM7 16a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM13.5 15.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0z" },
@@ -49,11 +48,11 @@ const POWER_UPS = [
   { label: "Pies ogrodnika", text: "Sam nie zje i Tobie power-upa nie da!", fill: "M5.6 3.5C2 3 .6 6.5.8 11c.1 3.2 1 5.5 2.5 5.5s2-2.5 2-5.5zM18.4 3.5C22 3 23.4 6.5 23.2 11c-.1 3.2-1 5.5-2.5 5.5s-2-2.5-2-5.5zM7.2 3h9.6c.8 3 1.1 6.5 1.1 10 0 5.5-2.2 9.5-5.9 9.5S6.1 18.5 6.1 13c0-3.5.3-7 1.1-10zM8 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM13.2 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM9.4 15.5a2.6 1.8 0 1 0 5.2 0a2.6 1.8 0 1 0-5.2 0z" },
 ];
 const CHILD_BENEFIT_KIND = 3;
-const PIG_KIND = 18;
-const SNAP_KIND = 19;
-const RADOM_LADY_KIND = 20;
-const TELEPORT_KIND = 21;
-const DOG_KIND = 23;
+const PIG_KIND = 17;
+const SNAP_KIND = 18;
+const RADOM_LADY_KIND = 19;
+const TELEPORT_KIND = 20;
+const DOG_KIND = 22;
 const PICKUP_SOUNDS = {
   0: "kebab",
   2: "sickLeave",
@@ -61,19 +60,18 @@ const PICKUP_SOUNDS = {
   4: "janitor",
   6: "nap",
   7: "tracksuit",
-  9: "pothole",
-  11: "truck",
-  12: "cookieBanner",
-  14: "blackout",
-  15: "ghostMan",
-  16: "leftHandTraffic",
+  10: "truck",
+  11: "cookieBanner",
+  13: "blackout",
+  14: "ghostMan",
+  15: "leftHandTraffic",
   [PIG_KIND]: "pig",
   [SNAP_KIND]: "snap",
   [RADOM_LADY_KIND]: "radomLady",
-  22: "captcha",
+  21: "captcha",
   [DOG_KIND]: "dogInTheManger",
 };
-const categoryOf = kind => [SNAP_KIND, TELEPORT_KIND].includes(kind) ? "neutral" : kind < 10 || kind === RADOM_LADY_KIND ? "good" : "bad";
+const categoryOf = kind => [SNAP_KIND, TELEPORT_KIND].includes(kind) ? "neutral" : kind < 9 || kind === RADOM_LADY_KIND ? "good" : "bad";
 const SHAPES = {
   good: "M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z",
   bad: "M-8.3-20H8.3L20-8.3V8.3L8.3 20H-8.3L-20 8.3V-8.3z",
@@ -89,14 +87,14 @@ const SCHENGEN = 1 << 5;
 const NAP = 1 << 6;
 const TRACKSUIT = 1 << 7;
 const GRANNY = 1 << 8;
-const BEER = 1 << 10;
-const COOKIES = 1 << 12;
-const NOKIA = 1 << 13;
-const BLACKOUT = 1 << 14;
-const DRILL = 1 << 17;
-const CAPTCHA = 1 << 22;
+const BEER = 1 << 9;
+const COOKIES = 1 << 11;
+const NOKIA = 1 << 12;
+const BLACKOUT = 1 << 13;
+const DRILL = 1 << 16;
+const CAPTCHA = 1 << 21;
 const TELEPORT_DELAY_MS = 3000;
-const CAPTCHA_KINDS = [0, 1, 10, 11, 13, 17];
+const CAPTCHA_KINDS = [0, 1, 9, 10, 12, 16];
 const MOP_HEIGHT = 100;
 const MOP_STEP = 8;
 const PILE_RADIUS = 3;

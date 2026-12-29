@@ -38,7 +38,6 @@ The in-game names are in Polish, because that is half the fun.
 | Drzemka (nap) | You stop for a moment and nothing can hurt you |
 | Dresik (tracksuit) | You go faster and shoulder through the first line |
 | Babcia (granny) | You go slowly and push lines aside with your trolley |
-| Dziura w drodze (pothole) | You fall in here and come out there |
 | Baba z Radomia (lady from Radom) | All your team's lines disappear |
 
 **Red: bad for your opponents**

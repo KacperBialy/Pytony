@@ -9,7 +9,6 @@ const EFFECTS = [
   { effect: "Stoisz w miejscu i nic nie może Cię zabić.", seconds: 3 },
   { effect: "Jedziesz szybciej i przebijasz pierwszą linię, w którą wjedziesz.", seconds: 5 },
   { effect: "Jedziesz o połowę wolniej i rozpychasz linie na boki.", seconds: 6 },
-  { effect: "Wpadasz w jedną dziurę i wypadasz drugą." },
   { effect: "Buja nimi na boki, trudno jechać prosto.", seconds: 6 },
   { effect: "Skręcają bardzo szeroko, jak ciężarówka.", seconds: 5 },
   { effect: "Nie mogą skręcać, dopóki nie zaakceptują ciasteczek.", seconds: 6, atMost: true },
