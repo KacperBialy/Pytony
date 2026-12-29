@@ -15,7 +15,7 @@ const EFFECTS = [
   { effect: "Nie mogą skręcać, dopóki nie zaakceptują ciasteczek.", seconds: 6, atMost: true },
   { effect: "Skręcają tylko pod kątem 90 stopni.", seconds: 5 },
   { effect: "Widzą tylko to, co jest tuż obok nich.", seconds: 5 },
-  { effect: "Ich linie mają pełno dziur, przez które można przejechać.", seconds: 6 },
+  { effect: "Nie zostawiają za sobą żadnej linii.", seconds: 6 },
   { effect: "Lewo i prawo zamieniają się miejscami.", seconds: 4 },
   { effect: "Trzęsie im się cały ekran.", seconds: 5 },
   { effect: "Robią się grubi i trudniej im się przecisnąć.", seconds: 6 },
