@@ -133,6 +133,61 @@ Działanie to luźne propozycje Claude'a, nic tu nie jest jeszcze wybrane.
 | **Pan Elektryk ma dość wyzysku** | Razi prądem i na moment zatrzymuje przeciwników. |
 | **Forfiter i szwajgier**, **„Bartek szukał dziewczyny”**, **„Zajęcie wymagające krzepy”**, **Kapitan Bomba** | Jeszcze bez pomysłu. |
 
+### Polskie motywy
+
+Propozycje Claude'a, nic tu nie jest jeszcze wybrane.
+
+**Z nowym działaniem**, od najlepszych, a na końcu znane osoby:
+
+| Motyw | Skąd | Kategoria | Co by robił |
+|---|---|---|---|
+| **Pyton znad Wisły** | W lipcu 2018 pod Konstancinem znaleziono [wylinkę długości 5,3 m](https://www.wprost.pl/10139354). Służby szukały węża tydzień i go nie znalazły. | 🟣 Dla wszystkich | Ogromny dziki pyton przepełza przez planszę. Kto go dotknie, ginie. |
+| **Kartony Hanki Mostowiak** | „M jak miłość”, [7 listopada 2011](https://www.eska.pl/cinema/news/dzis-rocznica-smierci-hanki-mostowiak-dokladnie-13-lat-temu-uderzyla-w-kartony-aa-VRYz-bmp8-Xz9T.html) | 🔴 Zły | Przed każdym przeciwnikiem ląduje sterta kartonów. Kto nie skręci, ginie. |
+| **„Panie Turek, kończ pan ten mecz!”** | [Tomasz Zimoch](https://antyweb.pl/tomasz-zimoch-wywiad), radiowy komentarz meczu Widzewa z Broendby | 🟣 Dla wszystkich | Rusza doliczony czas: 15 s i koniec rundy. Kto dożył, ten wygrywa. |
+| **Szatniarz z „Misia”** | [„Nie mamy pańskiego płaszcza i co pan nam zrobi?”](https://film.interia.pl/kultowe-filmy/news-kultowy-tekst-z-polskiego-filmu-mial-brzmiec-inaczej-dodala,nId,23574023) | 🟢 Dobry | Zabierasz przeciwnikom trwające dobre efekty i masz je Ty. |
+| **Zonk** | [„Idź na całość”](https://www.eska.pl/cinema/news/idz-na-calosc-nagrody-co-oprocz-zonka-mozna-bylo-wygrac-w-teleturnieju-niezapomniana-nagroda-na-konskim-grzbiecie-to-jeszcze-nie-wszystko-aa-Xx8S-qwj4-EGHN.html), Polsat | 🟣 Dla wszystkich | Na planszy stają trzy bramki. W jednej jest nagroda, w drugiej drobiazg, w trzeciej Zonk. |
+| **Lagun z Krakowa** | W 2021 zgłoszono groźnego stwora na drzewie. Okazał się [croissantem](https://www.national-geographic.pl/ludzie/o-lagunie-z-krakowa-pisze-caly-swiat-legwan-na-drzewie-okazal-sie-francuskim-rogalikiem/). | 🔴 Zły | Podrzucasz fałszywe power-upy. Przeciwnik zbiera i dostaje rogalika, czyli nic. |
+| **Grzybobranie** | Jeden z [trendów 2026](https://4fun.tv/news/najpopularniejsze-memy-trendy-virale-2026-podsumowanie) | 🔴 Zły | Wszystkie power-upy wyglądają przeciwnikom jak grzyby. Nie wiedzą, co zbierają. |
+| **Awizo** | Listonosz był, [choć nikt nie dzwonił](https://spidersweb.pl/2025/05/awizo-poczta-polska-wytlumaczenie.html) | 🔴 Zły | Następny power-up przeciwnika nie działa od razu. Trzeba po niego dojechać do okienka na drugim końcu planszy. |
+| **Płot Kargula i Pawlaka** | „Kargul, podejdź no do płota”, „Sami swoi” | 🟣 Dla wszystkich | Płot dzieli planszę na pół na 8 s. |
+| **Basen Narodowy** | Polska–Anglia, [16 października 2012](https://tvn24.pl/programy/narodowy-zalany-relacja-minuta-po-minucie-ra283010-ls3510868): otwarty dach, ulewa, mecz przełożony | 🟣 Dla wszystkich | Na planszy robią się kałuże, w których się grzęźnie. |
+| **Krzysztof Jarzyna ze Szczecina** | [Szef Wszystkich Szefów](https://bezprawnik.pl/krzysztof-jarzyna-pomnik/), „Poranek kojota” | 🟢 Dobry | Przez 6 s każdy, kto zginie, daje punkt Tobie. |
+| **Parawaning** | [Parawan o świcie rezerwuje plażę](https://tvn24.pl/trojmiasto/parawan-stanowi-przeszkode-w-znalezieniu-miejsca-na-plazy-mozna-go-usunac-ra568337-ls3309254) | 🟢 Dobry | Ogradza Ci kawałek planszy. |
+| **Krowa z Jeziora Nyskiego** | W 2018 [uciekła przed rzeźnią i ukryła się na wyspie](https://tvn24.pl/wroclaw/opolszczyzna-krowa-uciekinierka-wypatrzona-pomogl-dron-ra816352-ls2326558) | 🟣 Dla wszystkich | Biega po planszy i trzeba ją omijać. |
+| **Kopernik** | [„Wstrzymał Słońce, ruszył Ziemię”](https://zpe.gov.pl/a/DQGQX4r7o) | 🔴 Zły | Wszyscy poza Tobą stają na 2 s. |
+| **Tusk** | [„Zielona wyspa”](https://www.wprost.pl/230816), koniec 2009 | 🟢 Dobry | Wokół Ciebie jest bezpieczna strefa, tylko dla Ciebie. |
+| **Kot prezesa** | Kaczyński | 🟣 Dla wszystkich | Kot chodzi po planszy i trzeba go omijać. |
+
+**Nowa nazwa, ikona albo dźwięk** dla działania, które już mamy w grze lub w pomysłach:
+
+| Motyw | Skąd | Do czego pasuje |
+|---|---|---|
+| **Balcerowicz** | „Balcerowicz musi odejść”, hasło Leppera | Snap Thanosa |
+| **Big Brother** | Nominacje: Wielki Brat wyrzuca z domu | Snap Thanosa |
+| **Pudzianowski** | Ciągnie tira przez planszę i zgarnia linie | Pacman |
+| **Smok z „Wiedźmina” TVP** | [Złoty smok z serialu z 2002](https://rozrywka.spidersweb.pl/wiedzmin-netflix-wiedzmin-tvp2-porownanie-zloty-smok) leci przez planszę i wypala linie | Pacman |
+| **Pan Twardowski** | Legenda: karczma Rzym, diabeł i Księżyc | Teleportacja |
+| **„Ciemność, widzę ciemność”** | [„Seksmisja”](https://www.eska.pl/cinema/news/seksmisja-konczy-prawie-40-lat-przypominamy-najlepsze-teksty-z-kultowego-filmu-aa-vWDH-rpD5-D8oA.html) | Blackout |
+| **Mickiewicz** | [„Ciemno wszędzie, głucho wszędzie”](https://zpe.gov.pl/a/ciemno-wszedzie-glucho-wszedzie-/co-to-bedzie-co-to-bedzie/DwqwdBHUu), „Dziady” cz. II | Blackout, któremu gaśnie też dźwięk |
+| **Duda** | [„Ostry cień mgły”](https://rozrywka.spidersweb.pl/ostry-cien-mgly-andrzej-duda-hot16challenge), maj 2020 | Blackout |
+| **Wałęsa** | „Jestem za, a nawet przeciw” | Anglik |
+| **Małysz** | Skoki narciarskie | Paweł Jumper |
+| **„Kończ waść, wstydu oszczędź”** | [„Potop”](https://www.rp.pl/komentarze/art39467481-artur-bartkiewicz-koncz-wasc-wstydu-oszczedz-czyli-politykow-problem-z-sienkiewiczem), mówi to Kmicic | Solówka |
+| **Kukiriniarz** | [Młodzieżowe Słowo Roku 2026](https://www.se.pl/warszawa/kukiriniarz-plakal-tuff-wybrano-mlodziezowe-slowo-roku-2026-znamy-werdykt-aa-upzE-ePXQ-QUHr.html): młody, brawurowy kierowca hulajnogi | Dresik albo Pendolino |
+| **Czapka niewidka** | Baśnie | Pomysł Peleryna niewidka |
+| **Hans Kloss** | „Stawka większa niż życie”, agent J-23 | Pomysł Kameleon |
+| **Larpowanie** | Finał Słowa Roku 2026: udawanie kogoś, kim się nie jest | Pomysł Kameleon |
+| **„Jak jest zima, to musi być zimno!”** | „Miś” | Pomysł „Taki mamy klimat”, czyli lód |
+| **Papież Polak** | [„Po maturze chodziliśmy na kremówki”](https://www.wroclaw.pl/komunikacja/kremowki-beda-rozdawane-w-pendolino-2-kwietnia-pkp-uczci-rocznice-smierci-papieza), Wadowice 1999 | Pomysł „Nie ma takiego bicia!” |
+| **Bitwa o karpia w Lidlu** | Klienci [wskakiwali do zamrażarek](https://www.eska.pl/news/walki-w-lidlu-o-robota-karpia-i-torby-historyczne-bitwy-w-supermarkecie-video-aa-SJzJ-cF9x-71KS.html) | Pomysł „Gdzie są flagi?!”: wyścig do jednego karpia |
+| **„Raz, dwa, trzy, Baba Jaga patrzy!”** | Podwórkowa zabawa | Tryb Red Light Green Light, te same zasady |
+
+Do ustalenia:
+
+- Czy wszystko ma być polskie, czy zostają Thanos i Pacman? Nokia 3310 może zostać, to też polska nostalgia.
+- Czy bierzemy polityków? Szybko się starzeją i mogą dzielić graczy.
+- Które trzy motywy z nowym działaniem robimy najpierw? Propozycja: Pyton znad Wisły, Kartony i „Panie Turek”.
+
 ### Tryby gry
 
 Nowe tryby, a nie power-upy.
@@ -143,20 +198,20 @@ Nowe tryby, a nie power-upy.
 
 ## Według działania
 
-Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Pomysłów odrzuconych i bez opisanego działania tu nie ma.
+Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Nie ma tu pomysłów odrzuconych, bez opisanego działania ani takich, które są tylko nową nazwą.
 
 | Działanie | W grze | Pomysły |
 |---|---|---|
 | **Znikają linie** | 🟢 Pacman, 🟢 Baba z Radomia, 🔴 Ale urwał!, 🔴 Człowiek widmo | Eraser, Durczok i brudny stół, „Jak robi helikopter?” |
 | **Przejeżdżasz przez linie** | 🟢 Kebab, 🟢 Pendolino, 🟢 Dresik, 🟢 Babcia, 🟢 Paweł Jumper | Hardkorowy Koksu, „Jest wysoko”, „Nie ma takiego bicia!” |
-| **Nic Cię nie zabije albo ściany są otwarte** | 🟢 Schengen, 🟢 Drzemka | „Jem zupę” |
-| **Zmienia prędkość** | 🟢 L4, 🟣 „Uwaga, uciekać!” | Red Turtle, Pan Elektryk |
+| **Nic Cię nie zabije albo ściany są otwarte** | 🟢 Schengen, 🟢 Drzemka | „Jem zupę”, Tusk |
+| **Zmienia prędkość** | 🟢 L4, 🟣 „Uwaga, uciekać!” | Red Turtle, Pan Elektryk, Kopernik, Basen Narodowy |
 | **Zmienia skręcanie** | 🔴 Piwo, 🔴 Tir z naczepą, 🔴 RODO, 🔴 Nokia 3310, 🔴 Anglik, 🔴 Urwany kabel | Szyny były złe, Taki mamy klimat, Finger, „Szatan!”, Maluch |
-| **Zmienia to, co widać** | 🔴 Blackout, 🔴 Wiertarka, 🔴 Captcha, 🔴 Matka wie? | Peleryna niewidka, Kameleon |
+| **Zmienia to, co widać** | 🔴 Blackout, 🔴 Wiertarka, 🔴 Captcha, 🔴 Matka wie? | Peleryna niewidka, Kameleon, Grzybobranie |
 | **Zmienia grubość** | 🔴 Paśnik | Ant-Man albo Mały, ale wariat |
-| **Działa na power-upy albo losuje efekt** | 🟢 800+, 🔴 Pies ogrodnika, 🟣 Nie będzie niczego, 🟣 „Wiedz, że coś się dzieje” | „Hemoglobina, taka sytuacja” |
+| **Działa na power-upy albo losuje efekt** | 🟢 800+, 🔴 Pies ogrodnika, 🟣 Nie będzie niczego, 🟣 „Wiedz, że coś się dzieje” | „Hemoglobina, taka sytuacja”, Szatniarz z „Misia”, Zonk, Lagun z Krakowa, Awizo |
 | **Zabija, ożywia albo przenosi graczy** | 🟣 Snap Thanosa, 🟣 Teleportacja, 🟢 Wskrzeszenie, 🟣 Solówka | – |
-| **Zmienia planszę albo zasady rundy** | – | Closing Walls, Portier z łódzkiej politechniki, „Gdzie są flagi?!” |
+| **Zmienia planszę albo zasady rundy** | – | Closing Walls, Portier z łódzkiej politechniki, „Gdzie są flagi?!”, Pyton znad Wisły, Kartony Hanki Mostowiak, „Panie Turek”, Płot Kargula i Pawlaka, Krzysztof Jarzyna, Parawaning, Krowa z Jeziora Nyskiego, Kot prezesa |
 
 ### Co się powtarza
 
@@ -175,6 +230,10 @@ Pomysły, które się dublują:
 - **„Jem zupę”** robiłoby to co Drzemka.
 - **„Nie ma takiego bicia!”** byłoby bliskie Dresikowi.
 - **„Hemoglobina, taka sytuacja”** to „Wiedz, że coś się dzieje”, ale tylko dla przeciwnika.
+- **Pyton znad Wisły**, **Krowa z Jeziora Nyskiego** i **Kot prezesa** to ten sam pomysł: chodząca przeszkoda.
+- **Parawaning** i **Portier z łódzkiej politechniki** to prawie ten sam pomysł: zamknięty kawałek planszy.
+- **Kopernik** byłby bliski Panu Elektrykowi: przeciwnicy na moment stają.
+- **Tusk** byłby bliski odrzuconemu No Draw, ale strefa działałaby tylko na Ciebie.
 
 ## Kalendarium
 
