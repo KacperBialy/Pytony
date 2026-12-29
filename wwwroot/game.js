@@ -445,11 +445,20 @@ function render() {
     : state.teamMode && !teamsReady ? "Pick teams so that at least two have players." : "";
 
   $("round").textContent = inLobby ? "Players" : `Round ${state.round}`;
-  $("goal-points").textContent = state.target;
+  $("goal-points").textContent = inLobby ? state.target : pointsToWin();
   const rows = scoreRows();
   $("scores").className = `${state.teamMode ? "teams" : ""} ${rows.length > 8 ? "many" : ""}`;
   $("scores").style.setProperty("--rows", Math.max(1, rows.length));
   $("scores").replaceChildren(...rows);
+}
+
+// The winner needs a lead of 2, so a close game moves the goal past the target.
+function pointsToWin() {
+  const scores = state.teamMode
+    ? state.teamScores.filter((_, team) => state.players.some(p => p.team === team))
+    : state.players.map(p => p.score);
+  const [, second = 0] = scores.sort((a, b) => b - a);
+  return Math.max(state.target, second + 2);
 }
 
 function scoreRows() {
@@ -467,9 +476,9 @@ function scoreRows() {
   if (!state.teamMode) return [...state.players].sort(byScore).map(playerRow);
 
   return TEAMS
-    .map((team, index) => ({ ...team, members: state.players.filter(p => p.team === index).sort(byScore) }))
+    .map((team, index) => ({ ...team, index, members: state.players.filter(p => p.team === index).sort(byScore) }))
     .filter(team => team.members.length > 0)
-    .map(team => ({ ...team, score: team.members.reduce((sum, p) => sum + p.score, 0) }))
+    .map(team => ({ ...team, score: state.teamScores[team.index] }))
     .sort(byScore)
     .flatMap(team => {
       const header = scoreRow(team.name, team.score, team.shades[0]);

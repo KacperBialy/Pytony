@@ -47,6 +47,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const int SpawnMargin = 120;
     private const int MaxPlayers = 16;
     private const int SkinCount = 22;
+    private const int WinningLead = 2;
     private static readonly string[] TeamNames = ["Red", "Blue", "Green", "Yellow"];
     private static readonly PowerUpKind[] PowerUpKinds = Enum.GetValues<PowerUpKind>();
     private static readonly Dictionary<PowerUpKind, int> EffectSeconds = new()
@@ -81,6 +82,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private Phase _phase = Phase.Lobby;
     private bool _teamMode;
     private int _teamCount = 2;
+    private readonly int[] _teamScores = new int[TeamNames.Length];
     private bool _powerUpsEnabled = true;
     private readonly List<PowerUp> _powerUps = [];
     private readonly List<Mop> _mops = [];
@@ -302,6 +304,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
             foreach (var player in _players)
                 player.Score = 0;
+            Array.Clear(_teamScores);
 
             _round = 0;
             StartRound();
@@ -818,6 +821,10 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         foreach (var survivor in _players.Where(p => p.Alive))
             survivor.Score += crashed.Count(p => Side(p) != Side(survivor));
 
+        // A team scores once per crashed opponent, no matter how many of its players are still alive.
+        foreach (var team in _players.Where(p => p.Alive).Select(p => p.Team).Distinct())
+            _teamScores[team] += crashed.Count(p => p.Team != team);
+
         var sidesLeft = _players.Where(p => p.Alive).GroupBy(Side).ToList();
         var onlyBotsLeft = !sidesLeft.Any(side => _players.Any(p => !p.IsBot && Side(p) == side.Key));
         if (sidesLeft.Count > (_sidesAtStart > 1 ? 1 : 0) && !onlyBotsLeft)
@@ -833,11 +840,11 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private void FinishRound()
     {
         var sides = _players.GroupBy(Side)
-            .Select(side => (Name: SideName(side.First()), Score: side.Sum(p => p.Score)))
+            .Select(side => (Name: SideName(side.First()), Score: _teamMode ? _teamScores[side.Key] : side.First().Score))
             .OrderByDescending(side => side.Score)
             .ToList();
 
-        if (sides[0].Score >= _target && (sides.Count == 1 || sides[0].Score > sides[1].Score))
+        if (sides[0].Score >= _target && (sides.Count == 1 || sides[0].Score - sides[1].Score >= WinningLead))
         {
             BackToLobby($"{sides[0].Name} wins the game!");
             SendState();
@@ -912,6 +919,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         phase = _phase.ToString(),
         teamMode = _teamMode,
         teamCount = _teamCount,
+        teamScores = _teamScores.ToArray(),
         target = _target,
         powerUps = _powerUpsEnabled,
         bots = _players.Count(p => p.IsBot),
