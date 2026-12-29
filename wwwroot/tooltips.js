@@ -68,7 +68,7 @@ for (const row of document.querySelectorAll("#legend li")) {
 function hoveredPowerUp(now) {
   if (!mouse) return null;
 
-  const row = mouse.target.closest?.("[data-kind]");
+  const row = mouse.target.closest?.("#legend li, #picker li");
   if (row) return { kind: Number(row.dataset.kind), box: row.getBoundingClientRect() };
 
   // A mouse left lying on the board must not cover it when a power-up appears under it.
