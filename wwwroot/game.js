@@ -65,6 +65,7 @@ const PICKUP_SOUNDS = {
   11: "truck",
   12: "cookieBanner",
   14: "blackout",
+  15: "ghostMan",
   16: "leftHandTraffic",
   [PIG_KIND]: "pig",
   [SNAP_KIND]: "snap",
