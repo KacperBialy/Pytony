@@ -37,7 +37,7 @@ The in-game names are in Polish, because that is half the fun.
 | 800+ (child benefit) | Three more power-ups appear |
 | Pacman | He eats a strip of the board |
 | Schengen | Walls stop existing, you come out on the other side |
-| Drzemka (nap) | You stop for a moment and nothing can hurt you |
+| Drzemka (nap) | You stop for 3 seconds and can't crash until 2 seconds after you wake up |
 | Dresik (tracksuit) | You go faster and shoulder through the first line |
 | Babcia (granny) | You go slowly and push lines aside with your trolley |
 | Baba z Radomia (lady from Radom) | All your team's lines disappear |

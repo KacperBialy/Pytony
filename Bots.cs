@@ -280,11 +280,13 @@ public partial class Game
         Has(bot, PowerUpKind.Nokia),
         _botLevel == BotLevel.Hard ? TicksLeft(bot, PowerUpKind.Beer) : 0,
         Math.Max(
-            TicksLeft(bot, PowerUpKind.Teleport),
+            Math.Max(TicksLeft(bot, PowerUpKind.Teleport), TicksLeft(bot, PowerUpKind.Nap)),
             Math.Max(TicksLeft(bot, PowerUpKind.Schengen), TicksLeft(bot, PowerUpKind.Kebab))),
         Math.Max(
-            Math.Max(TicksLeft(bot, PowerUpKind.Teleport), TicksLeft(bot, PowerUpKind.Kebab)),
-            Math.Max(TicksLeft(bot, PowerUpKind.Pendolino), TicksLeft(bot, PowerUpKind.Granny))));
+            Math.Max(TicksLeft(bot, PowerUpKind.Teleport), TicksLeft(bot, PowerUpKind.Nap)),
+            Math.Max(
+                TicksLeft(bot, PowerUpKind.Kebab),
+                Math.Max(TicksLeft(bot, PowerUpKind.Pendolino), TicksLeft(bot, PowerUpKind.Granny)))));
 
     // Moves one tick ahead, and returns false when that ends in a crash.
     private bool TryStep(Player bot, BotMove move, Course[] courses, int turn, int tick, ref double x, ref double y, ref double angle)
@@ -428,7 +430,7 @@ public partial class Game
         return false;
     }
 
-    private static double Chase(double x, double y, int sight, Player victim, int flank)
+    private double Chase(double x, double y, int sight, Player victim, int flank)
     {
         var ambush = Ahead(victim, SpeedOf(victim) / TicksPerSecond * sight / 2 + AmbushLead);
         var (sin, cos) = Math.SinCos(victim.Angle);
@@ -511,7 +513,7 @@ public partial class Game
         return false;
     }
 
-    private static Course CourseOf(Player player) => new(
+    private Course CourseOf(Player player) => new(
         player.X,
         player.Y,
         Math.Cos(player.Angle),

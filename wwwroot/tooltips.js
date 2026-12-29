@@ -7,7 +7,7 @@ const EFFECTS = [
   { effect: "Na planszy pojawiają się trzy nowe power-upy." },
   { effect: "Pacman przejeżdża przez całą szerokość planszy i zjada linie na tej wysokości." },
   { effect: "Ściany nie zabijają: wyjeżdżasz po drugiej stronie planszy.", seconds: 8 },
-  { effect: "Stoisz w miejscu i nic nie może Cię zabić.", seconds: 3 },
+  { effect: "Stoisz w miejscu przez 3 s, potem jedziesz dalej. Przez cały czas jesteś nieśmiertelny.", seconds: 5 },
   { effect: "Jedziesz szybciej i przebijasz pierwszą linię, w którą wjedziesz.", seconds: 5 },
   { effect: "Jedziesz o połowę wolniej i rozpychasz linie na boki.", seconds: 6 },
   { effect: "Buja nimi na boki, trudno jechać prosto.", seconds: 6 },

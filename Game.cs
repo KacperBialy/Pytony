@@ -28,6 +28,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const double Speed = 95;
     private const double SickLeaveSpeedFactor = 0.6;
     private const double GrannySpeedFactor = 0.5;
+    private const int NapProtectionTicks = 2 * TicksPerSecond;
     private const double PendolinoSpeedFactor = 1.6;
     private const double TracksuitSpeedFactor = 1.4;
     private const double TurnStep = 2.3 / TicksPerSecond;
@@ -58,7 +59,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.Pendolino] = 3,
         [PowerUpKind.SickLeave] = 5,
         [PowerUpKind.Schengen] = 8,
-        [PowerUpKind.Nap] = 3,
+        [PowerUpKind.Nap] = 5,
         [PowerUpKind.Tracksuit] = 5,
         [PowerUpKind.Granny] = 6,
         [PowerUpKind.Beer] = 6,
@@ -485,10 +486,10 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         var crashed = alive.Where(HasCrashed).ToList();
 
         foreach (var player in alive.Where(p =>
-            Has(p, PowerUpKind.Kebab) || (Has(p, PowerUpKind.Nap) && !LeavesTrail(p))))
+            Has(p, PowerUpKind.Kebab) || (IsAsleep(p) && !LeavesTrail(p))))
             Ram(player);
 
-        foreach (var player in alive.Where(p => Has(p, PowerUpKind.Granny) && !Has(p, PowerUpKind.Nap)))
+        foreach (var player in alive.Where(p => Has(p, PowerUpKind.Granny) && !IsAsleep(p)))
             PushTrailsAside(player);
 
         MoveMops();
@@ -511,7 +512,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
     private double AngleChange(Player player)
     {
-        if (Has(player, PowerUpKind.Nap) || Has(player, PowerUpKind.CookieBanner))
+        if (IsAsleep(player) || Has(player, PowerUpKind.CookieBanner))
         {
             player.PressedTurn = 0;
             return 0;
@@ -541,8 +542,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     }
 
     private bool HasCrashed(Player player) =>
-        !Has(player, PowerUpKind.Nap)
-        && ((!IgnoresWalls(player) && HitsWall(player)) || (!IgnoresTrails(player) && HitsTrail(player)));
+        (!IgnoresWalls(player) && HitsWall(player)) || (!IgnoresTrails(player) && HitsTrail(player));
 
     private static bool HitsWall(Player player)
     {
@@ -557,15 +557,19 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _owner[cell] != 0 && (_owner[cell] != player.Id || _travelled[player.Id] - _stampedAt[cell] > OwnTrailGrace);
 
     private static bool IgnoresWalls(Player player) =>
-        Has(player, PowerUpKind.Schengen) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Teleport);
+        Has(player, PowerUpKind.Schengen) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Teleport)
+        || Has(player, PowerUpKind.Nap);
 
     private static bool IgnoresTrails(Player player) =>
         Has(player, PowerUpKind.Pendolino) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Granny)
-        || Has(player, PowerUpKind.Teleport);
+        || Has(player, PowerUpKind.Teleport) || Has(player, PowerUpKind.Nap);
 
     private static bool Has(Player player, PowerUpKind kind) => player.Effects.ContainsKey(kind);
 
     private static int LevelOf(Player player, PowerUpKind kind) => player.Effects.GetValueOrDefault(kind).Level;
+
+    private bool IsAsleep(Player player) =>
+        player.Effects.TryGetValue(PowerUpKind.Nap, out var nap) && nap.ExpiresAt - _tick > NapProtectionTicks;
 
     private static bool LeavesTrail(Player player) =>
         player.Drawing && !Has(player, PowerUpKind.Pendolino) && !Has(player, PowerUpKind.GhostMan);
@@ -585,9 +589,9 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     // Every level after the first adds half as much speed, so that a stack can still be steered.
     private static double SpedUp(double factor, int level) => level == 0 ? 1 : 1 + (factor - 1) * (level + 1) / 2;
 
-    private static double SpeedOf(Player player) =>
+    private double SpeedOf(Player player) =>
         Speed
-        * (Has(player, PowerUpKind.Nap) ? 0 : 1)
+        * (IsAsleep(player) ? 0 : 1)
         * Slowed(SickLeaveSpeedFactor, LevelOf(player, PowerUpKind.SickLeave))
         * (Has(player, PowerUpKind.Granny) ? GrannySpeedFactor : 1)
         * SpedUp(PendolinoSpeedFactor, LevelOf(player, PowerUpKind.Pendolino))
@@ -601,7 +605,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             {
                 PowerUpKind.Pendolino or PowerUpKind.Granny => HitsTrail(player),
                 PowerUpKind.Schengen => HitsWall(player),
-                PowerUpKind.Kebab or PowerUpKind.Teleport => HitsTrail(player) || HitsWall(player),
+                PowerUpKind.Kebab or PowerUpKind.Teleport or PowerUpKind.Nap => HitsTrail(player) || HitsWall(player),
                 _ => false
             };
 

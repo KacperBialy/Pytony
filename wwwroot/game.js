@@ -30,7 +30,7 @@ const POWER_UPS = [
   { label: "800+", text: "Trzy nowe power-upy na planszy!", glyph: "800+", size: 11.5 },
   { label: "Pacman", text: "Waka waka! Pacman zjada pas planszy!", fill: "M10 12 18.2 6.3a10 10 0 1 0 0 11.4zM15.8 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM20.4 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0z" },
   { label: "Schengen", text: "Granice otwarte, ściany nie istnieją!", fill: stars },
-  { label: "Drzemka", text: "Śpisz i nic Cię nie rusza!", glyph: "Zzz", size: 13 },
+  { label: "Drzemka", text: "Śpisz i nic Cię nie rusza, nawet 2 sekundy po pobudce!", glyph: "Zzz", size: 13 },
   { label: "Dresik", text: "Szybki jesteś! Pierwszą linię bierzesz z bara!", stronger: "jeszcze szybciej i kolejna linia z bara", fill: "M1.5 20 6.5 4h4L5.5 20zM8 20 13 4h4L12 20zM14.5 20 19.5 4h4L18.5 20z" },
   { label: "Babcia", text: "Z wózkiem, powoli, wszystko na boki!", fill: "M5 6h18l-2.6 9.5H8zM7.5 20.3a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM16 20.3a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM10 8.3v4.8h1.7V8.3zM13.6 8.3v4.8h1.7V8.3zM17.2 8.3v4.8h1.7V8.3z", line: "M.5 2.5h3.8L7.5 16", width: 2.4 },
   { label: "Piwo", text: "Lekko Cię buja...", stronger: "buja jeszcze mocniej", fill: "M4 8.2h12.5v14.3H4zM6.4 11v8.7h2V11zM11.6 11v8.7h2V11zM17.5 10h2.8a2.7 2.7 0 0 1 2.7 2.7v4.6a2.7 2.7 0 0 1-2.7 2.7h-2.8v-2.6h2.7v-4.8h-2.7zM2.8 5.2a3 3 0 0 1 4-2.8a4 4 0 0 1 6.8 0a3 3 0 0 1 4 2.8a2 2 0 0 1-1.4 1.9H4.2a2 2 0 0 1-1.4-1.9z" },
@@ -257,7 +257,7 @@ function moveTo(id, x, y, drawing, angle, radius = RADIUS, speed = SPEED, effect
     next.travelled = previous.travelled + Math.hypot(next.x - previous.x, next.y - previous.y);
   }
   if (previous && !drawing && effects & KEBAB) eraseTrail(previous, next, radius);
-  if (effects & NAP && !drawing) eraseDot(next.x, next.y, radius);
+  if (effects & NAP && speed === 0 && !drawing) eraseDot(next.x, next.y, radius);
   if (previous && effects & PENDOLINO) next.tail = [...previous.tail, previous].slice(-TAIL_LENGTH).map(point => ({ ...point, tail: [] }));
   if (previous && drawing) paintTrail(trails, trailTexture(id, effects), previous, next, radius, next.travelled, true);
   positions.set(id, next);
@@ -591,7 +591,7 @@ function drawHeads(now) {
       });
     }
 
-    if (player.alive && effects & NAP && !lightMode) drawZzz(headX, headY, now);
+    if (player.alive && effects & NAP && speed === 0 && !lightMode) drawZzz(headX, headY, now);
     if (player.id === myId && player.alive && effects & BLACKOUT) myDarkHead = { x: headX, y: headY, radius: darknessRadius(position) };
 
     if (counting) {
