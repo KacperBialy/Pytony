@@ -21,7 +21,7 @@ const EFFECTS = [
   { effect: "Robią się grubi i trudniej im się przecisnąć.", seconds: 6 },
   { effect: "Losowa połowa żywych graczy ginie razem ze swoimi liniami. Ty też możesz." },
   { effect: "Znikają wszystkie Twoje linie, a w drużynach także linie drużyny." },
-  { effect: "Wszyscy żywi gracze losowo zamieniają się miejscami." },
+  { effect: "Wszyscy żywi gracze losowo zamieniają się miejscami i są nieśmiertelni.", seconds: 2 },
   { effect: "Captcha zasłania im część planszy, dopóki jej nie rozwiążą.", seconds: 10, atMost: true },
   { effect: "Nie mogą zbierać power-upów.", seconds: 5 },
 ];

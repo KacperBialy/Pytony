@@ -68,6 +68,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.LeftHandTraffic] = 4,
         [PowerUpKind.Drill] = 5,
         [PowerUpKind.Pig] = 6,
+        [PowerUpKind.Relocation] = 2,
         [PowerUpKind.Captcha] = 10,
         [PowerUpKind.DogInTheManger] = 5
     };
@@ -527,10 +528,11 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _owner[cell] != 0 && (_owner[cell] != player.Id || _tick - _stampedAt[cell] > OwnTrailGraceTicks);
 
     private static bool IgnoresWalls(Player player) =>
-        Has(player, PowerUpKind.Schengen) || Has(player, PowerUpKind.Kebab);
+        Has(player, PowerUpKind.Schengen) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Relocation);
 
     private static bool IgnoresTrails(Player player) =>
-        Has(player, PowerUpKind.Pendolino) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Granny);
+        Has(player, PowerUpKind.Pendolino) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Granny)
+        || Has(player, PowerUpKind.Relocation);
 
     private static bool Has(Player player, PowerUpKind kind) => player.Effects.ContainsKey(kind);
 
@@ -555,7 +557,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             {
                 PowerUpKind.Pendolino or PowerUpKind.Granny => HitsTrail(player),
                 PowerUpKind.Schengen => HitsWall(player),
-                PowerUpKind.Kebab => HitsTrail(player) || HitsWall(player),
+                PowerUpKind.Kebab or PowerUpKind.Relocation => HitsTrail(player) || HitsWall(player),
                 _ => false
             };
 
@@ -743,6 +745,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             var player = alive[i];
             (player.X, player.Y, player.Angle) = places[(i + 1) % places.Length];
             player.Wrapped = true;
+            player.Effects[PowerUpKind.Relocation] = _tick + EffectSeconds[PowerUpKind.Relocation] * TicksPerSecond;
             MakeHole((player.X, player.Y), LandingHoleRadius);
         }
     }

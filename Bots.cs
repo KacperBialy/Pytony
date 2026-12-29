@@ -278,9 +278,11 @@ public partial class Game
         TurnStep * (Has(bot, PowerUpKind.Truck) ? TruckTurnFactor : 1),
         Has(bot, PowerUpKind.Nokia),
         _botLevel == BotLevel.Hard ? TicksLeft(bot, PowerUpKind.Beer) : 0,
-        Math.Max(TicksLeft(bot, PowerUpKind.Schengen), TicksLeft(bot, PowerUpKind.Kebab)),
         Math.Max(
-            TicksLeft(bot, PowerUpKind.Kebab),
+            TicksLeft(bot, PowerUpKind.Relocation),
+            Math.Max(TicksLeft(bot, PowerUpKind.Schengen), TicksLeft(bot, PowerUpKind.Kebab))),
+        Math.Max(
+            Math.Max(TicksLeft(bot, PowerUpKind.Relocation), TicksLeft(bot, PowerUpKind.Kebab)),
             Math.Max(TicksLeft(bot, PowerUpKind.Pendolino), TicksLeft(bot, PowerUpKind.Granny))));
 
     // Moves one tick ahead, and returns false when that ends in a crash.
