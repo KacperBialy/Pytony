@@ -34,8 +34,6 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const double GapClearance = 16;
     private const int MinLineLength = 140;
     private const int MaxLineLength = 330;
-    private const int MinHoleyLineLength = 25;
-    private const int MaxHoleyLineLength = 60;
     private const int BonusPowerUps = 3;
     private const int OwnTrailGraceTicks = 20;
     private const int PowerUpRadius = 20;
@@ -65,7 +63,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.CookieBanner] = 6,
         [PowerUpKind.Nokia] = 5,
         [PowerUpKind.Blackout] = 5,
-        [PowerUpKind.PolishRoads] = 6,
+        [PowerUpKind.GhostMan] = 6,
         [PowerUpKind.LeftHandTraffic] = 4,
         [PowerUpKind.Drill] = 5,
         [PowerUpKind.Pig] = 6,
@@ -440,7 +438,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             {
                 player.Drawing = !player.Drawing;
                 player.DistanceToGapChange = player.Drawing
-                    ? NextLineLength(player)
+                    ? Random.Shared.Next(MinLineLength, MaxLineLength)
                     : GapClearance + (Has(player, PowerUpKind.Kebab) ? ThickRadius : 2 * RadiusOf(player));
             }
         }
@@ -477,11 +475,6 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         if (crashed.Count > 0)
             SendState();
     }
-
-    private static int NextLineLength(Player player) =>
-        Has(player, PowerUpKind.PolishRoads)
-            ? Random.Shared.Next(MinHoleyLineLength, MaxHoleyLineLength)
-            : Random.Shared.Next(MinLineLength, MaxLineLength);
 
     private double AngleChange(Player player)
     {
@@ -539,7 +532,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
     private static bool Has(Player player, PowerUpKind kind) => player.Effects.ContainsKey(kind);
 
-    private static bool LeavesTrail(Player player) => player.Drawing && !Has(player, PowerUpKind.Pendolino);
+    private static bool LeavesTrail(Player player) =>
+        player.Drawing && !Has(player, PowerUpKind.Pendolino) && !Has(player, PowerUpKind.GhostMan);
 
     private static double RadiusOf(Player player) =>
         Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Pig) ? ThickRadius : Radius;
@@ -642,8 +636,6 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             player.Effects[powerUp.Kind] = _tick + EffectSeconds[powerUp.Kind] * TicksPerSecond;
             player.PressedTurn = 0;
             player.ShoulderReady |= powerUp.Kind == PowerUpKind.Tracksuit;
-            if (powerUp.Kind == PowerUpKind.PolishRoads && player.Drawing)
-                player.DistanceToGapChange = Math.Min(player.DistanceToGapChange, MaxHoleyLineLength);
         }
     }
 
