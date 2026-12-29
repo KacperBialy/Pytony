@@ -36,6 +36,8 @@ public enum PowerUpKind
     Resurrection
 }
 
+public enum PowerUpFrequency { Rare, Normal, Often, Crazy }
+
 public class Mop(int y)
 {
     public int X { get; set; }

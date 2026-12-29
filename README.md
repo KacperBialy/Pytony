@@ -18,7 +18,7 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 
 Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams, each skin gets an edge in the team colour. A ring marks your own snake at the start of a round and after everyone swaps places.
 
-The first player in the lobby is the host. The host picks the mode, the target score and whether power-ups are on, and starts the game.
+The first player in the lobby is the host. The host picks the mode, the target score and the power-ups, and starts the game.
 
 Short on players? The host can add bots in the lobby and set their level: easy, normal or hard. They go after power-ups, cut opponents off and work together in teams. A round ends as soon as only bots are left in it.
 
@@ -76,6 +76,13 @@ The in-game names are in Polish, because that is half the fun.
 | Uciekać! (run!) | Everyone goes faster |
 
 Wskrzeszenie only shows up in team games while someone has a dead teammate, and only a player with a dead teammate can pick it up.
+
+**Choosing power-ups**
+
+In the lobby, the host can turn power-ups off, set how often they appear and tick which ones can appear. Everyone in the lobby can see the choice. Out of the box all of them are on.
+
+- **How often:** a new one every 4–10 seconds (Rare), 2–5 (Normal), 1–2.5 (Often) or about one per second (Crazy). Often and Crazy also fit more of them on the board.
+- 800+ only adds power-ups that are ticked, and Coś się dzieje only picks effects that are ticked. If none of the ticked ones has a timed effect, it picks from all of them.
 
 **Stacking**
 

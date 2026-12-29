@@ -94,6 +94,14 @@
           <span>Power-ups</span>
           <input id="power-ups" type="checkbox">
         </label>
+        <div class="row" id="picker-row">
+          <span>Which ones</span>
+          <button id="picker-open"></button>
+        </div>
+        <div class="row" id="frequency-row">
+          <span>How often</span>
+          <div class="switch" id="frequency"></div>
+        </div>
         <label class="row">
           <span>Points to win</span>
           <input id="target" type="number" min="1" max="500">
@@ -104,6 +112,18 @@
         </div>
         <button id="start" class="primary">Start</button>
         <p id="lobby-hint"></p>
+      </div>
+      <div id="picker" class="panel" hidden>
+        <div class="row">
+          <h1>Power-ups</h1>
+          <b id="picker-count"></b>
+        </div>
+        <div class="row" id="picker-all">
+          <button id="picker-select">Select all</button>
+          <button id="picker-clear">Deselect all</button>
+        </div>
+        <div id="picker-groups"></div>
+        <button id="picker-done" class="primary">Done</button>
       </div>
       <div id="cookies" hidden>
         <b>🍪 Szanujemy Twoją prywatność</b>
