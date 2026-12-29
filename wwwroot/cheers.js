@@ -158,12 +158,8 @@ const pickCheer = (() => {
   const sideOf = (state, player) => state.teamMode ? player.team : player.id;
 
   function sideScores(state) {
-    const scores = new Map();
-    for (const player of state.players) {
-      const side = sideOf(state, player);
-      scores.set(side, (scores.get(side) ?? 0) + player.score);
-    }
-    return scores;
+    return new Map(state.players.map(player =>
+      [sideOf(state, player), state.teamMode ? state.teamScores[player.team] : player.score]));
   }
 
   function gameResult(final, myId) {

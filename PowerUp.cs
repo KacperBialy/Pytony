@@ -16,13 +16,13 @@ public enum PowerUpKind
     CookieBanner,
     Nokia,
     Blackout,
-    PolishRoads,
+    GhostMan,
     LeftHandTraffic,
     Drill,
     Pig,
     Snap,
     RadomLady,
-    Relocation,
+    Teleport,
     Captcha,
     DogInTheManger
 }

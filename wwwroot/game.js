@@ -37,13 +37,13 @@ const POWER_UPS = [
   { label: "RODO", text: "Szanujemy Twoją prywatność!", fill: "M12 1.5a10.5 10.5 0 1 0 10.5 10.5a4 4 0 0 1-4.6-3.6A4.5 4.5 0 0 1 12 1.5zM6 9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM7 16a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM13.5 15.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0z" },
   { label: "Nokia 3310", text: "Skręcasz tylko o 90 stopni!", fill: "M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM7.4 4v7h9.2V4zM7.4 13.3h2.3v2.1H7.4zM10.85 13.3h2.3v2.1h-2.3zM14.3 13.3h2.3v2.1h-2.3zM7.4 17.3h2.3v2.1H7.4zM10.85 17.3h2.3v2.1h-2.3zM14.3 17.3h2.3v2.1h-2.3z" },
   { label: "Blackout", text: "Ciemność! Widzisz tylko okolicę!", fill: "M8.5 10.5h7v12h-7zM12 1c2.6 3 3.3 4.5 3.3 5.7a3.3 3.3 0 0 1-6.6 0C8.7 5.5 9.4 4 12 1z" },
-  { label: "Polskie drogi", text: "Twoja linia ma dziury, inni mogą przez nią przejechać!", fill: "M7.5 1h9L23 23H1zM10.9 2.8h2.2v3.4h-2.2zM6.8 11.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM12.8 14a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0zM5.5 19a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z" },
+  { label: "Człowiek widmo", text: "Nie zostawiasz za sobą żadnej linii!", fill: "M3.5 22.5V10.5a8.5 8.5 0 0 1 17 0v12l-2.8-2.7-2.9 2.7-2.8-2.7-2.8 2.7-2.9-2.7zM7 10.5a1.9 2.3 0 1 0 3.8 0a1.9 2.3 0 1 0-3.8 0zM13.2 10.5a1.9 2.3 0 1 0 3.8 0a1.9 2.3 0 1 0-3.8 0z" },
   { label: "Anglik", text: "Ruch jak w Anglii! Lewo to prawo, prawo to lewo!", fill: "M1 8l7-6.5V6h14v4H8v4.5zM23 16l-7 6.5V18H2v-4h14V9.5z" },
   { label: "Wiertarka", text: "Niedziela, 7 rano, a sąsiad wierci!", fill: "M1 4h13.5v8.5H11L12 22H5.5L4.5 12.5H1zM15.5 5.7h3v5h-3zM19 7.3h4.5v1.8H19z" },
   { label: "Paśnik", text: "Tuczysz się! Gruba linia, ciasne przejścia!", fill: "M3 13.5a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM3 2 9.3 3.2 3.2 8.6zM21 2 14.7 3.2 20.8 8.6zM7.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM14.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM7.8 16.2a4.2 3 0 1 0 8.4 0a4.2 3 0 1 0-8.4 0zM9.4 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0zM12.6 16.2a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0z" },
   { label: "Snap Thanosa", text: "Losowa połowa graczy rozsypuje się w pył!", fill: "M11 3.5V20.5A8.5 8.5 0 0 1 11 3.5zM12 4h3.4v3.4H12zM12 8.6h3.4V12H12zM12 13.2h3.4v3.4H12zM12 17.8h2.6v2.6H12zM16.6 6h2.6v2.6h-2.6zM16.8 11h2.6v2.6h-2.6zM16.4 15.8h2.4v2.4h-2.4zM20.4 3h2v2h-2zM21 8.4h1.8v1.8H21zM20.6 14.2h1.8V16h-1.8z" },
   { label: "Baba z Radomia", text: "Chytra baba wyniosła wszystkie szlaczki drużyny!", fill: "M3 9h18l-1.6 13.5H4.6z", line: "M7.5 10V6.5a4.5 4.5 0 0 1 9 0V10", width: 2.2 },
-  { label: "Przeprowadzka", text: "Wszyscy zamieniają się miejscami i przez 2 sekundy są nieśmiertelni!", fill: "M12 1.5 1 11.5h3.5V22h5.3v-6.5h4.4V22h5.3V11.5H23z" },
+  { label: "Teleportacja", text: "Za 3 sekundy wszyscy zamieniają się miejscami!", startText: "Przez 2 sekundy nic Cię nie zabije!", fill: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM6.6 12a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0-10.8 0zM10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0z", line: "M12 4H18.5M17.7 6.3 22.3 10.9M20 12V18.5M17.7 17.7 13.1 22.3M12 20H5.5M6.3 17.7 1.7 13.1M4 12V5.5M6.3 6.3 10.9 1.7", width: 1.6 },
   { label: "Captcha", text: "Udowodnij, że nie jesteś wężem!", line: "M20 12v8.5H3.5V4H15M8 11l4 4.5L22 4", width: 2.8 },
   { label: "Pies ogrodnika", text: "Sam nie zje i Tobie power-upa nie da!", fill: "M5.6 3.5C2 3 .6 6.5.8 11c.1 3.2 1 5.5 2.5 5.5s2-2.5 2-5.5zM18.4 3.5C22 3 23.4 6.5 23.2 11c-.1 3.2-1 5.5-2.5 5.5s-2-2.5-2-5.5zM7.2 3h9.6c.8 3 1.1 6.5 1.1 10 0 5.5-2.2 9.5-5.9 9.5S6.1 18.5 6.1 13c0-3.5.3-7 1.1-10zM8 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM13.2 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM9.4 15.5a2.6 1.8 0 1 0 5.2 0a2.6 1.8 0 1 0-5.2 0z" },
 ];
@@ -51,7 +51,7 @@ const CHILD_BENEFIT_KIND = 3;
 const PIG_KIND = 17;
 const SNAP_KIND = 18;
 const RADOM_LADY_KIND = 19;
-const RELOCATION_KIND = 20;
+const TELEPORT_KIND = 20;
 const DOG_KIND = 22;
 const PICKUP_SOUNDS = {
   0: "kebab",
@@ -63,16 +63,15 @@ const PICKUP_SOUNDS = {
   10: "truck",
   11: "cookieBanner",
   13: "blackout",
-  14: "polishRoads",
+  14: "ghostMan",
   15: "leftHandTraffic",
   [PIG_KIND]: "pig",
   [SNAP_KIND]: "snap",
   [RADOM_LADY_KIND]: "radomLady",
-  [RELOCATION_KIND]: "relocation",
   21: "captcha",
   [DOG_KIND]: "dogInTheManger",
 };
-const categoryOf = kind => [SNAP_KIND, RELOCATION_KIND].includes(kind) ? "neutral" : kind < 9 || kind === RADOM_LADY_KIND ? "good" : "bad";
+const categoryOf = kind => [SNAP_KIND, TELEPORT_KIND].includes(kind) ? "neutral" : kind < 9 || kind === RADOM_LADY_KIND ? "good" : "bad";
 const SHAPES = {
   good: "M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z",
   bad: "M-8.3-20H8.3L20-8.3V8.3L8.3 20H-8.3L-20 8.3V-8.3z",
@@ -94,6 +93,7 @@ const NOKIA = 1 << 12;
 const BLACKOUT = 1 << 13;
 const DRILL = 1 << 16;
 const CAPTCHA = 1 << 21;
+const TELEPORT_DELAY_MS = 3000;
 const CAPTCHA_KINDS = [0, 1, 9, 10, 12, 16];
 const MOP_HEIGHT = 100;
 const MOP_STEP = 8;
@@ -130,6 +130,7 @@ let mops = [];
 let cheerTimer = 0;
 let lastCountdown = 0;
 let ringUntil = 0;
+let teleportMs = 0;
 const positions = new Map();
 const dusted = new Set();
 
@@ -162,6 +163,8 @@ connection.on("round", ({ start, history }) => {
   positions.clear();
   dusted.clear();
   dust.clear();
+  portals.clear();
+  teleportMs = 0;
   mops = [];
   for (const move of start) moveTo(...move);
   for (const tick of history) applyTick(tick);
@@ -169,26 +172,41 @@ connection.on("round", ({ start, history }) => {
 
 connection.on("powerUps", next => playback.addEvent(() => {
   const taken = powerUps.find(({ id }) => !next.some(powerUp => powerUp.id === id));
-  if (taken && state?.phase === "Playing") playSound(PICKUP_SOUNDS[taken.kind] ?? (categoryOf(taken.kind) === "good" ? "goodPowerUp" : "badPowerUp"));
-  if ([SNAP_KIND, RADOM_LADY_KIND, RELOCATION_KIND].includes(taken?.kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
+  if (taken && state?.phase === "Playing") playPickup(taken.kind);
+  if ([SNAP_KIND, RADOM_LADY_KIND, TELEPORT_KIND].includes(taken?.kind) && ["Playing", "RoundEnd"].includes(state?.phase)) {
     const { label, text } = POWER_UPS[taken.kind];
     showCheer(`${label}! ${text}`);
   }
-  if (taken?.kind === RELOCATION_KIND && state?.phase === "Playing") ringUntil = performance.now() + RING_MS;
   powerUps = next;
 }));
+
+// Teleportacja beeps through its countdown and gets its own sound once everyone jumps.
+function playPickup(kind) {
+  if (kind === TELEPORT_KIND) return;
+  playSound(PICKUP_SOUNDS[kind] ?? (categoryOf(kind) === "good" ? "goodPowerUp" : "badPowerUp"));
+}
 
 connection.on("tick", tick => {
   if (!state) return;
   playback.addTick(performance.now(), shownAt => {
     lastTickAt = shownAt;
     const before = positions.get(myId)?.effects ?? 0;
+    const secondsBefore = teleportSeconds();
     applyTick(tick, shownAt);
+    if (teleportSeconds() && teleportSeconds() !== secondsBefore) playSound("countdown");
+    if (tick.portals?.length > 0) {
+      playSound("teleport");
+      ringUntil = shownAt + RING_MS;
+    }
     announceEffects(before, positions.get(myId)?.effects ?? 0);
   });
 });
 
-function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims }, shownAt) {
+const teleportSeconds = () => Math.ceil(teleportMs / 1000);
+
+function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims, teleportMs: msToTeleport = 0, portals: opened = [] }, shownAt) {
+  teleportMs = msToTeleport;
+  if (shownAt) portals.open(opened.map(place => place.map(tenths => tenths / 10)), shownAt);
   if (victims.length > 0 && shownAt) turnToDust(moves.filter(([id]) => victims.includes(id)), wiped, shownAt);
   for (const id of victims) dusted.add(id);
   for (const [x, y, length] of wiped) trails.clearRect(x - WIPE_MARGIN, y - WIPE_MARGIN, length + WIPE_MARGIN * 2, 1 + WIPE_MARGIN * 2);
@@ -253,7 +271,7 @@ function eraseTrail(from, to, radius) {
 
 function announceEffects(before, after) {
   const started = POWER_UPS.find((_, kind) => after & ~before & 1 << kind);
-  if (started) showCheer(`${started.label}! ${started.text}`);
+  if (started) showCheer(`${started.label}! ${started.startText ?? started.text}`);
   if (after & ~before & COOKIES) {
     $("cookies-text").textContent = COOKIES_TEXT;
     placeRandomly($("cookies"));
@@ -443,11 +461,20 @@ function render() {
     : state.teamMode && !teamsReady ? "Pick teams so that at least two have players." : "";
 
   $("round").textContent = inLobby ? "Players" : `Round ${state.round}`;
-  $("goal-points").textContent = state.target;
+  $("goal-points").textContent = inLobby ? state.target : pointsToWin();
   const rows = scoreRows();
   $("scores").className = `${state.teamMode ? "teams" : ""} ${rows.length > 8 ? "many" : ""}`;
   $("scores").style.setProperty("--rows", Math.max(1, rows.length));
   $("scores").replaceChildren(...rows);
+}
+
+// The winner needs a lead of 2, so a close game moves the goal past the target.
+function pointsToWin() {
+  const scores = state.teamMode
+    ? state.teamScores.filter((_, team) => state.players.some(p => p.team === team))
+    : state.players.map(p => p.score);
+  const [, second = 0] = scores.sort((a, b) => b - a);
+  return Math.max(state.target, second + 2);
 }
 
 function scoreRows() {
@@ -465,9 +492,9 @@ function scoreRows() {
   if (!state.teamMode) return [...state.players].sort(byScore).map(playerRow);
 
   return TEAMS
-    .map((team, index) => ({ ...team, members: state.players.filter(p => p.team === index).sort(byScore) }))
+    .map((team, index) => ({ ...team, index, members: state.players.filter(p => p.team === index).sort(byScore) }))
     .filter(team => team.members.length > 0)
-    .map(team => ({ ...team, score: team.members.reduce((sum, p) => sum + p.score, 0) }))
+    .map(team => ({ ...team, score: state.teamScores[team.index] }))
     .sort(byScore)
     .flatMap(team => {
       const header = scoreRow(team.name, team.score, team.shades[0]);
@@ -513,6 +540,9 @@ function drawHeads(now) {
   for (const powerUp of powerUps) drawPowerUp(powerUp);
   if (state.phase === "Playing" && mops.length > 0) drawPacmen(now);
 
+  portals.draw(heads, trails.canvas, now, lightMode);
+  const teleporting = state.phase === "Playing" && teleportMs > 0;
+
   let myDarkHead = null;
   const secondsAhead = state.phase === "Playing" ? Math.min(now - lastTickAt, 50) / 1000 : 0;
   for (const player of state.players) {
@@ -528,6 +558,7 @@ function drawHeads(now) {
     if (drawing && lead > 0) {
       paintTrail(heads, trailTexture(player.id, effects), position, { x: headX, y: headY }, radius, travelled + lead);
     }
+    if (teleporting && player.alive) portals.drawOpening(heads, headX, headY, 1 - teleportMs / TELEPORT_DELAY_MS, now, lightMode);
     drawHead(heads, headColors(player.id), headX, headY, angle, radius + 1);
     if (player.id === myId && player.alive && (counting || now < ringUntil)) drawMyRing(headX, headY, radius + 7, now);
     heads.strokeStyle = heads.fillStyle = colorOf(player.id);
@@ -553,6 +584,19 @@ function drawHeads(now) {
 
   dust.draw(heads, now);
   if (myDarkHead) drawDarkness(myDarkHead);
+  if (teleporting) drawTeleportCountdown();
+}
+
+function drawTeleportCountdown() {
+  const sinceSecond = 1 - (teleportMs / 1000 % 1 || 1);
+  heads.save();
+  heads.fillStyle = "#ffb347";
+  heads.globalAlpha = .55 - sinceSecond * .25;
+  heads.font = "800 22px system-ui";
+  heads.fillText("TELEPORTACJA ZA", 600, 320);
+  heads.font = `900 ${150 - sinceSecond * 30}px system-ui`;
+  heads.fillText(teleportSeconds(), 600, 450);
+  heads.restore();
 }
 
 function drawDarkness({ x, y }) {

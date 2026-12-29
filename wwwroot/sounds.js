@@ -142,10 +142,11 @@
       playClip("cookieBanner", { length: 1.25, volume: 1.4, release: 0.05 });
     },
     blackout() {
-      playClip("blackout", { length: 2.45, volume: 0.91, release: 0.05 });
+      playClip("blackout", { length: 0.55, volume: 1, release: 0.05 });
     },
-    polishRoads() {
-      playClip("polishRoads", { length: 2.40, volume: 0.67, release: 0.05 });
+    ghostMan() {
+      if (clips.ghostMan) playClip("ghostMan", { length: 3.22, volume: 1, release: 0.05 });
+      else sounds.badPowerUp();
     },
     leftHandTraffic() {
       playClip("leftHandTraffic", { length: 1.60, volume: 0.85, release: 0.05 });
@@ -170,8 +171,8 @@
     childBenefit() {
       playClip("money", { length: 1.6, volume: 0.5, release: 0.1 });
     },
-    relocation() {
-      playClip("faaaa", { length: 2.2, volume: 0.43, release: 0.2 });
+    teleport() {
+      playClip("teleport", { length: 2.8, volume: 1, release: 0.2 });
     },
     roundEnd() {
       playClip("polsat", { length: 2.8, volume: 2.7, release: 0.8 });
@@ -207,7 +208,7 @@
       loadClip("granny", "granny.m4a");
       loadClip("nokia", "nokia.m4a");
       loadClip("beer", "beer.m4a");
-      loadClip("faaaa", "faaaa.m4a");
+      loadClip("teleport", "teleport.m4a");
       loadClip("money", "money.m4a");
       loadClip("kebab", "kebab.m4a");
       loadClip("sickLeave", "sickLeave.m4a");
@@ -217,7 +218,7 @@
       loadClip("truck", "truck.m4a");
       loadClip("cookieBanner", "cookieBanner.m4a");
       loadClip("blackout", "blackout.m4a");
-      loadClip("polishRoads", "polishRoads.m4a");
+      loadClip("ghostMan", "ghostMan.m4a");
       loadClip("leftHandTraffic", "leftHandTraffic.m4a");
       loadClip("radomLady", "radomLady.m4a");
       loadClip("captcha", "captcha.m4a");

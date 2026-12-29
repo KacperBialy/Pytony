@@ -34,8 +34,6 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const double GapClearance = 16;
     private const int MinLineLength = 140;
     private const int MaxLineLength = 330;
-    private const int MinHoleyLineLength = 25;
-    private const int MaxHoleyLineLength = 60;
     private const int BonusPowerUps = 3;
     private const int OwnTrailGraceTicks = 20;
     private const int PowerUpRadius = 20;
@@ -43,10 +41,12 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const int MinPowerUpDelayTicks = 2 * TicksPerSecond;
     private const int MaxPowerUpDelayTicks = 5 * TicksPerSecond;
     private const int CountdownTicks = 3 * TicksPerSecond;
+    private const int TeleportDelayTicks = 3 * TicksPerSecond;
     private const int RoundEndTicks = 5 * TicksPerSecond / 2;
     private const int SpawnMargin = 120;
     private const int MaxPlayers = 16;
     private const int SkinCount = 22;
+    private const int WinningLead = 2;
     private static readonly string[] TeamNames = ["Red", "Blue", "Green", "Yellow"];
     private static readonly PowerUpKind[] PowerUpKinds = Enum.GetValues<PowerUpKind>();
     private static readonly Dictionary<PowerUpKind, int> EffectSeconds = new()
@@ -63,11 +63,11 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.CookieBanner] = 6,
         [PowerUpKind.Nokia] = 5,
         [PowerUpKind.Blackout] = 5,
-        [PowerUpKind.PolishRoads] = 6,
+        [PowerUpKind.GhostMan] = 6,
         [PowerUpKind.LeftHandTraffic] = 4,
         [PowerUpKind.Drill] = 5,
         [PowerUpKind.Pig] = 6,
-        [PowerUpKind.Relocation] = 2,
+        [PowerUpKind.Teleport] = 2,
         [PowerUpKind.Captcha] = 10,
         [PowerUpKind.DogInTheManger] = 5
     };
@@ -80,6 +80,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private Phase _phase = Phase.Lobby;
     private bool _teamMode;
     private int _teamCount = 2;
+    private readonly int[] _teamScores = new int[TeamNames.Length];
     private bool _powerUpsEnabled = true;
     private readonly List<PowerUp> _powerUps = [];
     private readonly List<Mop> _mops = [];
@@ -88,6 +89,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private readonly List<int[]> _mopped = [];
     private readonly List<int[]> _wiped = [];
     private readonly List<int> _dusted = [];
+    private readonly Queue<int> _teleportsAt = [];
+    private readonly List<int[]> _portals = [];
     private readonly List<object> _history = [];
     private int[][] _startPositions = [];
     private int _nextPowerUpId;
@@ -301,6 +304,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
             foreach (var player in _players)
                 player.Score = 0;
+            Array.Clear(_teamScores);
 
             _round = 0;
             StartRound();
@@ -367,6 +371,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _mopped.Clear();
         _wiped.Clear();
         _dusted.Clear();
+        _teleportsAt.Clear();
+        _portals.Clear();
         _history.Clear();
         _ticksToPowerUp = MinPowerUpDelayTicks;
 
@@ -436,7 +442,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             {
                 player.Drawing = !player.Drawing;
                 player.DistanceToGapChange = player.Drawing
-                    ? NextLineLength(player)
+                    ? Random.Shared.Next(MinLineLength, MaxLineLength)
                     : GapClearance + (Has(player, PowerUpKind.Kebab) ? ThickRadius : 2 * RadiusOf(player));
             }
         }
@@ -473,11 +479,6 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         if (crashed.Count > 0)
             SendState();
     }
-
-    private static int NextLineLength(Player player) =>
-        Has(player, PowerUpKind.PolishRoads)
-            ? Random.Shared.Next(MinHoleyLineLength, MaxHoleyLineLength)
-            : Random.Shared.Next(MinLineLength, MaxLineLength);
 
     private double AngleChange(Player player)
     {
@@ -527,15 +528,16 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _owner[cell] != 0 && (_owner[cell] != player.Id || _tick - _stampedAt[cell] > OwnTrailGraceTicks);
 
     private static bool IgnoresWalls(Player player) =>
-        Has(player, PowerUpKind.Schengen) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Relocation);
+        Has(player, PowerUpKind.Schengen) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Teleport);
 
     private static bool IgnoresTrails(Player player) =>
         Has(player, PowerUpKind.Pendolino) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Granny)
-        || Has(player, PowerUpKind.Relocation);
+        || Has(player, PowerUpKind.Teleport);
 
     private static bool Has(Player player, PowerUpKind kind) => player.Effects.ContainsKey(kind);
 
-    private static bool LeavesTrail(Player player) => player.Drawing && !Has(player, PowerUpKind.Pendolino);
+    private static bool LeavesTrail(Player player) =>
+        player.Drawing && !Has(player, PowerUpKind.Pendolino) && !Has(player, PowerUpKind.GhostMan);
 
     private static double RadiusOf(Player player) =>
         Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Pig) ? ThickRadius : Radius;
@@ -556,7 +558,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             {
                 PowerUpKind.Pendolino or PowerUpKind.Granny => HitsTrail(player),
                 PowerUpKind.Schengen => HitsWall(player),
-                PowerUpKind.Kebab or PowerUpKind.Relocation => HitsTrail(player) || HitsWall(player),
+                PowerUpKind.Kebab or PowerUpKind.Teleport => HitsTrail(player) || HitsWall(player),
                 _ => false
             };
 
@@ -568,6 +570,12 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private void UpdatePowerUps()
     {
         var changed = false;
+
+        if (_teleportsAt.TryPeek(out var teleportAt) && _tick >= teleportAt)
+        {
+            _teleportsAt.Dequeue();
+            SwapPlaces();
+        }
 
         foreach (var player in _players.Where(p => p.Alive && !Has(p, PowerUpKind.DogInTheManger)))
         foreach (var powerUp in _powerUps.Where(u => IsTouching(player, u)).ToList())
@@ -608,9 +616,10 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             return;
         }
 
-        if (powerUp.Kind == PowerUpKind.Relocation)
+        if (powerUp.Kind == PowerUpKind.Teleport)
         {
-            SwapPlaces();
+            if (_players.Count(p => p.Alive) > 1)
+                _teleportsAt.Enqueue(_tick + TeleportDelayTicks);
             return;
         }
 
@@ -632,8 +641,6 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             player.Effects[powerUp.Kind] = _tick + EffectSeconds[powerUp.Kind] * TicksPerSecond;
             player.PressedTurn = 0;
             player.ShoulderReady |= powerUp.Kind == PowerUpKind.Tracksuit;
-            if (powerUp.Kind == PowerUpKind.PolishRoads && player.Drawing)
-                player.DistanceToGapChange = Math.Min(player.DistanceToGapChange, MaxHoleyLineLength);
         }
     }
 
@@ -715,10 +722,12 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         for (var i = 0; i < alive.Length; i++)
         {
             var player = alive[i];
+            var (fromX, fromY, _) = places[i];
             (player.X, player.Y, player.Angle) = places[(i + 1) % places.Length];
             player.Wrapped = true;
-            player.Effects[PowerUpKind.Relocation] = _tick + EffectSeconds[PowerUpKind.Relocation] * TicksPerSecond;
+            player.Effects[PowerUpKind.Teleport] = _tick + EffectSeconds[PowerUpKind.Teleport] * TicksPerSecond;
             MakeHole((player.X, player.Y), LandingHoleRadius);
+            _portals.Add([Tenths(player.X), Tenths(player.Y), Tenths(fromX), Tenths(fromY)]);
         }
     }
 
@@ -790,6 +799,10 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         foreach (var survivor in _players.Where(p => p.Alive))
             survivor.Score += crashed.Count(p => Side(p) != Side(survivor));
 
+        // A team scores once per crashed opponent, no matter how many of its players are still alive.
+        foreach (var team in _players.Where(p => p.Alive).Select(p => p.Team).Distinct())
+            _teamScores[team] += crashed.Count(p => p.Team != team);
+
         var sidesLeft = _players.Where(p => p.Alive).GroupBy(Side).ToList();
         var onlyBotsLeft = !sidesLeft.Any(side => _players.Any(p => !p.IsBot && Side(p) == side.Key));
         if (sidesLeft.Count > (_sidesAtStart > 1 ? 1 : 0) && !onlyBotsLeft)
@@ -805,11 +818,11 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private void FinishRound()
     {
         var sides = _players.GroupBy(Side)
-            .Select(side => (Name: SideName(side.First()), Score: side.Sum(p => p.Score)))
+            .Select(side => (Name: SideName(side.First()), Score: _teamMode ? _teamScores[side.Key] : side.First().Score))
             .OrderByDescending(side => side.Score)
             .ToList();
 
-        if (sides[0].Score >= _target && (sides.Count == 1 || sides[0].Score > sides[1].Score))
+        if (sides[0].Score >= _target && (sides.Count == 1 || sides[0].Score - sides[1].Score >= WinningLead))
         {
             BackToLobby($"{sides[0].Name} wins the game!");
             SendState();
@@ -841,7 +854,9 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             piles = _piles.ToArray(),
             mops = _mopped.ToArray(),
             wiped = _wiped.ToArray(),
-            dusted = _dusted.ToArray()
+            dusted = _dusted.ToArray(),
+            teleportMs = _teleportsAt.TryPeek(out var teleportAt) ? (teleportAt - _tick) * 1000 / TicksPerSecond : 0,
+            portals = _portals.ToArray()
         };
         _history.Add(message);
         _ = hub.Clients.All.SendAsync("tick", message);
@@ -851,6 +866,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _mopped.Clear();
         _wiped.Clear();
         _dusted.Clear();
+        _portals.Clear();
         foreach (var player in moved)
             player.Moved = player.Wrapped = player.Stamped = false;
     }
@@ -884,6 +900,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         phase = _phase.ToString(),
         teamMode = _teamMode,
         teamCount = _teamCount,
+        teamScores = _teamScores.ToArray(),
         target = _target,
         powerUps = _powerUpsEnabled,
         bots = _players.Count(p => p.IsBot),
