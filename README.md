@@ -38,7 +38,6 @@ The in-game names are in Polish, because that is half the fun.
 | Drzemka (nap) | You stop for a moment and nothing can hurt you |
 | Dresik (tracksuit) | You go faster and shoulder through the first line |
 | Babcia (granny) | You go slowly and push lines aside with your trolley |
-| Dziura w drodze (pothole) | You fall in here and come out there |
 | Baba z Radomia (lady from Radom) | All your team's lines disappear |
 
 **Red: bad for your opponents**
@@ -50,7 +49,7 @@ The in-game names are in Polish, because that is half the fun.
 | RODO (GDPR) | They can't steer until they accept the cookies |
 | Nokia 3310 | They can only turn by 90 degrees |
 | Blackout | They only see what is right around them |
-| Polskie drogi (Polish roads) | Their lines are full of holes |
+| Człowiek widmo (ghost man) | They leave no line behind them |
 | Anglik (Englishman) | Left is right and right is left |
 | Wiertarka (drill) | Their screen shakes |
 | Paśnik (feeder) | They get fat |
@@ -62,7 +61,7 @@ The in-game names are in Polish, because that is half the fun.
 | Power-up | What it does |
 |---|---|
 | Snap Thanosa (Thanos snap) | A random half of the living players turns to dust, lines included. Whoever picks it up can be hit too |
-| Przeprowadzka (moving house) | Everyone swaps places and can't crash for 2 seconds |
+| Teleportacja (teleportation) | After a 3 second countdown, everyone swaps places through portals and can't crash for 2 seconds |
 
 **Stacking**
 
