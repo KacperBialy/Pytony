@@ -132,6 +132,42 @@ Działanie to luźne propozycje Claude'a, nic tu nie jest jeszcze wybrane.
 | **Pan Elektryk ma dość wyzysku** | Razi prądem i na moment zatrzymuje przeciwników. |
 | **Forfiter i szwajgier**, **„Bartek szukał dziewczyny”**, **„Zajęcie wymagające krzepy”**, **Kapitan Bomba**, **Testoviron** | Jeszcze bez pomysłu. |
 
+## Według działania
+
+Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Pomysłów bez opisanego działania tu nie ma.
+
+| Działanie | W grze | Pomysły |
+|---|---|---|
+| **Znikają linie** | 🟢 Pacman, 🟢 Baba z Radomia, 🔴 Ale urwał!, 🔴 Człowiek widmo | Eraser, Cheese, Durczok i brudny stół, „Jak robi helikopter?” |
+| **Przejeżdżasz przez linie** | 🟢 Kebab, 🟢 Pendolino, 🟢 Dresik, 🟢 Babcia, 🟢 Paweł Jumper, 🟢 Swift nad rondem | Hardkorowy Koksu, „Jest wysoko”, „Nie ma takiego bicia!” |
+| **Nic Cię nie zabije albo ściany są otwarte** | 🟢 Schengen, 🟢 Drzemka | No Draw, Open Walls, „Jem zupę” |
+| **Zmienia prędkość** | 🟢 L4, 🟣 Uciekać! | Red Turtle, Red Speed, Pan Elektryk |
+| **Zmienia skręcanie** | 🔴 Piwo, 🔴 Tir z naczepą, 🔴 RODO, 🔴 Nokia 3310, 🔴 Anglik, 🔴 Urwany kabel | Szyny były złe, Taki mamy klimat, Finger, „Szatan!”, Small Turn, Green Corner |
+| **Zmienia to, co widać** | 🔴 Blackout, 🔴 Wiertarka, 🔴 Captcha, 🔴 Matka wie? | Peleryna niewidka, Kameleon |
+| **Zmienia grubość** | 🔴 Paśnik | Thin |
+| **Działa na power-upy albo losuje efekt** | 🟢 800+, 🔴 Pies ogrodnika, 🟣 Niczego!, 🟣 Coś się dzieje | Moving Powerups, „Hemoglobina, taka sytuacja” |
+| **Zabija, ożywia albo przenosi graczy** | 🟣 Snap Thanosa, 🟣 Teleportacja, 🟢 Wskrzeszenie, 🟣 Solówka | Split |
+| **Zmienia planszę albo zasady rundy** | – | Closing Walls, Portier z łódzkiej politechniki, „Gdzie są flagi?!” |
+
+### Co się powtarza
+
+W grze:
+
+- **Pendolino i Swift nad rondem** robią prawie to samo: jedziesz szybciej, przenikasz przez linie i nie zostawiasz własnej, a ściany nadal zabijają. Pendolino trwa 3 s, a Swift 2 s.
+- **Dresik i Paweł Jumper** przepuszczają Cię przez jedną linię. Dresik robi w niej dziurę i przyspiesza, a po skoku Jumpera Tobą buja.
+- **Kebab i Paśnik** tak samo pogrubiają. Różnica jest taka, że Kebab taranuje linie i ściany, a Paśnik tylko przeszkadza.
+- **Baba z Radomia i Ale urwał!** będą do siebie podobne, jeśli Baba zacznie kasować linie przeciwników. Ale urwał! kasuje tylko najnowszy kawałek.
+
+Pomysły, które się dublują:
+
+- **Finger** i **„Szatan!”** to ten sam pomysł.
+- **Eraser** i **Durczok i brudny stół** to ten sam pomysł.
+- **Hardkorowy Koksu** robiłby to co Kebab.
+- **„Jest wysoko”** robiłoby to co Swift nad rondem.
+- **„Jem zupę”** robiłoby to co Drzemka.
+- **„Nie ma takiego bicia!”** byłoby bliskie Dresikowi.
+- **„Hemoglobina, taka sytuacja”** to Coś się dzieje, ale tylko dla przeciwnika.
+
 ## Kalendarium
 
 | Data | Co się zmieniło |
