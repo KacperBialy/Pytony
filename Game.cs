@@ -50,7 +50,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const int BonusPowerUps = 3;
     private const int OwnTrailGrace = 32;
     private const int PowerUpRadius = 20;
-    private const int MaxPowerUps = 6;
+    private const int MaxPowerUpsWithBonus = 24;
     private const int MinPowerUpDelayTicks = 2 * TicksPerSecond;
     private const int MaxPowerUpDelayTicks = 5 * TicksPerSecond;
     private const int CountdownTicks = 3 * TicksPerSecond;
@@ -62,6 +62,13 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const int WinningLead = 2;
     private static readonly string[] TeamNames = ["Red", "Blue", "Green", "Yellow"];
     private static readonly PowerUpKind[] PowerUpKinds = Enum.GetValues<PowerUpKind>();
+    private static readonly Dictionary<PowerUpFrequency, (double DelayFactor, int MaxPowerUps)> Frequencies = new()
+    {
+        [PowerUpFrequency.Rare] = (2, 6),
+        [PowerUpFrequency.Normal] = (1, 6),
+        [PowerUpFrequency.Often] = (0.5, 10),
+        [PowerUpFrequency.Crazy] = (0.25, 16)
+    };
     private static readonly Dictionary<PowerUpKind, int> EffectSeconds = new()
     {
         [PowerUpKind.Kebab] = 5,
@@ -91,7 +98,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.Resurrection] = 4
     };
 
-    // What "Coś się dzieje" picks from. Teleport and Resurrection only protect those who have just landed somewhere.
+    // What "Coś się dzieje" picks from, as long as the host allows it. Teleport and Resurrection only protect those who have just landed somewhere.
     private static readonly PowerUpKind[] RandomEffects =
         [.. EffectSeconds.Keys.Where(kind => kind is not (PowerUpKind.Teleport or PowerUpKind.Resurrection))];
 
@@ -115,6 +122,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private int _teamCount = 2;
     private readonly int[] _teamScores = new int[TeamNames.Length];
     private bool _powerUpsEnabled = true;
+    private PowerUpFrequency _powerUpFrequency = PowerUpFrequency.Normal;
+    private readonly HashSet<PowerUpKind> _allowedPowerUps = [.. PowerUpKinds];
     private readonly List<PowerUp> _powerUps = [];
     private readonly List<Mop> _mops = [];
     private readonly List<int[]> _holes = [];
@@ -350,6 +359,33 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         }
     }
 
+    public void SetPowerUpFrequency(string connectionId, PowerUpFrequency frequency)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId) || !Enum.IsDefined(frequency))
+                return;
+
+            _powerUpFrequency = frequency;
+            SendState();
+        }
+    }
+
+    public void AllowPowerUps(string connectionId, PowerUpKind[] kinds, bool allowed)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId))
+                return;
+
+            if (allowed)
+                _allowedPowerUps.UnionWith(kinds.Where(Enum.IsDefined));
+            else
+                _allowedPowerUps.ExceptWith(kinds);
+            SendState();
+        }
+    }
+
     public void SetTarget(string connectionId, int target)
     {
         lock (_lock)
@@ -446,7 +482,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         ClearBoxes();
         _cleared = false;
         _history.Clear();
-        _ticksToPowerUp = MinPowerUpDelayTicks;
+        _ticksToPowerUp = PowerUpDelay(MinPowerUpDelayTicks);
 
         foreach (var player in _players)
         {
@@ -724,17 +760,16 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
         if (--_ticksToPowerUp <= 0)
         {
-            _ticksToPowerUp = Random.Shared.Next(MinPowerUpDelayTicks, MaxPowerUpDelayTicks);
-            if (_powerUps.Count < MaxPowerUps)
-            {
-                AddPowerUp();
-                changed = true;
-            }
+            _ticksToPowerUp = PowerUpDelay(Random.Shared.Next(MinPowerUpDelayTicks, MaxPowerUpDelayTicks));
+            if (_powerUps.Count < Frequencies[_powerUpFrequency].MaxPowerUps)
+                changed |= AddPowerUp();
         }
 
         if (changed)
             SendPowerUps();
     }
+
+    private int PowerUpDelay(int ticks) => (int)(ticks * Frequencies[_powerUpFrequency].DelayFactor);
 
     private static bool IsTouching(Player player, PowerUp powerUp) =>
         Distance((player.X, player.Y), (powerUp.X, powerUp.Y)) < PowerUpRadius + RadiusOf(player);
@@ -798,7 +833,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
         if (powerUp.Kind is PowerUpKind.Happening or PowerUpKind.RunAway)
         {
-            var kind = powerUp.Kind == PowerUpKind.RunAway ? powerUp.Kind : Random.Shared.GetItems(RandomEffects, 1)[0];
+            var kind = powerUp.Kind == PowerUpKind.RunAway ? powerUp.Kind : RandomEffect();
             foreach (var player in _players.Where(p => p.Alive))
                 Affect(player, kind);
             return;
@@ -806,7 +841,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
         if (powerUp.Kind == PowerUpKind.ChildBenefit)
         {
-            for (var i = 0; i < BonusPowerUps; i++)
+            for (var i = 0; i < BonusPowerUps && _powerUps.Count < MaxPowerUpsWithBonus; i++)
                 AddPowerUp();
             return;
         }
@@ -890,23 +925,37 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             victim.Stamped = false;
     }
 
-    private void AddPowerUp() =>
+    private bool AddPowerUp()
+    {
+        if (RandomKind() is not { } kind)
+            return false;
+
         _powerUps.Add(new PowerUp(
             ++_nextPowerUpId,
-            RandomKind(),
+            kind,
             Random.Shared.Next(40, Width - 40),
             Random.Shared.Next(40, Height - 40)));
+        return true;
+    }
+
+    // With no timed effect allowed, all of them are, so that "Coś się dzieje" can also be played on its own.
+    private PowerUpKind RandomEffect()
+    {
+        var allowed = RandomEffects.Where(_allowedPowerUps.Contains).ToArray();
+        return Random.Shared.GetItems(allowed.Length > 0 ? allowed : RandomEffects, 1)[0];
+    }
 
     // Resurrection only shows up while somebody can use it, and more often than the others, because that rarely lasts long.
-    private PowerUpKind RandomKind()
+    private PowerUpKind? RandomKind()
     {
         var chances = _players.Any(p => p.Alive && DeadTeammates(p).Any()) ? ResurrectionChances : 0;
         var isDuelAllowed = _players.Count(p => p.Alive) > 2 && Random.Shared.Next(2) == 0;
         var kinds = PowerUpKinds
             .Where(kind => kind != PowerUpKind.Resurrection && (kind != PowerUpKind.Duel || isDuelAllowed))
             .Concat(Enumerable.Repeat(PowerUpKind.Resurrection, chances))
+            .Where(_allowedPowerUps.Contains)
             .ToArray();
-        return Random.Shared.GetItems(kinds, 1)[0];
+        return kinds.Length > 0 ? Random.Shared.GetItems(kinds, 1)[0] : null;
     }
 
     private static (double X, double Y) Ahead(Player player, double distance) =>
@@ -1186,6 +1235,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         teamScores = _teamScores.ToArray(),
         target = _target,
         powerUps = _powerUpsEnabled,
+        powerUpFrequency = (int)_powerUpFrequency,
+        allowedPowerUps = _allowedPowerUps.Order().ToArray(),
         bots = _players.Count(p => p.IsBot),
         maxBots = MaxPlayers - _players.Count(p => !p.IsBot),
         botLevel = (int)_botLevel,

@@ -18,7 +18,7 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 
 Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams, each skin gets an edge in the team colour. A ring marks your own snake at the start of a round and after everyone swaps places.
 
-The first player in the lobby is the host. The host picks the mode, the target score and whether power-ups are on, and starts the game.
+The first player in the lobby is the host, marked with a 👑 on the player list. The host picks the mode, the target score and the power-ups, and starts the game.
 
 Short on players? The host can add bots in the lobby and set their level: easy, normal or hard. They go after power-ups, cut opponents off and work together in teams. A round ends as soon as only bots are left in it.
 
@@ -43,7 +43,7 @@ The in-game names are in Polish, because that is half the fun.
 | Babcia (granny) | You go slowly and push lines aside with your trolley |
 | Baba z Radomia (lady from Radom) | All your team's lines disappear |
 | Paweł Jumper | You jump over the next line you hit, but the landing hurts: you sway for 2 seconds |
-| Swift (Suzuki Swift) | You take off for a moment and fly over every line |
+| Swift nad rondem (Suzuki Swift over the roundabout) | You take off for a moment and fly over every line |
 | Wskrzeszenie (resurrection) | One dead teammate comes down from heaven and plays on. Can't crash until 2 seconds after landing |
 
 **Red: bad for your opponents**
@@ -77,6 +77,13 @@ The in-game names are in Polish, because that is half the fun.
 | Solówka (one-on-one) | All lines and effects disappear and everyone lands in a closed box with a random opponent. Nobody moves for 3 seconds, then they fight for up to 8. An odd player makes one fight a threesome, and in teams anyone without an opponent sleeps through it |
 
 Wskrzeszenie only shows up in team games while someone has a dead teammate, and only a player with a dead teammate can pick it up. Solówka shows up half as often as the others, and only while at least three players are alive.
+
+**Choosing power-ups**
+
+In the lobby, the host can turn power-ups off, set how often they appear and tick which ones can appear. Everyone in the lobby can see the choice. Out of the box all of them are on.
+
+- **How often:** a new one every 4–10 seconds (Rare), 2–5 (Normal), 1–2.5 (Often) or about one per second (Crazy). Often and Crazy also fit more of them on the board.
+- 800+ only adds power-ups that are ticked, and Coś się dzieje only picks effects that are ticked. If none of the ticked ones has a timed effect, it picks from all of them.
 
 **Stacking**
 

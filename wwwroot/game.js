@@ -50,7 +50,7 @@ const POWER_UPS = [
   { label: "Urwany kabel", text: "Urwiesz mi kabel od internetu! Lagi i ping w kosmos!", stronger: "jeszcze większy ping", fill: "M5.5 1h13v9.5h-3v3h-7v-3h-3zM7.6 3v4h1.4V3zM10.1 3v4h1.4V3zM12.6 3v4H14V3zM15.1 3v4h1.4V3z", line: "M12 13v3.6M3 22.8h5c3 0 4-1 4-3.3M6.8 15.2 9 17.4M17.2 15.2 15 17.4", width: 2.2 },
   { label: "Ale urwał!", text: "Ale to było dobre! Przeciwnicy tracą kawałek linii!", fill: "M1 9.5h8l-2 2.5 2.5 2.5H1zM23 9.5h-8L17 12l-2.5 2.5H23z", line: "M12 1.5V7M7 2.5 9 7.5M17 2.5 15 7.5M12 22.5V17M7 21.5 9 16.5M17 21.5 15 16.5", width: 1.8 },
   { label: "Paweł Jumper", text: "Przeskoczysz jedną linię, ale lądowanie boli!", stronger: "przeskoczysz jeszcze jedną linię", fill: "M10.7 3.2a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0zM1 20h22v2.6H1z", line: "M12.5 6.5 10.5 12.5 15 14.5 13 18.5M10.5 12.5 5 13.5 3 17M12.3 8 6 6.5M12.5 8 18.5 10.5 21 7.5", width: 2.3 },
-  { label: "Swift", text: "Lecisz nad rondem i nad wszystkimi liniami!", fill: "M1 11.5l2.8-1.2L7 5h8.5l3.7 4.5 3.8 1.3V15H1zM8 6.8 6 10h4.7V6.8zM12.3 6.8V10h4.5l-2.3-3.2zM3.6 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM15.4 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z", line: "M2 20.5h6M10.5 20.5h9M6 23h8", width: 1.5 },
+  { label: "Swift nad rondem", text: "Lecisz nad wszystkimi liniami!", fill: "M1 11.5l2.8-1.2L7 5h8.5l3.7 4.5 3.8 1.3V15H1zM8 6.8 6 10h4.7V6.8zM12.3 6.8V10h4.5l-2.3-3.2zM3.6 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM15.4 15a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z", line: "M2 20.5h6M10.5 20.5h9M6 23h8", width: 1.5 },
   { label: "Niczego!", text: "Nie będzie power-upów, nie będzie niczego!", line: "M12 2.5a9.5 9.5 0 1 0 .01 0M5.3 5.3 18.7 18.7", width: 3 },
   { label: "Coś się dzieje", text: "Losowy efekt dla wszystkich!", fill: "M12 .5 23.8 22.5H.2zM10.6 8l.5 7.5h1.8l.5-7.5zM10.5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z" },
   { label: "Matka wie?", text: "Matka wie, że ćpiesz? Kolory wariują!", startText: "Kolory Ci wariują!", stronger: "kolory wariują jeszcze szybciej", fill: "M12 4.5C6.5 4.5 2.5 8.5.5 12c2 3.5 6 7.5 11.5 7.5S21.5 15.5 23.5 12C21.5 8.5 17.5 4.5 12 4.5zM6.5 12a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0zM8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0zM10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" },
@@ -183,6 +183,7 @@ let nextFreezeAt = 0;
 let jumping = [];
 let hurt = [];
 let happeningAt = -Infinity;
+let pickerOpen = false;
 const positions = new Map();
 const dusted = new Set();
 
@@ -513,7 +514,9 @@ function render() {
   const teamsReady = new Set(state.players.map(p => p.team)).size > 1;
 
   $("join").hidden = myId !== 0;
-  $("lobby").hidden = myId === 0 || !inLobby;
+  pickerOpen &&= inLobby && myId !== 0 && !!state.powerUps;
+  $("lobby").hidden = myId === 0 || !inLobby || pickerOpen;
+  $("picker").hidden = !pickerOpen;
   $("stop").hidden = !isHost || inLobby;
   document.body.classList.toggle("in-game", !inLobby);
 
@@ -534,7 +537,7 @@ function render() {
   $("skin-row").hidden = me?.skin === undefined;
   $("power-ups-row").hidden = state.powerUps === undefined;
   $("power-ups").checked = !!state.powerUps;
-  $("legend").hidden = !state.powerUps;
+  renderPowerUpChoice(isHost);
   $("legend-side").textContent = state.teamMode && state.teamCount !== undefined ? "Your team" : "You";
   for (const id of ["mode-solo", "mode-teams", "power-ups", "target"]) $(id).disabled = !isHost;
   if (document.activeElement !== $("target")) $("target").value = state.target;
@@ -570,6 +573,38 @@ function render() {
   $("scores").replaceChildren(...rows);
 }
 
+function renderPowerUpChoice(isHost) {
+  const allowed = new Set(state.allowedPowerUps ?? POWER_UPS.keys());
+  const count = `${allowed.size} of ${POWER_UPS.length}`;
+  $("frequency-row").hidden = !state.powerUps || state.powerUpFrequency === undefined;
+  $("picker-row").hidden = !state.powerUps || state.allowedPowerUps === undefined;
+  [...$("frequency").children].forEach((button, frequency) => {
+    button.classList.toggle("on", frequency === state.powerUpFrequency);
+    button.disabled = !isHost;
+  });
+  $("picker-open").textContent = $("picker-count").textContent = count;
+  $("picker-all").hidden = !isHost;
+  $("picker-select").disabled = allowed.size === POWER_UPS.length;
+  $("picker-clear").disabled = allowed.size === 0;
+
+  for (const box of document.querySelectorAll("#picker li input")) {
+    box.checked = allowed.has(Number(box.value));
+    box.disabled = !isHost;
+  }
+  for (const group of $("picker-groups").children) {
+    const boxes = [...group.querySelectorAll("li input")];
+    const checked = boxes.filter(box => box.checked).length;
+    const all = group.querySelector("h3 input");
+    all.checked = checked === boxes.length;
+    all.indeterminate = checked > 0 && checked < boxes.length;
+    all.disabled = !isHost;
+  }
+
+  $("legend").hidden = !state.powerUps || allowed.size === 0;
+  for (const row of document.querySelectorAll("#legend li")) row.hidden = !allowed.has(Number(row.dataset.kind));
+  for (const section of $("legend").children) section.hidden = !section.querySelector("li:not([hidden])");
+}
+
 // The winner needs a lead of 2, so a close game moves the goal past the target.
 function pointsToWin() {
   const scores = state.teamMode
@@ -588,6 +623,7 @@ function scoreRows() {
     const isOut = state.phase !== "Lobby" && !player.alive;
     row.classList.toggle("out", isOut || !player.connected);
     row.classList.toggle("me", player.id === myId);
+    if (player.id === state.hostId) row.firstChild.after(hostMark());
     return row;
   };
 
@@ -615,6 +651,15 @@ function scoreRow(name, score, color, stripe = color) {
     row.append(cell);
   }
   return row;
+}
+
+function hostMark() {
+  const mark = document.createElement("b");
+  mark.textContent = "👑";
+  mark.title = "Host";
+  mark.setAttribute("aria-label", "Host");
+  mark.setAttribute("role", "img");
+  return mark;
 }
 
 function drawHeads(now) {
@@ -1095,6 +1140,13 @@ for (const count of [2, 3, 4]) {
   $("bot-level").append(button);
 });
 
+["Rare", "Normal", "Often", "Crazy"].forEach((name, frequency) => {
+  const button = document.createElement("button");
+  button.textContent = name;
+  button.onclick = () => connection.send("SetPowerUpFrequency", frequency);
+  $("frequency").append(button);
+});
+
 SKINS.forEach((skin, index) => {
   const button = document.createElement("button");
   button.setAttribute("aria-label", skin.name);
@@ -1119,15 +1171,56 @@ function powerUpIcon(kind, color, ...background) {
       svg("text", { x: 12, y: 12 + size * .36, "font-size": size, "font-weight": 900, "text-anchor": "middle", fill: color }, glyph)));
 }
 
-POWER_UPS.forEach(({ label, text: description }, kind) => {
+const pickerLists = Object.fromEntries([["good", "Good for you"], ["bad", "Bad for opponents"], ["neutral", "Everyone"]].map(([side, name]) => {
+  const group = document.createElement("section");
+  const heading = document.createElement("h3");
+  const list = document.createElement("ul");
+  heading.append(checkbox(name, checked => {
+    const kinds = [...POWER_UPS.keys()].filter(kind => categoryOf(kind) === side);
+    connection.send("AllowPowerUps", kinds, checked);
+  }));
+  group.append(heading, list);
+  $("picker-groups").append(group);
+  return [side, list];
+}));
+
+function checkbox(name, onChange, ...icon) {
+  const label = document.createElement("label");
+  const box = document.createElement("input");
+  const text = document.createElement("span");
+  box.type = "checkbox";
+  box.onchange = () => onChange(box.checked);
+  text.textContent = name;
+  label.append(box, ...icon, text);
+  return label;
+}
+
+POWER_UPS.forEach(({ label }, kind) => {
   const side = categoryOf(kind);
+  const icon = () => powerUpIcon(kind, "#fff", svg("path", { d: SHAPES[side], fill: SIDE_COLORS[side] }));
+
   const row = document.createElement("li");
   const text = document.createElement("span");
-  row.title = `${label}: ${description}`;
   text.textContent = label;
-  row.append(powerUpIcon(kind, "#fff", svg("path", { d: SHAPES[side], fill: SIDE_COLORS[side] })), text);
+  row.append(icon(), text);
   $(`legend-${side}`).append(row);
+
+  const choice = document.createElement("li");
+  choice.append(checkbox(label, checked => connection.send("AllowPowerUps", [kind], checked), icon()));
+  choice.querySelector("input").value = kind;
+  pickerLists[side].append(choice);
+
+  row.dataset.kind = choice.dataset.kind = kind;
 });
+
+function openPicker(open) {
+  pickerOpen = open;
+  render();
+}
+$("picker-open").onclick = () => openPicker(true);
+$("picker-done").onclick = () => openPicker(false);
+$("picker-select").onclick = () => connection.send("AllowPowerUps", [...POWER_UPS.keys()], true);
+$("picker-clear").onclick = () => connection.send("AllowPowerUps", [...POWER_UPS.keys()], false);
 
 $("join").onsubmit = event => {
   event.preventDefault();

@@ -34,6 +34,10 @@ public class GameHub(Game game) : Hub
 
     public void SetPowerUps(bool enabled) => game.SetPowerUps(Context.ConnectionId, enabled);
 
+    public void SetPowerUpFrequency(PowerUpFrequency frequency) => game.SetPowerUpFrequency(Context.ConnectionId, frequency);
+
+    public void AllowPowerUps(PowerUpKind[] kinds, bool allowed) => game.AllowPowerUps(Context.ConnectionId, kinds, allowed);
+
     public void SetBots(int count) => game.SetBots(Context.ConnectionId, count);
 
     public void SetBotLevel(BotLevel level) => game.SetBotLevel(Context.ConnectionId, level);

@@ -179,6 +179,23 @@ button:disabled { cursor: default; opacity: .5; }
 
 #power-ups { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
 
+.panel input[type=checkbox] { flex: none; accent-color: var(--accent); }
+
+#lobby { width: min(29rem, 92%); }
+#frequency-row > span, #picker-row > * { white-space: nowrap; }
+
+#picker { display: flex; flex-direction: column; width: min(34rem, 96%); overflow: hidden; }
+#picker > * { flex: none; }
+#picker-all { justify-content: flex-start; }
+#picker #picker-groups { flex: 0 1 auto; min-height: 0; overflow: auto; display: grid; gap: 1rem; padding: 3px; }
+#picker h3 { margin-bottom: .4rem; font-size: 1rem; }
+#picker ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0 .75rem; }
+#picker label { display: flex; align-items: center; gap: .5rem; min-height: 2.4rem; }
+#picker input { width: 1.2rem; height: 1.2rem; }
+#picker input:not(:disabled) { cursor: pointer; }
+#picker svg { flex: none; width: 1.8rem; }
+#picker li:has(input:not(:checked)) :is(svg, span) { opacity: .4; }
+
 .panel p, .help, #legend, #version { color: var(--muted); font-size: .85rem; }
 .panel p:empty { display: none; }
 
@@ -210,6 +227,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #scores li::before { content: ""; flex: none; width: max(6px, .5em); height: 82%; background: var(--stripe) center / 100% 100%; }
 #scores li.out { opacity: .35; }
 #scores li.me::after { content: "(you)"; order: 1; color: var(--muted); font-size: .7em; }
+#scores b { flex: none; font-size: .8em; }
 #scores span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #scores span:last-child { order: 2; margin-left: auto; font-weight: 900; font-size: 1.1em; }
 #scores.teams span:first-child { color: var(--color); }
@@ -291,11 +309,12 @@ aside footer { display: flex; align-items: center; justify-content: space-betwee
   .panel h1 { font-size: 1.4rem; }
   .switch button { padding: .5rem .6rem; }
   #lobby { grid-template-columns: 1fr 1fr; gap: .6rem 1rem; width: min(34rem, 96%); }
-  #lobby > :not(.row) { grid-column: 1 / -1; }
+  #lobby > :not(.row), #frequency-row { grid-column: 1 / -1; }
 }
 
 @media (max-width: 720px) and (orientation: portrait) {
   .panel { position: relative; margin: .8rem auto 3rem; align-self: center; }
+  #picker { max-height: calc(100dvh - 5rem); margin-bottom: .8rem; }
   #team-row, #bot-level-row { grid-column: 1 / -1; }
 }
 

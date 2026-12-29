@@ -37,6 +37,8 @@ public enum PowerUpKind
     Duel
 }
 
+public enum PowerUpFrequency { Rare, Normal, Often, Crazy }
+
 public class Mop(int y)
 {
     public int X { get; set; }

@@ -62,19 +62,14 @@ function targetOf(kind) {
   return side === "good" && state?.teamMode && EFFECTS[kind].seconds ? "Dla Twojej drużyny" : TARGETS[side];
 }
 
-[["good", "legend-good"], ["bad", "legend-bad"], ["neutral", "legend-neutral"]].forEach(([side, list]) => {
-  const kinds = [...POWER_UPS.keys()].filter(kind => categoryOf(kind) === side);
-  [...$(list).children].forEach((row, i) => {
-    row.dataset.kind = kinds[i];
-    row.removeAttribute("title");
-    row.setAttribute("aria-label", `${POWER_UPS[kinds[i]].label}: ${describe(kinds[i])}`);
-  });
-});
+for (const row of document.querySelectorAll("#legend li")) {
+  row.setAttribute("aria-label", `${POWER_UPS[row.dataset.kind].label}: ${describe(row.dataset.kind)}`);
+}
 
 function hoveredPowerUp(now) {
   if (!mouse) return null;
 
-  const row = mouse.target.closest?.("#legend li");
+  const row = mouse.target.closest?.("#legend li, #picker li");
   if (row) return { kind: Number(row.dataset.kind), box: row.getBoundingClientRect() };
 
   // A mouse left lying on the board must not cover it when a power-up appears under it.
