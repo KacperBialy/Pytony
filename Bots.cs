@@ -183,7 +183,7 @@ public partial class Game
         var target = Has(bot, PowerUpKind.DogInTheManger)
             ? null
             : _powerUps
-                .Where(u => u.Kind != PowerUpKind.Snap && team.All(p => Detour(p, u) >= Detour(bot, u)))
+                .Where(u => u.Kind != PowerUpKind.Snap && CanTake(bot, u.Kind) && team.All(p => Detour(p, u) >= Detour(bot, u)))
                 .MinBy(u => Detour(bot, u));
         var victim = others
             .Where(p => Side(p) != Side(bot))
@@ -280,12 +280,13 @@ public partial class Game
         Has(bot, PowerUpKind.Nokia),
         _botLevel == BotLevel.Hard ? Math.Max(TicksLeft(bot, PowerUpKind.Beer), bot.HurtsUntil - _tick) : 0,
         Math.Max(
-            Math.Max(TicksLeft(bot, PowerUpKind.Teleport), TicksLeft(bot, PowerUpKind.Nap)),
+            Math.Max(TicksLeft(bot, PowerUpKind.Teleport), Math.Max(TicksLeft(bot, PowerUpKind.Nap), TicksLeft(bot, PowerUpKind.Resurrection))),
             Math.Max(TicksLeft(bot, PowerUpKind.Schengen), TicksLeft(bot, PowerUpKind.Kebab))),
         new[]
         {
             TicksLeft(bot, PowerUpKind.Teleport), TicksLeft(bot, PowerUpKind.Nap), TicksLeft(bot, PowerUpKind.Kebab),
             TicksLeft(bot, PowerUpKind.Pendolino), TicksLeft(bot, PowerUpKind.Granny), TicksLeft(bot, PowerUpKind.Swift),
+            TicksLeft(bot, PowerUpKind.Resurrection),
             bot.IsJumping ? bot.JumpEndsAt - _tick : 0
         }.Max());
 

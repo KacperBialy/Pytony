@@ -190,6 +190,9 @@
     runAway() {
       clipOr("runAway", "badPowerUp");
     },
+    resurrection() {
+      playClip("resurrection", { length: 2.38, volume: 1, release: 0.05 });
+    },
     crash() {
       tone("triangle", [170, 70], { length: 0.16, volume: 0.45 });
       noise({ length: 0.12, volume: 0.37, filter: "lowpass", cutoff: 500 });
@@ -254,6 +257,7 @@
       loadClip("captcha", "captcha.m4a");
       loadClip("dogInTheManger", "dogInTheManger.m4a");
       loadClip("cutCable", "cutCable.m4a");
+      loadClip("resurrection", "resurrection.m4a");
       loadClip("snap", "snap.m4a");
       loadClip("rip", "rip.m4a");
       loadClip("jumper", "jumper.m4a");

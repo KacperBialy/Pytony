@@ -1,6 +1,6 @@
 # Pickup sound sources
 
-These 11 pickup sounds are cut and mixed from Freesound recordings. Each recording is published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (checked on 2026-12-22, Teleportacja on 2026-12-29).
+These 12 pickup sounds are cut and mixed from Freesound recordings. Each recording is published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (checked on 2026-12-22, Teleportacja and Wskrzeszenie on 2026-12-29).
 
 | Power-up | File | Recordings used |
 |---|---|---|
@@ -15,5 +15,6 @@ These 11 pickup sounds are cut and mixed from Freesound recordings. Each recordi
 | Baba z Radomia | `radomLady.m4a` | [Plastic bags rustling](https://freesound.org/people/Caitlin_100/sounds/365520/) by Caitlin_100, [Liquor bottles clinking](https://freesound.org/people/giddster/sounds/336521/) by giddster, [witchy laugh 5](https://freesound.org/people/ivanmilic/sounds/557530/) by ivanmilic |
 | Captcha | `captcha.m4a` | [typing](https://freesound.org/people/Alivvie/sounds/323432/) by Alivvie, [Buzzer sounds (Wrong answer / Error)](https://freesound.org/people/Breviceps/sounds/493163/) by Breviceps |
 | Teleportacja | `teleport.m4a` | [sparkler.wav](https://freesound.org/people/16GPanskaSibinska_N/sounds/497194/) by 16GPanskaSibinska_N, [ESE - WHOOSH - CALM - Fire Flame.wav](https://freesound.org/people/EpicSoundEffects/sounds/475879/) by EpicSoundEffects |
+| Wskrzeszenie | `resurrection.m4a` | [hallelujah](https://freesound.org/people/magixmusic/sounds/187470/) by magixmusic |
 
 The other sound files in `wwwroot` are not covered by this list.

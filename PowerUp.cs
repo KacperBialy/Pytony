@@ -32,7 +32,8 @@ public enum PowerUpKind
     Nothing,
     Happening,
     Trip,
-    RunAway
+    RunAway,
+    Resurrection
 }
 
 public class Mop(int y)
@@ -43,5 +44,5 @@ public class Mop(int y)
 
 public record PowerUp(int Id, PowerUpKind Kind, int X, int Y)
 {
-    public static bool IsGood(PowerUpKind kind) => kind is <= PowerUpKind.Granny or PowerUpKind.Jumper or PowerUpKind.Swift;
+    public static bool IsGood(PowerUpKind kind) => kind is <= PowerUpKind.Granny or PowerUpKind.Jumper or PowerUpKind.Swift or PowerUpKind.Resurrection;
 }

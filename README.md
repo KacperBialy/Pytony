@@ -13,6 +13,7 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 - Lines have small gaps you can slip through.
 - You score a point for every opponent who crashes while you are still alive.
 - In teams, the team scores one point for every opponent who crashes while at least one of its players is still alive.
+- A player brought back by Wskrzeszenie doesn't give anyone points for crashing again in the same round.
 - The first player or team to reach the target score with a lead of at least 2 points wins. Without that lead, the game goes on.
 
 Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams, each skin gets an edge in the team colour. A ring marks your own snake at the start of a round and after everyone swaps places.
@@ -43,6 +44,7 @@ The in-game names are in Polish, because that is half the fun.
 | Baba z Radomia (lady from Radom) | All your team's lines disappear |
 | Paweł Jumper | You jump over the next line you hit, but the landing hurts: you sway for 2 seconds |
 | Swift (Suzuki Swift) | You take off for a moment and fly over every line |
+| Wskrzeszenie (resurrection) | One dead teammate comes down from heaven and plays on. Can't crash until 2 seconds after landing |
 
 **Red: bad for your opponents**
 
@@ -72,6 +74,8 @@ The in-game names are in Polish, because that is half the fun.
 | Niczego! (there will be nothing) | Every power-up on the board disappears |
 | Coś się dzieje (something is going on) | Everyone gets the same random effect |
 | Uciekać! (run!) | Everyone goes faster |
+
+Wskrzeszenie only shows up in team games while someone has a dead teammate, and only a player with a dead teammate can pick it up.
 
 **Stacking**
 

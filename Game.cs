@@ -22,13 +22,16 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private const int ShoulderHoleRadius = 14;
     private const int ShoulderHoleMargin = 6;
     private const int LandingHoleRadius = 20;
+    private const int LandingSpotsTried = 60;
+    private const double LandingDistance = 200;
+    private const int ResurrectionChances = 3;
     private const int MopHalfHeight = 50;
     private const int MopStep = 8;
     private const double HitTolerance = 1;
     private const double Speed = 95;
     private const double SickLeaveSpeedFactor = 0.6;
     private const double GrannySpeedFactor = 0.5;
-    private const int NapProtectionTicks = 2 * TicksPerSecond;
+    private const int WakeUpProtectionTicks = 2 * TicksPerSecond;
     private const double PendolinoSpeedFactor = 1.6;
     private const double TracksuitSpeedFactor = 1.4;
     private const double SwiftSpeedFactor = 1.5;
@@ -84,11 +87,13 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         [PowerUpKind.Jumper] = 10,
         [PowerUpKind.Swift] = 2,
         [PowerUpKind.Trip] = 6,
-        [PowerUpKind.RunAway] = 4
+        [PowerUpKind.RunAway] = 4,
+        [PowerUpKind.Resurrection] = 4
     };
 
-    // What "Coś się dzieje" picks from. Teleport only protects those who have just swapped places.
-    private static readonly PowerUpKind[] RandomEffects = [.. EffectSeconds.Keys.Where(kind => kind != PowerUpKind.Teleport)];
+    // What "Coś się dzieje" picks from. Teleport and Resurrection only protect those who have just landed somewhere.
+    private static readonly PowerUpKind[] RandomEffects =
+        [.. EffectSeconds.Keys.Where(kind => kind is not (PowerUpKind.Teleport or PowerUpKind.Resurrection))];
 
     // Picked up again while still active, these get stronger. All other effects last longer instead.
     private static readonly HashSet<PowerUpKind> StrongerKinds =
@@ -118,6 +123,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private readonly List<int[]> _wiped = [];
     private readonly List<int[]> _ripped = [];
     private readonly List<int> _dusted = [];
+    private readonly List<int> _revived = [];
     private readonly Queue<int> _teleportsAt = [];
     private readonly List<int[]> _portals = [];
     private readonly List<object> _history = [];
@@ -434,6 +440,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _wiped.Clear();
         _ripped.Clear();
         _dusted.Clear();
+        _revived.Clear();
         _teleportsAt.Clear();
         _portals.Clear();
         _history.Clear();
@@ -442,6 +449,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         foreach (var player in _players)
         {
             player.InRound = player.Alive = player.IsPresent;
+            player.WasRevived = false;
         }
 
         var spawned = new List<Player>();
@@ -527,10 +535,10 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         var crashed = alive.Where(HasCrashed).ToList();
 
         foreach (var player in alive.Where(p =>
-            Has(p, PowerUpKind.Kebab) || (IsAsleep(p) && !LeavesTrail(p))))
+            Has(p, PowerUpKind.Kebab) || (StandsStill(p) && !LeavesTrail(p))))
             Ram(player);
 
-        foreach (var player in alive.Where(p => Has(p, PowerUpKind.Granny) && !IsAsleep(p)))
+        foreach (var player in alive.Where(p => Has(p, PowerUpKind.Granny) && !StandsStill(p)))
             PushTrailsAside(player);
 
         MoveMops();
@@ -553,7 +561,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
     private double AngleChange(Player player)
     {
-        if (IsAsleep(player) || Has(player, PowerUpKind.CookieBanner))
+        if (StandsStill(player) || Has(player, PowerUpKind.CookieBanner))
         {
             player.PressedTurn = 0;
             return 0;
@@ -614,19 +622,23 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
     private static bool IgnoresWalls(Player player) =>
         Has(player, PowerUpKind.Schengen) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Teleport)
-        || Has(player, PowerUpKind.Nap);
+        || Has(player, PowerUpKind.Nap) || Has(player, PowerUpKind.Resurrection);
 
     private static bool IgnoresTrails(Player player) =>
         Has(player, PowerUpKind.Pendolino) || Has(player, PowerUpKind.Kebab) || Has(player, PowerUpKind.Granny)
-        || Has(player, PowerUpKind.Teleport) || Has(player, PowerUpKind.Nap)
+        || Has(player, PowerUpKind.Teleport) || Has(player, PowerUpKind.Nap) || Has(player, PowerUpKind.Resurrection)
         || Has(player, PowerUpKind.Swift) || player.IsJumping;
 
     private static bool Has(Player player, PowerUpKind kind) => player.Effects.ContainsKey(kind);
 
     private static int LevelOf(Player player, PowerUpKind kind) => player.Effects.GetValueOrDefault(kind).Level;
 
-    private bool IsAsleep(Player player) =>
-        player.Effects.TryGetValue(PowerUpKind.Nap, out var nap) && nap.ExpiresAt - _tick > NapProtectionTicks;
+    // Nappers and players coming down from heaven don't move, and stay protected for a while once they do.
+    private bool StandsStill(Player player) =>
+        StandsStill(player, PowerUpKind.Nap) || StandsStill(player, PowerUpKind.Resurrection);
+
+    private bool StandsStill(Player player, PowerUpKind kind) =>
+        player.Effects.TryGetValue(kind, out var effect) && effect.ExpiresAt - _tick > WakeUpProtectionTicks;
 
     private static bool LeavesTrail(Player player) =>
         player.Drawing && !Has(player, PowerUpKind.Pendolino) && !Has(player, PowerUpKind.GhostMan)
@@ -652,7 +664,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
 
     private double SpeedOf(Player player) =>
         Speed
-        * (IsAsleep(player) ? 0 : 1)
+        * (StandsStill(player) ? 0 : 1)
         * Slowed(SickLeaveSpeedFactor, LevelOf(player, PowerUpKind.SickLeave))
         * (Has(player, PowerUpKind.Granny) ? GrannySpeedFactor : 1)
         * SpedUp(PendolinoSpeedFactor, LevelOf(player, PowerUpKind.Pendolino))
@@ -669,7 +681,8 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
                 PowerUpKind.Pendolino or PowerUpKind.Granny or PowerUpKind.Swift => HitsTrail(player),
                 PowerUpKind.Jumper => player.IsJumping,
                 PowerUpKind.Schengen => HitsWall(player),
-                PowerUpKind.Kebab or PowerUpKind.Teleport or PowerUpKind.Nap => HitsTrail(player) || HitsWall(player),
+                PowerUpKind.Kebab or PowerUpKind.Teleport or PowerUpKind.Nap or PowerUpKind.Resurrection =>
+                    HitsTrail(player) || HitsWall(player),
                 _ => false
             };
 
@@ -689,7 +702,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         }
 
         foreach (var player in _players.Where(p => p.Alive && !Has(p, PowerUpKind.DogInTheManger)))
-        foreach (var powerUp in _powerUps.Where(u => IsTouching(player, u)).ToList())
+        foreach (var powerUp in _powerUps.Where(u => IsTouching(player, u) && CanTake(player, u.Kind)).ToList())
         {
             if (!_powerUps.Remove(powerUp))
                 continue;
@@ -715,8 +728,20 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private static bool IsTouching(Player player, PowerUp powerUp) =>
         Distance((player.X, player.Y), (powerUp.X, powerUp.Y)) < PowerUpRadius + RadiusOf(player);
 
+    private bool CanTake(Player player, PowerUpKind kind) =>
+        kind != PowerUpKind.Resurrection || DeadTeammates(player).Any();
+
+    private IEnumerable<Player> DeadTeammates(Player player) =>
+        _players.Where(p => p.InRound && !p.Alive && p.IsPresent && Side(p) == Side(player));
+
     private void Apply(PowerUp powerUp, Player collector)
     {
+        if (powerUp.Kind == PowerUpKind.Resurrection)
+        {
+            Revive(collector);
+            return;
+        }
+
         if (powerUp.Kind == PowerUpKind.Janitor)
         {
             _mops.Add(new Mop(Math.Clamp(powerUp.Y, MopHalfHeight, Height - MopHalfHeight)));
@@ -806,8 +831,42 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         return victims;
     }
 
+    private void Revive(Player collector)
+    {
+        var dead = DeadTeammates(collector).ToArray();
+        if (dead.Length == 0)
+            return;
+
+        Random.Shared.Shuffle(dead);
+        var player = dead.MinBy(p => p.IsBot)!;
+        Spawn(player, []);
+        (player.X, player.Y, player.Angle) = LandingPlace();
+        player.Alive = player.WasRevived = true;
+        player.Moved = player.Wrapped = true;
+        player.PressedTurn = 0;
+        AddEffect(player, PowerUpKind.Resurrection);
+        MakeHole((player.X, player.Y), LandingHoleRadius);
+        _dusted.Remove(player.Id);
+        _revived.Add(player.Id);
+        SendState();
+    }
+
+    // Away from everyone alive and with as much free space ahead as possible.
+    private (double X, double Y, double Angle) LandingPlace()
+    {
+        var alive = _players.Where(p => p.Alive).ToList();
+        return Enumerable.Range(0, LandingSpotsTried)
+            .Select(_ => (
+                X: (double)Random.Shared.Next(SpawnMargin, Width - SpawnMargin),
+                Y: (double)Random.Shared.Next(SpawnMargin, Height - SpawnMargin),
+                Angle: Random.Shared.NextDouble() * 2 * Math.PI))
+            .MaxBy(place => Openness(place.X, place.Y, place.Angle)
+                + alive.Min(p => Math.Min(LandingDistance, Distance((place.X, place.Y), (p.X, p.Y)))) / LandingDistance);
+    }
+
     private void TurnToDust(List<Player> victims)
     {
+        _revived.RemoveAll(id => victims.Any(p => p.Id == id));
         WipeTrails(victims.Select(p => p.Id).ToHashSet());
         _dusted.AddRange(victims.Select(p => p.Id));
         foreach (var victim in victims)
@@ -817,9 +876,20 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
     private void AddPowerUp() =>
         _powerUps.Add(new PowerUp(
             ++_nextPowerUpId,
-            Random.Shared.GetItems(PowerUpKinds, 1)[0],
+            RandomKind(),
             Random.Shared.Next(40, Width - 40),
             Random.Shared.Next(40, Height - 40)));
+
+    // Resurrection only shows up while somebody can use it, and more often than the others, because that rarely lasts long.
+    private PowerUpKind RandomKind()
+    {
+        var chances = _players.Any(p => p.Alive && DeadTeammates(p).Any()) ? ResurrectionChances : 0;
+        var kinds = PowerUpKinds
+            .Where(kind => kind != PowerUpKind.Resurrection)
+            .Concat(Enumerable.Repeat(PowerUpKind.Resurrection, chances))
+            .ToArray();
+        return Random.Shared.GetItems(kinds, 1)[0];
+    }
 
     private static (double X, double Y) Ahead(Player player, double distance) =>
         (player.X + Math.Cos(player.Angle) * distance, player.Y + Math.Sin(player.Angle) * distance);
@@ -977,12 +1047,14 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         foreach (var player in crashed)
             player.Alive = false;
 
+        // Bringing a teammate back must not cost points, so only the first crash in a round counts.
+        var scoring = crashed.Where(p => !p.WasRevived).ToList();
         foreach (var survivor in _players.Where(p => p.Alive))
-            survivor.Score += crashed.Count(p => Side(p) != Side(survivor));
+            survivor.Score += scoring.Count(p => Side(p) != Side(survivor));
 
         // A team scores once per crashed opponent, no matter how many of its players are still alive.
         foreach (var team in _players.Where(p => p.Alive).Select(p => p.Team).Distinct())
-            _teamScores[team] += crashed.Count(p => p.Team != team);
+            _teamScores[team] += scoring.Count(p => p.Team != team);
 
         var sidesLeft = _players.Where(p => p.Alive).GroupBy(Side).ToList();
         var onlyBotsLeft = !sidesLeft.Any(side => _players.Any(p => !p.IsBot && Side(p) == side.Key));
@@ -1039,6 +1111,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
             jumping = moved.Where(p => p.IsJumping).Select(p => p.Id).ToArray(),
             hurt = moved.Where(IsHurt).Select(p => p.Id).ToArray(),
             dusted = _dusted.ToArray(),
+            revived = _revived.ToArray(),
             teleportMs = _teleportsAt.TryPeek(out var teleportAt) ? (teleportAt - _tick) * 1000 / TicksPerSecond : 0,
             portals = _portals.ToArray()
         };
@@ -1051,6 +1124,7 @@ public partial class Game(IHubContext<GameHub> hub) : BackgroundService
         _wiped.Clear();
         _ripped.Clear();
         _dusted.Clear();
+        _revived.Clear();
         _portals.Clear();
         foreach (var player in moved)
             player.Moved = player.Wrapped = player.Stamped = false;

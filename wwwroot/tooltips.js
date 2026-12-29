@@ -32,6 +32,7 @@ const EFFECTS = [
   { effect: "Wszyscy, Ty też, dostają ten sam losowy efekt: dobry albo zły." },
   { effect: "Kolory na ich ekranie ciągle się zmieniają.", seconds: 6 },
   { effect: "Wszyscy, Ty też, jadą dużo szybciej.", seconds: 4 },
+  { effect: "Jeden zmarły ziom z Twojej drużyny schodzi z nieba i gra dalej. Po lądowaniu przez 2 s jest nieśmiertelny. Bez zmarłego w drużynie tego nie zbierzesz." },
 ];
 const TARGETS = { good: "Dla Ciebie", bad: "Na przeciwników", neutral: "Dla wszystkich" };
 const HOVER_RADIUS = 24;

@@ -55,6 +55,7 @@ const POWER_UPS = [
   { label: "Coś się dzieje", text: "Losowy efekt dla wszystkich!", fill: "M12 .5 23.8 22.5H.2zM10.6 8l.5 7.5h1.8l.5-7.5zM10.5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z" },
   { label: "Matka wie?", text: "Matka wie, że ćpiesz? Kolory wariują!", startText: "Kolory Ci wariują!", stronger: "kolory wariują jeszcze szybciej", fill: "M12 4.5C6.5 4.5 2.5 8.5.5 12c2 3.5 6 7.5 11.5 7.5S21.5 15.5 23.5 12C21.5 8.5 17.5 4.5 12 4.5zM6.5 12a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0zM8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0zM10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" },
   { label: "Uciekać!", text: "Uwaga, uciekać! Wszyscy przyspieszają!", startText: "Uwaga, wszyscy przyspieszają!", stronger: "wszyscy jeszcze szybciej", fill: "M1.5 4 9.5 12 1.5 20V15L4.5 12 1.5 9zM8.5 4 16.5 12 8.5 20V15L11.5 12 8.5 9zM15.5 4 23.5 12 15.5 20V15L18.5 12 15.5 9z" },
+  { label: "Wskrzeszenie", text: "Alleluja! Zmarły ziom wraca do gry!", startText: "Wracasz do gry i przez chwilę nic Cię nie zabije!", fill: "M7.4 10.8a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0zM6.6 12.2C3.5 8.4 1.6 8 .3 8.4c.2 5.6 2.6 9.6 7.9 10.6zM17.4 12.2C20.5 8.4 22.4 8 23.7 8.4c-.2 5.6-2.6 9.6-7.9 10.6zM8.5 16.5h7l1.8 6H6.7z", line: "M7.5 3.2a4.5 1.7 0 1 0 9 0a4.5 1.7 0 1 0-9 0z", width: 1.5 },
 ];
 const stackText = kind => POWER_UPS[kind].stronger ?? "działa dłużej";
 const CHILD_BENEFIT_KIND = 3;
@@ -73,6 +74,7 @@ const TRIP_KIND = 29;
 const RUN_AWAY_KIND = 30;
 // These have no timed effect of their own to announce, so everyone is told when they are picked up.
 const ANNOUNCED_KINDS = [SNAP_KIND, RADOM_LADY_KIND, TELEPORT_KIND, RIP_KIND, NOTHING_KIND, HAPPENING_KIND];
+const RESURRECTION_KIND = 31;
 const PICKUP_SOUNDS = {
   0: "kebab",
   2: "sickLeave",
@@ -98,8 +100,9 @@ const PICKUP_SOUNDS = {
   [HAPPENING_KIND]: "happening",
   [TRIP_KIND]: "trip",
   [RUN_AWAY_KIND]: "runAway",
+  [RESURRECTION_KIND]: "resurrection",
 };
-const GOOD_KINDS = [0, 1, 2, CHILD_BENEFIT_KIND, 4, 5, 6, 7, 8, RADOM_LADY_KIND, JUMPER_KIND, SWIFT_KIND];
+const GOOD_KINDS = [0, 1, 2, CHILD_BENEFIT_KIND, 4, 5, 6, 7, 8, RADOM_LADY_KIND, JUMPER_KIND, SWIFT_KIND, RESURRECTION_KIND];
 const NEUTRAL_KINDS = [SNAP_KIND, TELEPORT_KIND, NOTHING_KIND, HAPPENING_KIND, RUN_AWAY_KIND];
 const categoryOf = kind => NEUTRAL_KINDS.includes(kind) ? "neutral" : GOOD_KINDS.includes(kind) ? "good" : "bad";
 const SHAPES = {
@@ -130,6 +133,7 @@ const TRIP = 1 << TRIP_KIND;
 const AIRBORNE_SCALE = 1.7;
 const HAPPENING_MS = 500;
 const TRIP_SECONDS = [3, 2, 1.4];
+const RESURRECTION = 1 << RESURRECTION_KIND;
 const TELEPORT_DELAY_MS = 3000;
 const CAPTCHA_KINDS = [0, 1, 9, 10, 12, 16];
 const MOP_HEIGHT = 100;
@@ -208,6 +212,7 @@ connection.on("round", ({ start, history }) => {
   rips.clear();
   jumping = hurt = [];
   portals.clear();
+  heaven.clear();
   teleportMs = 0;
   mops = [];
   for (const move of start) moveTo(...move);
@@ -246,6 +251,10 @@ connection.on("tick", tick => {
       playSound("teleport");
       ringUntil = shownAt + RING_MS;
     }
+    for (const id of tick.revived ?? []) {
+      if (id === myId) ringUntil = shownAt + RING_MS;
+      else showCheer(`Alleluja! ${state.players.find(p => p.id === id)?.name} wraca do gry!`);
+    }
     announceEffects(before, positions.get(myId)?.effects ?? 0);
     announceStacks(levelsBefore, positions.get(myId)?.levels ?? {});
     if (hurt.includes(myId) && !wasHurt) showCheer("Auć! Lądowanie boli!");
@@ -254,7 +263,7 @@ connection.on("tick", tick => {
 
 const teleportSeconds = () => Math.ceil(teleportMs / 1000);
 
-function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims, teleportMs: msToTeleport = 0, portals: opened = [], ripped = [], jumping: inAir = [], hurt: landed = [] }, shownAt) {
+function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims, teleportMs: msToTeleport = 0, portals: opened = [], ripped = [], jumping: inAir = [], hurt: landed = [], revived = [] }, shownAt) {
   jumping = inAir;
   hurt = landed;
   teleportMs = msToTeleport;
@@ -268,6 +277,11 @@ function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims, 
   for (const [x, y, radius] of holes) eraseDot(x / 10, y / 10, radius);
   for (const [x, y, id, angle] of piles) paintPile(x / 10, y / 10, id, angle / 1000);
   for (const move of moves) moveTo(...move);
+  for (const id of revived) {
+    dusted.delete(id);
+    const { x, y } = positions.get(id);
+    if (shownAt) heaven.open(id, x, y, shownAt);
+  }
 }
 
 function turnToDust(moves, wiped, now) {
@@ -352,7 +366,7 @@ function playEffectSounds(effects) {
 function announceStacks(before, after) {
   const stacked = Object.keys(after).map(Number).filter(effect => after[effect] > before[effect]);
   if (stacked.length === 0) return;
-  const kind = Math.log2(stacked[0]);
+  const kind = [...POWER_UPS.keys()].find(kind => 1 << kind === stacked[0]);
   showCheer(`${POWER_UPS[kind].label} ×${after[stacked[0]]}: ${stackText(kind)}!`);
   playEffectSounds(stacked.reduce((effects, effect) => effects | effect, 0));
 }
@@ -614,6 +628,7 @@ function drawHeads(now) {
   if (state.phase === "Playing" && mops.length > 0) drawPacmen(now);
 
   portals.draw(heads, trails.canvas, now, lightMode);
+  heaven.draw(heads, now, lightMode);
   const teleporting = state.phase === "Playing" && teleportMs > 0;
 
   let myDarkHead = null;
@@ -625,7 +640,9 @@ function drawHeads(now) {
     const { x, y, angle, drawing, radius, speed, effects, percentsLeft, levels, travelled } = position;
     const lead = player.alive ? secondsAhead * speed : 0;
     const headX = x + Math.cos(angle) * lead;
-    const headY = y + Math.sin(angle) * lead;
+    const isAngel = player.alive && !!(effects & RESURRECTION);
+    const height = isAngel ? heaven.heightOf(player.id, now) : 0;
+    const headY = y + Math.sin(angle) * lead - height;
 
     if (effects & PENDOLINO && !lightMode) drawTail(position, trailTexture(player.id, effects));
     if (drawing && lead > 0) {
@@ -634,12 +651,14 @@ function drawHeads(now) {
     if (teleporting && player.alive) portals.drawOpening(heads, headX, headY, 1 - teleportMs / TELEPORT_DELAY_MS, now, lightMode);
     const airborne = player.alive && (effects & SWIFT || jumping.includes(player.id));
     if (airborne) drawShadow(headX, headY, radius);
+    if (isAngel) heaven.drawWings(heads, headX, headY, radius + 1, now);
     drawHead(heads, headColors(player.id), headX, headY, angle, (radius + 1) * (airborne ? AIRBORNE_SCALE : 1));
     if (player.alive && hurt.includes(player.id)) drawStars(headX, headY, radius, now);
+    if (isAngel) heaven.drawHalo(heads, headX, headY, radius + 1, now);
     if (player.id === myId && player.alive && (counting || now < ringUntil)) drawMyRing(headX, headY, radius + 7, now);
     heads.strokeStyle = heads.fillStyle = colorOf(player.id);
 
-    if (player.alive && effects) {
+    if (player.alive && effects && height === 0) {
       const active = activeKinds(effects);
       active.forEach((kind, i) => {
         const iconX = headX + (i - (active.length - 1) / 2) * 30;
@@ -651,6 +670,8 @@ function drawHeads(now) {
 
     if (player.alive && effects & NAP && speed === 0 && !lightMode) drawZzz(headX, headY, now);
     if (player.id === myId && player.alive && effects & BLACKOUT) myDarkHead = { x: headX, y: headY, radius: darknessRadius(position) };
+
+    if (isAngel && speed === 0) line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
 
     if (counting) {
       line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
