@@ -160,6 +160,10 @@
     dogInTheManger() {
       playClip("dogInTheManger", { length: 3.33, volume: 1, release: 0.05 });
     },
+    cutCable() {
+      if (clips.cutCable) playClip("cutCable", { length: clips.cutCable.duration, volume: 1, release: 0.05 });
+      else sounds.badPowerUp();
+    },
     crash() {
       tone("triangle", [170, 70], { length: 0.16, volume: 0.45 });
       noise({ length: 0.12, volume: 0.37, filter: "lowpass", cutoff: 500 });
@@ -223,6 +227,7 @@
       loadClip("radomLady", "radomLady.m4a");
       loadClip("captcha", "captcha.m4a");
       loadClip("dogInTheManger", "dogInTheManger.m4a");
+      loadClip("cutCable", "cutCable.m4a");
       loadClip("snap", "snap.m4a");
       loadClip("polsat", "polsat.m4a");
       loadClip("gurom", "gurom.m4a");

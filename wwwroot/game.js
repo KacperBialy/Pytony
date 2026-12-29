@@ -47,6 +47,7 @@ const POWER_UPS = [
   { label: "Teleportacja", text: "Za 3 sekundy wszyscy zamieniają się miejscami!", startText: "Przez 2 sekundy nic Cię nie zabije!", fill: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM6.6 12a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0-10.8 0zM10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0z", line: "M12 4H18.5M17.7 6.3 22.3 10.9M20 12V18.5M17.7 17.7 13.1 22.3M12 20H5.5M6.3 17.7 1.7 13.1M4 12V5.5M6.3 6.3 10.9 1.7", width: 1.6 },
   { label: "Captcha", text: "Udowodnij, że nie jesteś wężem!", stronger: "kolejna captcha do rozwiązania", line: "M20 12v8.5H3.5V4H15M8 11l4 4.5L22 4", width: 2.8 },
   { label: "Pies ogrodnika", text: "Sam nie zje i Tobie power-upa nie da!", fill: "M5.6 3.5C2 3 .6 6.5.8 11c.1 3.2 1 5.5 2.5 5.5s2-2.5 2-5.5zM18.4 3.5C22 3 23.4 6.5 23.2 11c-.1 3.2-1 5.5-2.5 5.5s-2-2.5-2-5.5zM7.2 3h9.6c.8 3 1.1 6.5 1.1 10 0 5.5-2.2 9.5-5.9 9.5S6.1 18.5 6.1 13c0-3.5.3-7 1.1-10zM8 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM13.2 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM9.4 15.5a2.6 1.8 0 1 0 5.2 0a2.6 1.8 0 1 0-5.2 0z" },
+  { label: "Urwany kabel", text: "Urwiesz mi kabel od internetu! Lagi i ping w kosmos!", stronger: "jeszcze większy ping", fill: "M5.5 1h13v9.5h-3v3h-7v-3h-3zM7.6 3v4h1.4V3zM10.1 3v4h1.4V3zM12.6 3v4H14V3zM15.1 3v4h1.4V3z", line: "M12 13v3.6M3 22.8h5c3 0 4-1 4-3.3M6.8 15.2 9 17.4M17.2 15.2 15 17.4", width: 2.2 },
 ];
 const stackText = kind => POWER_UPS[kind].stronger ?? "działa dłużej";
 const CHILD_BENEFIT_KIND = 3;
@@ -72,6 +73,7 @@ const PICKUP_SOUNDS = {
   [RADOM_LADY_KIND]: "radomLady",
   21: "captcha",
   [DOG_KIND]: "dogInTheManger",
+  23: "cutCable",
 };
 const categoryOf = kind => [SNAP_KIND, TELEPORT_KIND].includes(kind) ? "neutral" : kind < 9 || kind === RADOM_LADY_KIND ? "good" : "bad";
 const SHAPES = {
@@ -95,6 +97,8 @@ const NOKIA = 1 << 12;
 const BLACKOUT = 1 << 13;
 const DRILL = 1 << 16;
 const CAPTCHA = 1 << 21;
+const CUT_CABLE = 1 << 23;
+const FREEZE_MS = [200, 300, 400];
 const TELEPORT_DELAY_MS = 3000;
 const CAPTCHA_KINDS = [0, 1, 9, 10, 12, 16];
 const MOP_HEIGHT = 100;
@@ -133,6 +137,8 @@ let cheerTimer = 0;
 let lastCountdown = 0;
 let ringUntil = 0;
 let teleportMs = 0;
+let frozenUntil = 0;
+let nextFreezeAt = 0;
 const positions = new Map();
 const dusted = new Set();
 
@@ -535,6 +541,7 @@ function scoreRow(name, score, color, stripe = color) {
 
 function drawHeads(now) {
   requestAnimationFrame(drawHeads);
+  if (isFrozen(now)) return;
   playback.advance(now);
   updateMyScreen();
   heads.clearRect(0, 0, 1200, 800);
@@ -712,11 +719,28 @@ function drawZzz(x, y, now) {
   heads.globalAlpha = 1;
 }
 
+// Urwany kabel: the picture stops every now and then, and then jumps ahead to catch up.
+function isFrozen(now) {
+  const isAlive = state?.phase === "Playing" && state.players.find(p => p.id === myId)?.alive;
+  const level = isAlive ? myLevel(CUT_CABLE) : 0;
+  if (!level) {
+    nextFreezeAt = 0;
+    return false;
+  }
+  if (now >= nextFreezeAt) {
+    frozenUntil = now + FREEZE_MS[level - 1];
+    nextFreezeAt = frozenUntil + 250 + Math.random() * 400;
+    $("ping").textContent = `Ping: ${Math.round((.6 + Math.random() * .4) * 999 * level)} ms`;
+  }
+  return now < frozenUntil;
+}
+
 function updateMyScreen() {
   const me = state?.players.find(p => p.id === myId);
   const { effects = 0, levels = {} } = positions.get(myId) ?? {};
   $("cookies").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & COOKIES);
   $("captcha").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & CAPTCHA);
+  $("ping").hidden = state?.phase !== "Playing" || !me?.alive || !(effects & CUT_CABLE);
   $("arena").classList.toggle("drill", state?.phase === "Playing" && !!me?.alive && !!(effects & DRILL));
   $("arena").style.setProperty("--shake", .4 + .6 * (levels[DRILL] ?? 1));
 }

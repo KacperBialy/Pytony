@@ -24,6 +24,7 @@ const EFFECTS = [
   { effect: "Po 3 s odliczania wszyscy żywi gracze losowo zamieniają się miejscami i przez 2 s są nieśmiertelni." },
   { effect: "Captcha zasłania im część planszy, dopóki jej nie rozwiążą.", seconds: 10, atMost: true },
   { effect: "Nie mogą zbierać power-upów.", seconds: 5 },
+  { effect: "Mają lagi: obraz się zacina, a wąż skręca z opóźnieniem.", seconds: 5 },
 ];
 const TARGETS = { good: "Dla Ciebie", bad: "Na przeciwników", neutral: "Dla wszystkich" };
 const HOVER_RADIUS = 24;

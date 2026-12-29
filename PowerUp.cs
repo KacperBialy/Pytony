@@ -24,7 +24,8 @@ public enum PowerUpKind
     RadomLady,
     Teleport,
     Captcha,
-    DogInTheManger
+    DogInTheManger,
+    CutCable
 }
 
 public class Mop(int y)

@@ -53,6 +53,16 @@ canvas { position: absolute; inset: 0; width: 100%; }
   pointer-events: none;
 }
 
+#ping {
+  position: absolute;
+  top: 1.5cqw;
+  left: 1.5cqw;
+  padding: .2em .5em;
+  background: #d3122a;
+  font: 800 max(12px, 2cqw) ui-monospace, monospace;
+  pointer-events: none;
+}
+
 .drill { animation: drill .09s linear infinite; }
 @keyframes drill {
   0%, 100% { transform: translate(0, 0); }
