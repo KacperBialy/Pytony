@@ -16,6 +16,7 @@ public class Player
 
     public bool InRound { get; set; }
     public bool Alive { get; set; }
+    public bool WasRevived { get; set; }
     public double X { get; set; }
     public double Y { get; set; }
     public double Angle { get; set; }
