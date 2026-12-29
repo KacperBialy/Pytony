@@ -96,22 +96,23 @@ Jeszcze niezrobione, bez ikon. Znak zapytania oznacza, że coś jest do ustaleni
 
 ### Z CurveCrash
 
-Power-upy z [CurveCrash](https://curvecrash.com/about), których u nas nie ma.
+Power-upy z [CurveCrash](https://curvecrash.com/about), których u nas nie ma: ✅ robimy, ❌ odpada, ❓ do ustalenia.
 
-| Nazwa | Co robi |
-|---|---|
-| **Split** | Twój wąż dzieli się na trzy i sterujesz wszystkimi naraz. |
-| **Closing Walls** | Plansza się zwęża, aż robi się bardzo mała. |
-| **Finger** | Przeciwnicy skręcają tylko w jedną stronę. |
-| **No Draw** | Strefa, w której nikt nie może zginąć. |
-| **Moving Powerups** | Power-upy jeżdżą po planszy. |
-| **Cheese** | Większe dziury w liniach. |
-| **Thin** | Jesteś o połowę cieńszy. |
-| **Small Turn** | Skręcasz ciaśniej. |
-| **Eraser** | Znikają linie wszystkich. |
-| **Open Walls** | Ściany nie zabijają nikogo. Nasz Schengen działa tylko na zbierającego i jego drużynę. |
-| **Red Turtle** i **Red Speed** | Spowalniasz albo przyspieszasz samych przeciwników. |
-| **Green Corner** | Sam skręcasz pod kątem 90 stopni. Nasza Nokia 3310 działa tylko na przeciwników. |
+| Nazwa | Co robi | Decyzja |
+|---|---|---|
+| **Closing Walls** | Plansza się zwęża, aż robi się bardzo mała. | ✅ Wprowadzamy. |
+| **Thin** | Jesteś o połowę cieńszy. | ✅ Jako „Ant-Man” albo „Mały, ale wariat”. Nazwa do wyboru. |
+| **Small Turn** | Skręcasz ciaśniej. | ✅ Jako Maluch (samochód), przeciwieństwo Tira z naczepą. |
+| **Red Turtle** | Spowalniasz samych przeciwników. | ✅ Dodajemy. |
+| **Finger** | Przeciwnicy skręcają tylko w jedną stronę. | ❓ Raczej odpada, ale to nie jest pewne. |
+| **Eraser** | Znikają linie wszystkich. | ❓ Bez decyzji. To nie to samo co power-up z Kononowiczem, bo tamten usuwa power-upy z planszy, a nie linie. |
+| **Split** | Twój wąż dzieli się na trzy i sterujesz wszystkimi naraz. | ❌ Bez sensu. |
+| **No Draw** | Strefa, w której nikt nie może zginąć. | ❌ |
+| **Moving Powerups** | Power-upy jeżdżą po planszy. | ❌ |
+| **Cheese** | Większe dziury w liniach. | ❌ |
+| **Open Walls** | Ściany nie zabijają nikogo. | ❌ Schengen jest lepszy: działa tylko na zbierającego i jego drużynę. |
+| **Red Speed** | Przyspieszasz samych przeciwników. | ❌ Mamy już Pendolino i „Uwaga, uciekać!”. |
+| **Green Corner** | Sam skręcasz pod kątem 90 stopni. | ❌ |
 
 ### Z polskich filmików
 
@@ -142,7 +143,7 @@ Nowe tryby, a nie power-upy.
 
 ## Według działania
 
-Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Pomysłów bez opisanego działania tu nie ma.
+Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Pomysłów bez opisanego działania tu nie ma, a te z CurveCrash są wszystkie, także odrzucone.
 
 | Działanie | W grze | Pomysły |
 |---|---|---|
