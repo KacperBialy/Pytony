@@ -45,7 +45,7 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 | <img src="power-ups/drill.svg" width="40" alt="Wiertarka"> | **Wiertarka** | Trzęsie im się cały ekran. | 5 s | 22.12 | Zebrany ponownie: trzęsie jeszcze mocniej. |
 | <img src="power-ups/pig.svg" width="40" alt="Paśnik"> | **Paśnik** | Robią się grubi i trudniej im się przecisnąć. | 6 s | 22.12 | Zebrany ponownie: jeszcze grubiej. |
 | <img src="power-ups/captcha.svg" width="40" alt="Captcha"> | **Captcha** | Captcha zasłania im część planszy, dopóki jej nie rozwiążą. | do 10 s | 22.12 | Zebrany ponownie: kolejna captcha do rozwiązania. |
-| <img src="power-ups/dogInTheManger.svg" width="40" alt="Pies ogrodnika"> | **Pies ogrodnika** | Nie mogą zbierać power-upów. | 5 s | 23.12 | Zebrany ponownie: działa dłużej. |
+| <img src="power-ups/dogInTheManger.svg" width="40" alt="Pies ogrodnika"> | **Pies ogrodnika** | Nie mogą zbierać power-upów. | 5 s | 23.12 | Głos w dźwięku to Testoviron. Zebrany ponownie: działa dłużej. |
 | <img src="power-ups/cutCable.svg" width="40" alt="Urwany kabel"> | **Urwany kabel** | Mają lagi: obraz się zacina, a wąż skręca z opóźnieniem. | 5 s | 29.12 | Zebrany ponownie: jeszcze większy ping. |
 | <img src="power-ups/rip.svg" width="40" alt="Ale urwał!"> | **Ale urwał!** | Każdemu przeciwnikowi odpada najnowszy kawałek linii i robi się przejście. | – | 29.12 | – |
 | <img src="power-ups/trip.svg" width="40" alt="Matka wie?"> | **Matka wie?** | Kolory na ich ekranie ciągle się zmieniają. | 6 s | 29.12 | Zebrany ponownie: kolory wariują jeszcze szybciej. |
@@ -71,7 +71,7 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 | <img src="power-ups/scythe.svg" width="40" alt="Kosa"> | **Kosa** | 🟣 Dla wszystkich | Od razu ginęła losowa połowa żywych graczy, ale ich linie zostawały na planszy. | 22.12 | Tego samego dnia zastąpił ją Snap Thanosa, który usuwa też linie. |
 | <img src="power-ups/relocation.svg" width="40" alt="Przeprowadzka"> | **Przeprowadzka** | 🟣 Dla wszystkich | Wszyscy żywi gracze od razu zamieniali się miejscami. | 22.12–29.12 | Zastąpiła ją Teleportacja z 3 s odliczania i portalami. Tuż przed zmianą doszły 2 s nieśmiertelności, które zostały. |
 
-**Bogactwo** powstało 23.12, ale zrezygnowaliśmy z niego, zanim trafiło do gry.
+**Bogactwo** (🟢 dobry) rzucało na planszę 6 losowych zielonych power-upów. Powstało 23.12, ale zrezygnowaliśmy z niego, zanim trafiło do gry.
 
 ## Pomysły
 
@@ -96,22 +96,23 @@ Jeszcze niezrobione, bez ikon. Znak zapytania oznacza, że coś jest do ustaleni
 
 ### Z CurveCrash
 
-Power-upy z [CurveCrash](https://curvecrash.com/about), których u nas nie ma.
+Power-upy z [CurveCrash](https://curvecrash.com/about), których u nas nie ma: ✅ robimy, ❌ odpada, ❓ do ustalenia.
 
-| Nazwa | Co robi |
-|---|---|
-| **Split** | Twój wąż dzieli się na trzy i sterujesz wszystkimi naraz. |
-| **Closing Walls** | Plansza się zwęża, aż robi się bardzo mała. |
-| **Finger** | Przeciwnicy skręcają tylko w jedną stronę. |
-| **No Draw** | Strefa, w której nikt nie może zginąć. |
-| **Moving Powerups** | Power-upy jeżdżą po planszy. |
-| **Cheese** | Większe dziury w liniach. |
-| **Thin** | Jesteś o połowę cieńszy. |
-| **Small Turn** | Skręcasz ciaśniej. |
-| **Eraser** | Znikają linie wszystkich. |
-| **Open Walls** | Ściany nie zabijają nikogo. Nasz Schengen działa tylko na zbierającego i jego drużynę. |
-| **Red Turtle** i **Red Speed** | Spowalniasz albo przyspieszasz samych przeciwników. |
-| **Green Corner** | Sam skręcasz pod kątem 90 stopni. Nasza Nokia 3310 działa tylko na przeciwników. |
+| Nazwa | Co robi | Decyzja |
+|---|---|---|
+| **Closing Walls** | Plansza się zwęża, aż robi się bardzo mała. | ✅ Wprowadzamy. |
+| **Thin** | Jesteś o połowę cieńszy. | ✅ Jako „Ant-Man” albo „Mały, ale wariat”. Nazwa do wyboru. |
+| **Small Turn** | Skręcasz ciaśniej. | ✅ Jako Maluch (samochód), przeciwieństwo Tira z naczepą. |
+| **Red Turtle** | Spowalniasz samych przeciwników. | ✅ Dodajemy. |
+| **Finger** | Przeciwnicy skręcają tylko w jedną stronę. | ❓ Raczej odpada, ale to nie jest pewne. |
+| **Eraser** | Znikają linie wszystkich. | ❓ Bez decyzji. To nie to samo co power-up z Kononowiczem, bo tamten usuwa power-upy z planszy, a nie linie. |
+| **Split** | Twój wąż dzieli się na trzy i sterujesz wszystkimi naraz. | ❌ Bez sensu. |
+| **No Draw** | Strefa, w której nikt nie może zginąć. | ❌ |
+| **Moving Powerups** | Power-upy jeżdżą po planszy. | ❌ |
+| **Cheese** | Większe dziury w liniach. | ❌ |
+| **Open Walls** | Ściany nie zabijają nikogo. | ❌ Schengen jest lepszy: działa tylko na zbierającego i jego drużynę. |
+| **Red Speed** | Przyspieszasz samych przeciwników. | ❌ Mamy już Pendolino i „Uwaga, uciekać!”. |
+| **Green Corner** | Sam skręcasz pod kątem 90 stopni. | ❌ |
 
 ### Z polskich filmików
 
@@ -130,11 +131,19 @@ Działanie to luźne propozycje Claude'a, nic tu nie jest jeszcze wybrane.
 | **„Szatan!”** | Przeciwnicy skręcają tylko w jedną stronę, jak Finger. |
 | **Portier z łódzkiej politechniki** | Zamyka przeciwnikom kawałek planszy. |
 | **Pan Elektryk ma dość wyzysku** | Razi prądem i na moment zatrzymuje przeciwników. |
-| **Forfiter i szwajgier**, **„Bartek szukał dziewczyny”**, **„Zajęcie wymagające krzepy”**, **Kapitan Bomba**, **Testoviron** | Jeszcze bez pomysłu. |
+| **Forfiter i szwajgier**, **„Bartek szukał dziewczyny”**, **„Zajęcie wymagające krzepy”**, **Kapitan Bomba** | Jeszcze bez pomysłu. |
+
+### Tryby gry
+
+Nowe tryby, a nie power-upy.
+
+| Nazwa | Dla kogo | Zasady |
+|---|---|---|
+| **Red Light Green Light** | Jeden gracz | Wąż nie jedzie sam, tylko wtedy, gdy trzymasz W albo strzałkę w górę. Na Red Light musisz puścić klawisz, inaczej giniesz. |
 
 ## Według działania
 
-Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Pomysłów bez opisanego działania tu nie ma.
+Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Pomysłów bez opisanego działania tu nie ma, a te z CurveCrash są wszystkie, także odrzucone.
 
 | Działanie | W grze | Pomysły |
 |---|---|---|
