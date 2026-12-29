@@ -105,7 +105,7 @@ Power-upy z [CurveCrash](https://curvecrash.com/about), których u nas nie ma: �
 | **Small Turn** | Skręcasz ciaśniej. | ✅ Jako Maluch (samochód), przeciwieństwo Tira z naczepą. |
 | **Red Turtle** | Spowalniasz samych przeciwników. | ✅ Dodajemy. |
 | **Finger** | Przeciwnicy skręcają tylko w jedną stronę. | ❓ Raczej odpada, ale to nie jest pewne. |
-| **Eraser** | Znikają linie wszystkich. | ❓ Bez decyzji. To nie to samo co power-up z Kononowiczem, bo tamten usuwa power-upy z planszy, a nie linie. |
+| **Eraser** | Znikają linie wszystkich. | ✅ Dodajemy, ale nie wiadomo jeszcze jak: jako osobny power-up albo „Nie będzie niczego” (Kononowicz) czyści wszystko, czyli power-upy i linie. |
 | **Split** | Twój wąż dzieli się na trzy i sterujesz wszystkimi naraz. | ❌ Bez sensu. |
 | **No Draw** | Strefa, w której nikt nie może zginąć. | ❌ |
 | **Moving Powerups** | Power-upy jeżdżą po planszy. | ❌ |
@@ -143,19 +143,19 @@ Nowe tryby, a nie power-upy.
 
 ## Według działania
 
-Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Pomysłów bez opisanego działania tu nie ma, a te z CurveCrash są wszystkie, także odrzucone.
+Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Kolor to kategoria: 🟢 dobry, 🔴 zły, 🟣 dla wszystkich. Pomysłów odrzuconych i bez opisanego działania tu nie ma.
 
 | Działanie | W grze | Pomysły |
 |---|---|---|
-| **Znikają linie** | 🟢 Pacman, 🟢 Baba z Radomia, 🔴 Ale urwał!, 🔴 Człowiek widmo | Eraser, Cheese, Durczok i brudny stół, „Jak robi helikopter?” |
+| **Znikają linie** | 🟢 Pacman, 🟢 Baba z Radomia, 🔴 Ale urwał!, 🔴 Człowiek widmo | Eraser, Durczok i brudny stół, „Jak robi helikopter?” |
 | **Przejeżdżasz przez linie** | 🟢 Kebab, 🟢 Pendolino, 🟢 Dresik, 🟢 Babcia, 🟢 Paweł Jumper, 🟢 Swift nad rondem | Hardkorowy Koksu, „Jest wysoko”, „Nie ma takiego bicia!” |
-| **Nic Cię nie zabije albo ściany są otwarte** | 🟢 Schengen, 🟢 Drzemka | No Draw, Open Walls, „Jem zupę” |
-| **Zmienia prędkość** | 🟢 L4, 🟣 „Uwaga, uciekać!” | Red Turtle, Red Speed, Pan Elektryk |
-| **Zmienia skręcanie** | 🔴 Piwo, 🔴 Tir z naczepą, 🔴 RODO, 🔴 Nokia 3310, 🔴 Anglik, 🔴 Urwany kabel | Szyny były złe, Taki mamy klimat, Finger, „Szatan!”, Small Turn, Green Corner |
+| **Nic Cię nie zabije albo ściany są otwarte** | 🟢 Schengen, 🟢 Drzemka | „Jem zupę” |
+| **Zmienia prędkość** | 🟢 L4, 🟣 „Uwaga, uciekać!” | Red Turtle, Pan Elektryk |
+| **Zmienia skręcanie** | 🔴 Piwo, 🔴 Tir z naczepą, 🔴 RODO, 🔴 Nokia 3310, 🔴 Anglik, 🔴 Urwany kabel | Szyny były złe, Taki mamy klimat, Finger, „Szatan!”, Maluch |
 | **Zmienia to, co widać** | 🔴 Blackout, 🔴 Wiertarka, 🔴 Captcha, 🔴 Matka wie? | Peleryna niewidka, Kameleon |
-| **Zmienia grubość** | 🔴 Paśnik | Thin |
-| **Działa na power-upy albo losuje efekt** | 🟢 800+, 🔴 Pies ogrodnika, 🟣 Nie będzie niczego, 🟣 „Wiedz, że coś się dzieje” | Moving Powerups, „Hemoglobina, taka sytuacja” |
-| **Zabija, ożywia albo przenosi graczy** | 🟣 Snap Thanosa, 🟣 Teleportacja, 🟢 Wskrzeszenie, 🟣 Solówka | Split |
+| **Zmienia grubość** | 🔴 Paśnik | Ant-Man albo Mały, ale wariat |
+| **Działa na power-upy albo losuje efekt** | 🟢 800+, 🔴 Pies ogrodnika, 🟣 Nie będzie niczego, 🟣 „Wiedz, że coś się dzieje” | „Hemoglobina, taka sytuacja” |
+| **Zabija, ożywia albo przenosi graczy** | 🟣 Snap Thanosa, 🟣 Teleportacja, 🟢 Wskrzeszenie, 🟣 Solówka | – |
 | **Zmienia planszę albo zasady rundy** | – | Closing Walls, Portier z łódzkiej politechniki, „Gdzie są flagi?!” |
 
 ### Co się powtarza
