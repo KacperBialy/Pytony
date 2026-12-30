@@ -1,6 +1,6 @@
 # Historia power-upów
 
-Jakie power-upy są w grze, jakie z niej wyleciały i jakie są pomysły na nowe. Stan na 29 grudnia 2026. Wszystkie daty są z 2026 roku i oznaczają dzień, w którym zmiana trafiła na `main`.
+Jakie power-upy są w grze, jakie z niej wyleciały i jakie są pomysły na nowe. Stan na 30 grudnia 2026. Wszystkie daty są z 2026 roku i oznaczają dzień, w którym zmiana trafiła na `main`.
 
 Dodajesz, zmieniasz albo usuwasz power-up? Popraw też ten dokument i ikonę w `docs/power-ups/`.
 
@@ -91,7 +91,7 @@ Jeszcze niezrobione, bez ikon. Znak zapytania oznacza, że coś jest do ustaleni
 | **Peleryna niewidka** | 🟢 Dobry | Na 5 s stajesz się niewidzialny, a linia, którą wtedy rysujesz, też jest niewidzialna. Po 5 s znowu Cię widać. | Żeby nie była za mocna, inni mogliby widzieć Cię z małej odległości jako przezroczystego ducha. |
 | **Szyny były złe** | 🔴 Zły | Przeciwnicy się wykolejają, zamiast jechać prosto (?) | Na czym dokładnie polega wykolejenie. |
 | **Taki mamy klimat** | 🔴 Zły | Lód: przeciwnicy się ślizgają (?) | Czy to ma być lód i jak działa poślizg. |
-| **Jestem hardkorem** | ? | ? | Na razie jest tylko nazwa. |
+| **Jestem hardkorem** | 🟢 Dobry (?) | Im bliżej cudzej linii jedziesz, tym szybciej (?) | To propozycja Claude'a, opis jest w [Dla rocznika 93](#dla-rocznika-93). |
 | **Kameleon** albo **Eliksir wielosokowy** | 🟢 Dobry | Przez jakiś czas wyglądasz jak inny gracz albo przeciwnik. | Nazwa i czas trwania. |
 
 ### Z CurveCrash
@@ -125,7 +125,6 @@ Działanie to luźne propozycje Claude'a, nic tu nie jest jeszcze wybrane.
 | **Durczok i brudny stół** | Znikają linie wszystkich, jak Eraser. |
 | **„Gdzie są flagi?!”** | Wszyscy ścigają się do flagi. |
 | **„Jest wysoko”** | Na chwilę lecisz nad liniami. |
-| **„Jem zupę”** | Stoisz i nic Ci nie grozi. |
 | **„Hemoglobina, taka sytuacja”** | Losowy efekt dla przeciwnika. |
 | **„Nie ma takiego bicia!”** | Jedno zderzenie Ci uchodzi. |
 | **„Szatan!”** | Przeciwnicy skręcają tylko w jedną stronę, jak Finger. |
@@ -171,7 +170,6 @@ Propozycje Claude'a, nic tu nie jest jeszcze wybrane.
 | **Mickiewicz** | [„Ciemno wszędzie, głucho wszędzie”](https://zpe.gov.pl/a/ciemno-wszedzie-glucho-wszedzie-/co-to-bedzie-co-to-bedzie/DwqwdBHUu), „Dziady” cz. II | Blackout, któremu gaśnie też dźwięk |
 | **Duda** | [„Ostry cień mgły”](https://rozrywka.spidersweb.pl/ostry-cien-mgly-andrzej-duda-hot16challenge), maj 2020 | Blackout |
 | **Wałęsa** | „Jestem za, a nawet przeciw” | Anglik |
-| **Małysz** | Skoki narciarskie | Paweł Jumper |
 | **„Kończ waść, wstydu oszczędź”** | [„Potop”](https://www.rp.pl/komentarze/art39467481-artur-bartkiewicz-koncz-wasc-wstydu-oszczedz-czyli-politykow-problem-z-sienkiewiczem), mówi to Kmicic | Solówka |
 | **Kukiriniarz** | [Młodzieżowe Słowo Roku 2026](https://www.se.pl/warszawa/kukiriniarz-plakal-tuff-wybrano-mlodziezowe-slowo-roku-2026-znamy-werdykt-aa-upzE-ePXQ-QUHr.html): młody, brawurowy kierowca hulajnogi | Dresik albo Pendolino |
 | **Czapka niewidka** | Baśnie | Pomysł Peleryna niewidka |
@@ -185,8 +183,65 @@ Propozycje Claude'a, nic tu nie jest jeszcze wybrane.
 Do ustalenia:
 
 - Czy wszystko ma być polskie, czy zostają Thanos i Pacman? Nokia 3310 może zostać, to też polska nostalgia.
-- Czy bierzemy polityków? Szybko się starzeją i mogą dzielić graczy.
+- Czy bierzemy polityków, w tym „Co szkodzi obiecać”? Szybko się starzeją i mogą dzielić graczy.
 - Które trzy motywy z nowym działaniem robimy najpierw? Propozycja: Pyton znad Wisły, Kartony i „Panie Turek”.
+
+### Dla rocznika 93
+
+Motywy z lat 1998–2012: podwórko, telewizja i pierwsze filmiki. Propozycje Claude'a, nic tu nie jest jeszcze wybrane.
+
+**Z nowym działaniem:**
+
+| Motyw | Skąd | Kategoria | Co by robił |
+|---|---|---|---|
+| **Małysz** | Małyszomania, [bułka z bananem](https://www.eska.pl/news/dieta-adama-malysza-to-bulka-z-bananem-o-jego-menu-krazyly-legendy-teraz-wyznal-prawde-31-08-24-aa-NPZB-MeSM-76X6.html) i [Deluxe Ski Jump 2](https://spidersweb.pl/2016/11/skoki-narciarskie-dsj.html) | 🟢 Dobry | Rozbieg, lot nad liniami i telemark. Opis pod tabelą. |
+| **„Jestem hardkorem”** | [YouTube, 24 marca 2009](https://tech.wp.pl/wielka-rocznica-na-polskim-youtube-jestem-hardkorem-ma-juz-10-lat,6363153108936321a) | 🟢 Dobry | Przez 8 s im bliżej cudzej linii jedziesz, tym szybciej. Cztery otarcia, czyli „certyfikaty cztery”, dają punkt. |
+| **Berek** | [Zabawa z podwórka](https://www.decathlon.pl/c/disc/zabawa-w-berka-poznaj-rozne-warianty-tej-gry_909f7b5c-b800-47f1-8515-ce09a5421587) | 🟣 Dla wszystkich | Losowy gracz zostaje berkiem i oddaje go, gdy podjedzie blisko innego. Kto jest berkiem po 10 s, ginie. |
+| **Kamehame-ha** | „Dragon Ball Z” na RTL7. Dzieci [naśladowały ten cios na podwórku](https://klubjagiellonski.pl/2024/03/13/pokolenie-dragon-ball/). | 🟢 Dobry | Ładujesz 1 s, a potem strzelasz przed siebie. Promień wypala wszystkie linie na swojej drodze. |
+| **Kapsle** | [Wyścig pstrykanych kapsli](https://culture.pl/en/article/the-games-that-made-us-polish) | 🟣 Dla wszystkich | Co sekundę każdy dostaje pstryk i ślizga się, aż wyhamuje. |
+| **Tamagotchi** | [Gadżet z lat 90.](https://gloswielkopolski.pl/tylko-dzieci-z-lat-90-to-pamietaja-galeria-memow-ktora-rozczuli-i-rozbawi-20-09-2026/ar/c11p2-27751247) | 🔴 Zły | Przeciwnik ma 6 s, żeby dojechać do miski i nakarmić zwierzaka. Jak nie zdąży, staje na 2 s. |
+| **Boisko z „Kapitana Tsubasy”** | Polonia 1: [boisko jak autostrada](https://www.ppe.pl/publicystyka/427632/to-przez-niego-pustoszaly-polskie-podworka.html) | 🟣 Dla wszystkich | Plansza robi się dwa razy dłuższa na 10 s. |
+| **Czesio** | [„Włatcy móch”](https://en.wikipedia.org/wiki/W%C5%82atcy_m%C3%B3ch), TV4, 2006–2011. Czesio jest zombie i o tym nie wie. | 🟢 Dobry | Gdy zginiesz, jeździsz jeszcze 5 s jako zombie i zostawiasz linię. Punktów za przeżycie nie ma. |
+| **Center Shock** | [Guma, najkwaśniejsza na początku żucia](https://all4mom.pl/slodycze-z-lat-90-i-2000-50-smakow-ktore-pamieta-cale-pokolenie/) | 🔴 Zły | Przeciwnicy skręcają dużo ostrzej, niż chcą. Najmocniej na początku, potem puszcza. |
+
+Jak działałby Małysz:
+
+1. **Rozbieg:** masz do 3 s jazdy na wprost. Im dłużej nie skręcasz, tym dalej polecisz.
+2. **Wybicie:** skręt kończy rozbieg i startujesz. Lecisz nad liniami, nie zostawiasz własnej i prawie nie skręcasz.
+3. **Lądowanie:** na planszy widać punkt lądowania. Klawisz wciśnięty w tym momencie to telemark i 1 s ochrony. Bez niego Tobą buja.
+
+**Nowa nazwa, ikona albo dźwięk:**
+
+| Motyw | Skąd | Do czego pasuje |
+|---|---|---|
+| **„Nie pomalujesz! To je amelinium”** | [Klasyk polskiego internetu](https://www.eska.pl/cinema/news/hity-polskiego-internetu-ktore-przeszly-do-historii-ile-z-nich-znasz-aa-Cmx5-FBmq-5VuR.html) | Człowiek widmo: przeciwnicy nie malują linii |
+| **Hugo** | [Polsat, od 2000](https://gry.interia.pl/newsy/aktualnosci/news-youtuber-zagral-w-gre-hugo-na-telefonie-hit-polsatu-zostal-p,nId,22419693). Grało się klawiszami telefonu, z dużym opóźnieniem. | Urwany kabel |
+| **Gadu-Gadu** | [Status „Niewidoczny” i dźwięk wiadomości](https://antyweb.pl/gg-gadu-gadu-legendy-polskiego-internetu) | Pomysł Peleryna niewidka |
+| **„Ojciec, prać?”** | [Reklama Polleny 2000](https://poradnikprzedsiebiorcy.pl/-najwieksze-ikony-reklamy-polska), lata 90. | Pomysł Eraser: pranie zmywa wszystkie linie |
+| **„Daj kamienia!”** | [Zdenerwowany kibic na meczu](https://komputerswiat.pl/artykuly/redakcyjne/kultowe-internetowe-teksty-ile-ich-znasz/f6ydkwv) | Pomysł Kartony: na planszę lecą kamienie |
+
+### Klasyki polskiego internetu i seriali
+
+Propozycje Claude'a, nic tu nie jest jeszcze wybrane. ⚠️ oznacza, że pochodzenie jest słabiej potwierdzone.
+
+| Motyw | Skąd | Kategoria | Co by robił |
+|---|---|---|---|
+| **O dwóch takich, co wyrzucają wersalkę** | [Hit Wykopu z lutego 2011](https://wykop.pl/link/630921/o-dwoch-takich-co-wyrzucaja-wersalke) | 🔴 Zły | Nad przeciwnikami pojawia się cień, a po 1,5 s spada wersalka. Kto nie uciekł, ginie, a linie pod nią znikają. |
+| **Ojciec z synem otwiera szampana** | [Domowe nagranie z 1997](https://www.wprost.pl/kraj/10792342/to-otwarcie-szampana-widziala-cala-polska-ojciec-i-syn-powrocili-po-25-latach.html) | 🟣 Dla wszystkich | Korek przez 6 s odbija się od ścian. Robi dziury w liniach, a trafionego gracza obraca. |
+| **„Będę grał w grę”** | [Sonda o sylwestrze, Gliwice](https://mapamemow.pl/memes/bede-gral-w-gre) | 🟢 Dobry | Wymówka: następny zły power-up na Ciebie nie działa. |
+| **„Andrzeju, nie denerwuj się”** | [Uszkodzony wojskowy wóz WZT-1](https://komputerswiat.pl/artykuly/redakcyjne/kultowe-internetowe-teksty-ile-ich-znasz/f6ydkwv) | 🟢 Dobry | Zdejmuje z Ciebie wszystkie złe efekty. „Wyklepie się”. |
+| **„A komu to potrzebne? A dlaczego?”** | [Sonda siewie.tv](https://www.youtube.com/watch?v=gPq5EY1O09g) o legalizacji marihuany, styczeń 2012. Dwie panie nie chcą niczego nowego. | 🟣 Dla wszystkich | Przez 8 s żaden zebrany power-up nie działa, a efekty, które już trwają, zostają do końca. |
+| **Coco Jambo na organach** | [Piosenka zagrana na 300-letnich organach](https://joemonster.org/filmy/37690/Koscielne_Coco_Jambo) | 🟣 Dla wszystkich | Przez 8 s można skręcać tylko w rytm muzyki. |
+| **„Krzysiu, jem zupę”** | [Filmik z wakacji w Mielnie](https://www.youtube.com/watch?v=og3joJPdD34) (kopia, pierwszy skasowano). ⚠️ Że zupa była na kaca, po kilku dniach prawie bez jedzenia, mówi tylko [odcinek DOMINEWS](https://www.youtube.com/watch?v=d6pbQr-85wI&t=128s). | 🟢 Dobry | Zupa stawia na nogi. Przez 2 s jesz i jedziesz o połowę wolniej, potem przez 8 s złe power-upy na Ciebie nie działają. |
+| **Piston, Nusiek i Romek** | [Dzieciak prowokuje pijaka](http://www.lol2.pl/filmik_18430_piston-nusiek-i-romek-w.php) | 🟣 Dla wszystkich | Wkurzony pijak goni najbliższego gracza. |
+| **Pożar stogu** | Hasło „styrta się pali”. Bez nagrania i bez cytatu: to prawdziwe zgłoszenie, a [sąd nakazał je usunąć](https://lublin.eska.pl/dramat-80-letniej-jadwigi-po-zgloszeniu-pozaru-nagranie-ze-styrta-doprowadzilo-do-procesu-z-policja-aa-qufW-iFDM-XbsV.html). | 🟣 Dla wszystkich | Na planszy płonie stóg. Ogień idzie po liniach, które go dotykają, i je wypala. Kto wjedzie w ogień, ginie. |
+| **„Moje pole!”** | [Kompilacja, ok. 5:24](https://www.youtube.com/watch?v=kV8_RfdyXnY&t=324s). ⚠️ Oryginału jeszcze nie ma. | 🟢 Dobry | Przez 8 s zamknięta pętla z Twojej linii staje się Twoim polem. Kto inny na nie wjedzie, ginie. |
+| **„Co się stało?”** | „Klan”: Maciek [zasypia w wannie](http://jakimem.blogspot.com/2010/07/maciek-z-klanu.html), a rodzina otwiera drzwi śrubokrętem. ⚠️ Opis sceny jest z bloga, numeru odcinka nie znamy. | 🔴 Zły | Przeciwnicy zasypiają na 1,5 s: ekran im gaśnie, a wąż jedzie prosto. Budzą się z napisem „Co się stało?”. |
+| **Sonda uliczna („Kradnę”, „Daję!”)** | [Niby-telewizyjna sonda](https://kultura.onet.pl/film/recenzje/czeka-na-nas-swiat/9shhsj6) o tym, z czego ludzie żyją, w filmie „Czeka na nas świat” (2006) | 🟢 Dobry | Losujesz odpowiedź. „Kradnę”: następny dobry power-up przeciwnika trafia do Ciebie. „Zbieram złom”: przez 3 s kasujesz linie, w które wjeżdżasz. „Daję!”: oddajesz swoje złe efekty najbliższemu przeciwnikowi. |
+| **Beatboxer z „Klanu”** | [Odcinek 4173, 2023](https://swiatseriali.interia.pl/newsy/seriale/klan-380/news-klan-odcinek-4173-dozna-szoku-na-wiesc-ze-zostanie-ojcem,nId,6850451): Karol słyszy, że będzie ojcem, zastyga i beatboxuje coraz głośniej. | 🔴 Zły | Przeciwnicy zamierają na pół sekundy, a potem przez 6 s beat szarpie nimi coraz mocniej. |
+| **„Co szkodzi obiecać”** | „Cóż szkodzi obiecać?”, [poseł KO Przemysław Witek w Polsat News](https://www.money.pl/podatki/posel-ko-wypalil-ws-postulatu-mentzena-coz-szkodzi-obiecac-7159009615235840a.html), 20 maja 2025, o nowych podatkach. Potem dodał, że to żarcik. | 🔴 Zły | Następny dobry power-up każdego przeciwnika tylko obiecuje: jest ikona, dźwięk i wielki napis, a potem nic się nie dzieje. |
+
+Teksty z „Klanu” i filmu lepiej nagrać własnym głosem, bo nagrania należą do ich twórców.
 
 ### Tryby gry
 
@@ -202,16 +257,16 @@ Każdy power-up jest w jednej grupie, według tego, co robi przede wszystkim. Ko
 
 | Działanie | W grze | Pomysły |
 |---|---|---|
-| **Znikają linie** | 🟢 Pacman, 🟢 Baba z Radomia, 🔴 Ale urwał!, 🔴 Człowiek widmo | Eraser, Durczok i brudny stół, „Jak robi helikopter?” |
-| **Przejeżdżasz przez linie** | 🟢 Kebab, 🟢 Pendolino, 🟢 Dresik, 🟢 Babcia, 🟢 Paweł Jumper | Hardkorowy Koksu, „Jest wysoko”, „Nie ma takiego bicia!” |
-| **Nic Cię nie zabije albo ściany są otwarte** | 🟢 Schengen, 🟢 Drzemka | „Jem zupę”, Tusk |
-| **Zmienia prędkość** | 🟢 L4, 🟣 „Uwaga, uciekać!” | Red Turtle, Pan Elektryk, Kopernik, Basen Narodowy |
-| **Zmienia skręcanie** | 🔴 Piwo, 🔴 Tir z naczepą, 🔴 RODO, 🔴 Nokia 3310, 🔴 Anglik, 🔴 Urwany kabel | Szyny były złe, Taki mamy klimat, Finger, „Szatan!”, Maluch |
+| **Znikają linie** | 🟢 Pacman, 🟢 Baba z Radomia, 🔴 Ale urwał!, 🔴 Człowiek widmo | Eraser, Durczok i brudny stół, „Jak robi helikopter?”, Kamehame-ha, Pożar stogu |
+| **Przejeżdżasz przez linie** | 🟢 Kebab, 🟢 Pendolino, 🟢 Dresik, 🟢 Babcia, 🟢 Paweł Jumper | Hardkorowy Koksu, „Jest wysoko”, „Nie ma takiego bicia!”, Małysz |
+| **Nic Cię nie zabije albo ściany są otwarte** | 🟢 Schengen, 🟢 Drzemka | Tusk |
+| **Zmienia prędkość** | 🟢 L4, 🟣 „Uwaga, uciekać!” | Red Turtle, Pan Elektryk, Kopernik, Basen Narodowy, „Jestem hardkorem”, Kapsle, Tamagotchi, Beatboxer z „Klanu” |
+| **Zmienia skręcanie** | 🔴 Piwo, 🔴 Tir z naczepą, 🔴 RODO, 🔴 Nokia 3310, 🔴 Anglik, 🔴 Urwany kabel | Szyny były złe, Taki mamy klimat, Finger, „Szatan!”, Maluch, Center Shock, Coco Jambo, „Co się stało?” |
 | **Zmienia to, co widać** | 🔴 Blackout, 🔴 Wiertarka, 🔴 Captcha, 🔴 Matka wie? | Peleryna niewidka, Kameleon, Grzybobranie |
 | **Zmienia grubość** | 🔴 Paśnik | Ant-Man albo Mały, ale wariat |
-| **Działa na power-upy albo losuje efekt** | 🟢 800+, 🔴 Pies ogrodnika, 🟣 Nie będzie niczego, 🟣 „Wiedz, że coś się dzieje” | „Hemoglobina, taka sytuacja”, Szatniarz z „Misia”, Zonk, Lagun z Krakowa, Awizo |
-| **Zabija, ożywia albo przenosi graczy** | 🟣 Snap Thanosa, 🟣 Teleportacja, 🟢 Wskrzeszenie, 🟣 Solówka | – |
-| **Zmienia planszę albo zasady rundy** | – | Closing Walls, Portier z łódzkiej politechniki, „Gdzie są flagi?!”, Pyton znad Wisły, Kartony Hanki Mostowiak, „Panie Turek”, Płot Kargula i Pawlaka, Krzysztof Jarzyna, Parawaning, Krowa z Jeziora Nyskiego, Kot prezesa |
+| **Działa na power-upy albo losuje efekt** | 🟢 800+, 🔴 Pies ogrodnika, 🟣 Nie będzie niczego, 🟣 „Wiedz, że coś się dzieje” | „Hemoglobina, taka sytuacja”, Szatniarz z „Misia”, Zonk, Lagun z Krakowa, Awizo, „Będę grał w grę”, „Andrzeju, nie denerwuj się”, „A komu to potrzebne?”, „Jem zupę”, Sonda uliczna, „Co szkodzi obiecać” |
+| **Zabija, ożywia albo przenosi graczy** | 🟣 Snap Thanosa, 🟣 Teleportacja, 🟢 Wskrzeszenie, 🟣 Solówka | Berek, Czesio, Wersalka |
+| **Zmienia planszę albo zasady rundy** | – | Closing Walls, Portier z łódzkiej politechniki, „Gdzie są flagi?!”, Pyton znad Wisły, Kartony Hanki Mostowiak, „Panie Turek”, Płot Kargula i Pawlaka, Krzysztof Jarzyna, Parawaning, Krowa z Jeziora Nyskiego, Kot prezesa, Boisko z „Kapitana Tsubasy”, Szampan, „Piston, Nusiek i Romek”, „Moje pole!” |
 
 ### Co się powtarza
 
@@ -227,10 +282,15 @@ Pomysły, które się dublują:
 - **Eraser** i **Durczok i brudny stół** to ten sam pomysł.
 - **Hardkorowy Koksu** robiłby to co Kebab.
 - **„Jest wysoko”** robiłoby to co Pendolino.
-- **„Jem zupę”** robiłoby to co Drzemka.
+- **„Jem zupę”** i **„Będę grał w grę”** chronią przed złymi power-upami: zupa przez 8 s, wymówka tylko przed jednym.
+- **„Andrzeju, nie denerwuj się”** zdejmuje złe efekty, a **„Daję!”** z Sondy ulicznej oddaje je przeciwnikowi.
+- **„Co szkodzi obiecać”** byłoby bliskie Lagunowi z Krakowa: Lagun podrzuca dodatkowe fałszywe power-upy, a tu zawodzi prawdziwy.
+- **Beatboxer**, **Kapsle** i **Coco Jambo** są podobne: jazda szarpie albo idzie w rytm. Propozycja: zostaje Beatboxer.
+- **Małysz** byłby bliski Pawłowi Jumperowi, ale odległość i lądowanie zależą od gracza.
+- **Boisko z „Kapitana Tsubasy”** to odwrotność Closing Walls.
 - **„Nie ma takiego bicia!”** byłoby bliskie Dresikowi.
 - **„Hemoglobina, taka sytuacja”** to „Wiedz, że coś się dzieje”, ale tylko dla przeciwnika.
-- **Pyton znad Wisły**, **Krowa z Jeziora Nyskiego** i **Kot prezesa** to ten sam pomysł: chodząca przeszkoda.
+- **Pyton znad Wisły**, **Krowa z Jeziora Nyskiego** i **Kot prezesa** to ten sam pomysł: chodząca przeszkoda. **Piston, Nusiek i Romek** też, tylko że pijak goni.
 - **Parawaning** i **Portier z łódzkiej politechniki** to prawie ten sam pomysł: zamknięty kawałek planszy.
 - **Kopernik** byłby bliski Panu Elektrykowi: przeciwnicy na moment stają.
 - **Tusk** byłby bliski odrzuconemu No Draw, ale strefa działałaby tylko na Ciebie.
