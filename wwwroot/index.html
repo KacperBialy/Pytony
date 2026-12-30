@@ -74,9 +74,20 @@
           <span>Liczba drużyn</span>
           <div class="switch" id="team-count"></div>
         </div>
+        <div class="row" id="team-picker-row">
+          <span>Składy wybiera</span>
+          <div class="switch">
+            <button id="host-picks">Host</button>
+            <button id="players-pick">Gracze</button>
+          </div>
+        </div>
+        <div id="lineups">
+          <div class="row"><span>Składy</span><button id="shuffle">🎲 Losuj</button></div>
+          <ul id="lineup"></ul>
+        </div>
         <div class="row" id="team-row">
           <span>Twoja drużyna</span>
-          <div id="teams"></div>
+          <div id="teams" class="team-buttons"></div>
         </div>
         <div class="row" id="bots-row">
           <span>Boty</span>

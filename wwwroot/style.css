@@ -172,7 +172,7 @@ button:disabled { cursor: default; opacity: .5; }
 
 .primary { background: var(--accent); border-color: var(--accent); color: #1c1c1c; font-weight: 800; }
 
-.switch, #teams { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
+.switch, .team-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
 .switch button { padding-inline: .65rem; color: #8a8a8a; border-color: #363636; }
 .switch button:not(:disabled):hover { color: var(--text); }
 .switch button.on, .switch button.on:hover { background: var(--text); border-color: var(--text); color: var(--bg); opacity: 1; }
@@ -183,8 +183,14 @@ button:disabled { cursor: default; opacity: .5; }
 #bots button { width: 2.4rem; padding-inline: 0; }
 #light { flex: none; }
 #light.on { background: #1f9a45; border-color: #1f9a45; font-weight: 800; }
-#teams button { width: 2.2rem; height: 2.2rem; padding: 0; background: var(--color); border: 3px solid var(--surface); }
-#teams button.on { box-shadow: 0 0 0 2px var(--text); }
+.team-buttons button { width: 2.2rem; height: 2.2rem; padding: 0; background: var(--color); border: 3px solid var(--surface); }
+.team-buttons button.on { box-shadow: 0 0 0 2px var(--text); opacity: 1; }
+.team-buttons .none { background: var(--bg); color: var(--color); }
+#lineups { display: grid; gap: .5rem; }
+#lineup { display: grid; gap: .35rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.6rem + var(--teams) * 2.6rem), 1fr)); padding: 2px; list-style: none; }
+#lineup li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-width: 0; }
+#lineup span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lineup .team-buttons { flex: none; flex-wrap: nowrap; }
 #skin-row { display: grid; gap: .5rem; }
 #skins { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
 #skins button { height: 1.15rem; border-radius: 3px; padding: 0; border: 0; background-size: 100% 100%; }
@@ -356,7 +362,7 @@ aside footer { display: flex; align-items: center; justify-content: space-betwee
   .panel h1 { font-size: 1.4rem; }
   .switch button { padding: .5rem .6rem; }
   #lobby { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1rem; width: min(34rem, 96%); }
-  #lobby > :not(.row), #frequency-row, #bot-level-row { grid-column: 1 / -1; }
+  #lobby > :not(.row), #frequency-row, #bot-level-row, #team-picker-row { grid-column: 1 / -1; }
 }
 
 @media (max-width: 720px) and (orientation: portrait) {

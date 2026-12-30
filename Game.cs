@@ -58,6 +58,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private const int MaxPlayers = 16;
     private const int SkinCount = 22;
     private const int WinningLead = 2;
+    private const int NoTeam = -1;
     private static readonly string[] TeamNames = ["Czerwoni", "Niebiescy", "Zieloni", "Żółci"];
     private static readonly PowerUpKind[] PowerUpKinds = Enum.GetValues<PowerUpKind>();
     private static readonly Dictionary<PowerUpFrequency, (double DelayFactor, int MaxPowerUps)> Frequencies = new()
@@ -127,6 +128,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private Phase _phase = Phase.Lobby;
     private bool _teamMode;
     private int _teamCount = 2;
+    private bool _hostPicksTeams = true;
     private readonly int[] _teamScores = new int[TeamNames.Length];
     private readonly int[] _teamScoresAtRoundStart = new int[TeamNames.Length];
     private bool _powerUpsEnabled = true;
@@ -305,11 +307,61 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     {
         lock (_lock)
         {
-            if (_phase != Phase.Lobby || team < 0 || team >= _teamCount || Find(connectionId) is not { } player)
+            if (_phase != Phase.Lobby || _hostPicksTeams || team < 0 || team >= _teamCount || Find(connectionId) is not { } player)
                 return;
 
             player.Team = team;
             BalanceBots();
+            SendState();
+        }
+    }
+
+    public void AssignTeam(string connectionId, int playerId, int team)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId) || !_hostPicksTeams || team < NoTeam || team >= _teamCount
+                || _players.FirstOrDefault(p => p.Id == playerId) is not { } player)
+                return;
+
+            player.Team = team;
+            SendState();
+        }
+    }
+
+    public void ShuffleTeams(string connectionId)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId) || !_hostPicksTeams)
+                return;
+
+            var players = _players.ToArray();
+            var teams = Enumerable.Range(0, _teamCount).ToArray();
+            Random.Shared.Shuffle(players);
+            Random.Shared.Shuffle(teams);
+            for (var i = 0; i < players.Length; i++)
+                players[i].Team = teams[i % teams.Length];
+
+            SendState();
+        }
+    }
+
+    public void SetHostPicksTeams(string connectionId, bool enabled)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId) || enabled == _hostPicksTeams)
+                return;
+
+            _hostPicksTeams = enabled;
+            if (!enabled)
+            {
+                foreach (var player in _players.Where(p => !p.IsBot && p.Team == NoTeam))
+                    player.Team = SmallestTeam();
+                BalanceBots();
+            }
+
             SendState();
         }
     }
@@ -346,7 +398,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     {
         lock (_lock)
         {
-            if (!IsHostInLobby(connectionId) || count < 2 || count > TeamNames.Length)
+            if (!IsHostInLobby(connectionId) || count == _teamCount || count < 2 || count > TeamNames.Length)
                 return;
 
             _teamCount = count;
@@ -418,7 +470,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     {
         lock (_lock)
         {
-            if (!IsHostInLobby(connectionId) || (_teamMode && _players.Select(Side).Distinct().Count() < 2))
+            if (!IsHostInLobby(connectionId) || (_teamMode && !TeamsReady))
                 return;
 
             ResetScores();
@@ -445,6 +497,9 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         _phase == Phase.Lobby && Host?.ConnectionId == connectionId;
 
     private int Target => _teamMode ? _teamTarget : _soloTarget;
+
+    private bool TeamsReady =>
+        _players.All(p => p.Team != NoTeam) && _players.Select(p => p.Team).Distinct().Count() > 1;
 
     private int Side(Player player) => _teamMode ? player.Team : player.Id;
 
@@ -1300,6 +1355,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         phase = _phase.ToString(),
         teamMode = _teamMode,
         teamCount = _teamCount,
+        hostPicksTeams = _hostPicksTeams,
         teamScores = _teamScores.ToArray(),
         teamGains = _teamScores.Zip(_teamScoresAtRoundStart, (now, before) => now - before).ToArray(),
         target = Target,

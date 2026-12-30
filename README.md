@@ -20,6 +20,8 @@ Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams
 
 The first player in the lobby is the host, marked with a 👑 on the player list. The host picks the mode, the target score and the power-ups, and starts the game.
 
+In teams, the host also puts players and bots into teams: by hand, or at random with the "Losuj" button. The game can start once everyone has a team. The host can also let the players choose their own teams, and then the bots even them out.
+
 Short on players? The host can add bots in the lobby and set their level: easy, normal or hard. They go after power-ups, cut opponents off and work together in teams. A round ends as soon as only bots are left in it.
 
 ![Lobby](docs/lobby.png)
