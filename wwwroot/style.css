@@ -191,9 +191,8 @@ button:disabled { cursor: default; opacity: .5; }
 #lineup li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-width: 0; }
 #lineup span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #lineup .team-buttons { flex: none; flex-wrap: nowrap; }
-#skin-row { display: grid; gap: .5rem; }
-#skins { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
-#skins button { height: 1.15rem; border-radius: 3px; padding: 0; border: 0; background-size: 100% 100%; }
+#skins { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem .7rem; }
+#skins button { height: 1.6rem; border-radius: 3px; padding: 0; border: 0; background-size: 100% 100%; }
 #skins button.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 #skins button:disabled { opacity: .18; }
 #target { width: 6rem; }
@@ -202,13 +201,21 @@ button:disabled { cursor: default; opacity: .5; }
 
 .panel input[type=checkbox] { flex: none; accent-color: var(--accent); }
 
-#lobby { width: min(35rem, 92%); grid-template-columns: minmax(0, 1fr); }
-#frequency-row > span, #picker-row > * { white-space: nowrap; }
+#lobby { display: flex; flex-direction: column; width: min(35rem, 96%); height: min(44rem, 100%); overflow: hidden; }
+#lobby > * { flex: none; }
+#lobby-tabs { display: flex; border-bottom: 1px solid var(--line); }
+#lobby-tabs button { flex: 1 1 auto; margin-bottom: -1px; padding: .6rem .3rem; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); white-space: nowrap; }
+#lobby-tabs button:hover { color: var(--text); }
+#lobby-tabs button[aria-current=true] { border-color: var(--accent); color: var(--text); font-weight: 800; }
+#lobby-tabs .todo::after { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-left: .35rem; border-radius: 50%; background: var(--accent); }
+#lobby > section { flex: 1; min-height: 0; overflow: auto; padding: 0 3px; }
+#lobby > section > * { padding: .8rem 0; }
+#lobby > section > :not([hidden]) ~ * { border-top: 1px solid #383838; }
+#lobby > footer { display: grid; gap: .6rem; text-align: center; }
 
-#picker { display: flex; flex-direction: column; width: min(34rem, 96%); overflow: hidden; }
-#picker > * { flex: none; }
-#picker-all { justify-content: flex-start; }
-#picker #picker-groups { flex: 0 1 auto; min-height: 0; overflow: auto; display: grid; gap: 1rem; padding: 3px; }
+#picker { display: grid; gap: 1rem; }
+#picker-all { display: flex; gap: .4rem; }
+#picker-groups { display: grid; gap: 1rem; }
 #picker h3 { margin-bottom: .4rem; font-size: 1rem; }
 #picker ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0 .75rem; }
 #picker label { display: flex; align-items: center; gap: .5rem; min-height: 2.4rem; }
@@ -361,14 +368,23 @@ aside footer { display: flex; align-items: center; justify-content: space-betwee
   .panel { gap: .5rem; padding: .8rem; }
   .panel h1 { font-size: 1.4rem; }
   .switch button { padding: .5rem .6rem; }
-  #lobby { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1rem; width: min(34rem, 96%); }
-  #lobby > :not(.row), #frequency-row, #bot-level-row, #team-picker-row { grid-column: 1 / -1; }
+  #lobby > section > * { padding: .6rem 0; }
 }
 
 @media (max-width: 720px) and (orientation: portrait) {
   .panel { position: relative; margin: .8rem auto 3rem; align-self: center; }
-  #picker { max-height: calc(100dvh - 5rem); margin-bottom: .8rem; }
-  .row:has(#mode-solo), #team-count-row, #team-row { grid-column: 1 / -1; }
+  #lobby { height: min(36rem, 100dvh - 5rem); margin-bottom: .8rem; }
+  #frequency-row { flex-wrap: wrap; }
+  #frequency { width: 100%; flex-wrap: nowrap; justify-content: space-between; }
+  #frequency button { flex: 1 1 auto; padding-inline: .3rem; }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  #lobby:not([hidden]) { display: grid; grid-template: auto 1fr auto / 8.5rem minmax(0, 1fr); gap: .6rem 1rem; width: 100%; height: 100%; }
+  #lobby h1 { font-size: 1.2rem; }
+  #lobby-tabs { flex-direction: column; border: 0; }
+  #lobby-tabs button { flex: none; margin: 0; border: 0; border-left: 3px solid transparent; text-align: left; }
+  #lobby > section { grid-area: 1 / 2 / -1 / 2; }
 }
 
 .full {

@@ -183,7 +183,7 @@ let frozenUntil = 0;
 let nextFreezeAt = 0;
 let jumping = [];
 let hurt = [];
-let pickerOpen = false;
+let lobbyTab = "game";
 const positions = new Map();
 const dusted = new Set();
 
@@ -518,9 +518,8 @@ function render() {
   const teamsReady = allHaveTeams && new Set(state.players.map(p => p.team)).size > 1;
 
   $("join").hidden = myId !== 0;
-  pickerOpen &&= inLobby && myId !== 0 && !!state.powerUps;
-  $("lobby").hidden = myId === 0 || !inLobby || pickerOpen;
-  $("picker").hidden = !pickerOpen;
+  $("lobby").hidden = myId === 0 || !inLobby;
+  renderLobbyTabs(me, teamsReady);
   $("stop").hidden = !isHost || inLobby;
   if ($("stop").hidden) $("stop-dialog").close();
   document.body.classList.toggle("in-game", !inLobby);
@@ -544,7 +543,6 @@ function render() {
     button.classList.toggle("on", level === state.botLevel);
     button.disabled = !isHost;
   });
-  $("skin-row").hidden = me?.skin === undefined;
   $("power-ups-row").hidden = state.powerUps === undefined;
   $("power-ups").checked = !!state.powerUps;
   renderPowerUpChoice(isHost);
@@ -581,6 +579,20 @@ function render() {
   $("scores").className = `${state.teamMode ? "teams" : ""} ${rows.length > 8 ? "many" : ""}`;
   $("scores").style.setProperty("--rows", Math.max(1, rows.length));
   $("scores").replaceChildren(...rows);
+}
+
+function renderLobbyTabs(me, teamsReady) {
+  if (lobbyTab === "lineups" && !state.teamMode) lobbyTab = "game";
+  for (const button of $("lobby-tabs").children) {
+    const { tab } = button.dataset;
+    button.setAttribute("aria-current", tab === lobbyTab);
+    if (tab === "lineups") {
+      button.hidden = !state.teamMode;
+      button.classList.toggle("todo", !teamsReady);
+    }
+    if (tab === "skins") button.hidden = me?.skin === undefined;
+  }
+  for (const section of document.querySelectorAll("#lobby > section")) section.hidden = section.dataset.tab !== lobbyTab;
 }
 
 function lobbyHint(isHost, me, allHaveTeams, teamsReady) {
@@ -642,14 +654,13 @@ function renderPowerUpChoice(isHost) {
   const allowed = new Set(state.allowedPowerUps ?? POWER_UPS.keys());
   const count = `${allowed.size} z ${POWER_UPS.length}`;
   $("frequency-row").hidden = state.powerUpFrequency === undefined;
-  $("picker-row").hidden = state.allowedPowerUps === undefined;
-  for (const id of ["frequency-row", "picker-row"]) $(id).classList.toggle("off", !state.powerUps);
-  $("picker-open").disabled = !state.powerUps;
+  $("frequency-row").classList.toggle("off", !state.powerUps);
+  $("picker").hidden = !state.powerUps || state.allowedPowerUps === undefined;
   [...$("frequency").children].forEach((button, frequency) => {
     button.classList.toggle("on", frequency === state.powerUpFrequency);
     button.disabled = !isHost || !state.powerUps;
   });
-  $("picker-open").textContent = $("picker-count").textContent = count;
+  $("picker-count").textContent = count;
   $("picker-all").hidden = !isHost;
   $("picker-select").disabled = allowed.size === POWER_UPS.length;
   $("picker-clear").disabled = allowed.size === 0;
@@ -1302,12 +1313,12 @@ POWER_UPS.forEach(({ label }, kind) => {
   row.dataset.kind = choice.dataset.kind = kind;
 });
 
-function openPicker(open) {
-  pickerOpen = open;
-  render();
+for (const button of $("lobby-tabs").children) {
+  button.onclick = () => {
+    lobbyTab = button.dataset.tab;
+    render();
+  };
 }
-$("picker-open").onclick = () => openPicker(true);
-$("picker-done").onclick = () => openPicker(false);
 $("picker-select").onclick = () => connection.send("AllowPowerUps", [...POWER_UPS.keys()], true);
 $("picker-clear").onclick = () => connection.send("AllowPowerUps", [...POWER_UPS.keys()], false);
 
