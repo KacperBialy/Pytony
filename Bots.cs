@@ -130,18 +130,20 @@ public partial class Game
                 Token = Guid.NewGuid().ToString(),
                 IsBot = true,
                 Name = BotNames.Select(name => $"Bot {name}").First(name => _players.All(p => p.Name != name)),
+                Team = SmallestTeam(),
                 Skin = FirstFreeSkin()
             });
         }
 
-        BalanceBots();
+        if (!_hostPicksTeams)
+            BalanceBots();
     }
 
     private void BalanceBots()
     {
         var bots = _players.Where(p => p.IsBot).ToList();
         foreach (var bot in bots)
-            bot.Team = -1;
+            bot.Team = NoTeam;
 
         foreach (var bot in bots)
             bot.Team = SmallestTeam();
