@@ -47,7 +47,7 @@ W drużynach efekty czasowe dostaje cała Twoja drużyna.
 | <img src="power-ups/dogInTheManger.svg" width="40" alt="Pies ogrodnika"> | **Pies ogrodnika** | Nie mogą zbierać power-upów. | 5 s | 23.12 | Głos w dźwięku to Testoviron. Zebrany ponownie: działa dłużej. |
 | <img src="power-ups/cutCable.svg" width="40" alt="Urwany kabel"> | **Urwany kabel** | Mają lagi: obraz się zacina, a wąż skręca z opóźnieniem. | 5 s | 29.12 | Zebrany ponownie: jeszcze większy ping. |
 | <img src="power-ups/rip.svg" width="40" alt="Ale urwał!"> | **Ale urwał!** | Każdemu przeciwnikowi odpada najnowszy kawałek linii i robi się przejście. | – | 29.12 | – |
-| <img src="power-ups/trip.svg" width="40" alt="Matka wie?"> | **Matka wie?** | Kolory na ich ekranie ciągle się zmieniają. | 6 s | 29.12 | Zebrany ponownie: kolory wariują jeszcze szybciej. |
+| <img src="power-ups/trip.svg" width="40" alt="Matka wie?"> | **Matka wie?** | Kolory na ich ekranie ciągle się zmieniają, a tło planszy miga. | 6 s | 29.12 | Zebrany ponownie: kolory wariują jeszcze szybciej. Tło miga od 30.12, najwyżej 3 razy na sekundę, żeby było bezpieczniej przy epilepsji światłoczułej. |
 
 ### 🟣 Dla wszystkich (6)
 
@@ -302,3 +302,4 @@ Pomysły, które się dublują:
 | 22.12 | Start gry z 22 power-upami. Doszła Captcha. Kosa zmieniła się w Snap Thanosa. |
 | 23.12 | Doszedł Pies ogrodnika. Woźny zmienił się w Pacmana. |
 | 29.12 | Doszły Urwany kabel, Ale urwał!, Paweł Jumper, Swift nad rondem, Nie będzie niczego, „Wiedz, że coś się dzieje”, Matka wie?, „Uwaga, uciekać!”, Wskrzeszenie i Solówka. Przeprowadzka zmieniła się w Teleportację, a Polskie drogi w Człowieka widmo. Wyleciały Dziura w drodze i Swift nad rondem. Power-upy zaczęły się kumulować, a host może wybierać, które się pojawiają. |
+| 30.12 | Matka wie? miga też tłem planszy. |

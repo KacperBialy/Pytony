@@ -12,14 +12,19 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 - Everyone leaves a line behind. Hit a line or a wall and you are out for the round.
 - Lines have small gaps you can slip through.
 - You score a point for every opponent who crashes while you are still alive.
-- In teams, the team scores one point for every opponent who crashes while at least one of its players is still alive.
-- A player brought back by Wskrzeszenie doesn't give anyone points for crashing again in the same round.
+- In teams, a team scores one point for every team that is out before it. With four teams, the winner of the round gets 3 points, the second team 2, the third 1 and the last 0. Teams that go out at the same moment get the same.
+- A player brought back by Wskrzeszenie doesn't give other players points for crashing again in the same round.
 - The first player or team to reach the target score with a lead of at least 2 points wins. Without that lead, the game goes on.
+- The target score adjusts itself in the lobby: 10 points for every opponent, or for every opposing team. The host can type in a different number, and "Auto" brings the automatic one back.
 - After the game, the lobby shows the MVP: the player whose line took out the most opponents. A tie goes to the higher score.
 
 Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams, each skin gets an edge in the team colour. A ring marks your own snake at the start of a round and after everyone swaps places.
 
 The first player in the lobby is the host, marked with a 👑 on the player list. The host picks the mode, the target score and the power-ups, and starts the game.
+
+The lobby has a tab for each group of settings: the game and bots, the lineups (in teams only), the power-ups and your skin. An orange dot on the lineups tab means the teams aren't ready yet.
+
+In teams, the host also puts players and bots into teams: by hand, or at random with the "Losuj" button. The game can start once everyone has a team. The host can also let the players choose their own teams, and then the bots even them out.
 
 Short on players? The host can add bots in the lobby and set their level: easy, normal or hard. They go after power-ups, cut opponents off and work together in teams. A round ends as soon as only bots are left in it.
 
@@ -65,7 +70,7 @@ The icons, exact times and the power-ups that are gone are in the [power-up hist
 | Pies ogrodnika (dog in the manger) | They can't pick up power-ups |
 | Urwany kabel (cut cable) | They lag: the picture stutters and their steering comes late |
 | Ale urwał! (what a rip!) | The newest piece of each opponent's line is torn off |
-| Matka wie? (does your mum know?) | The colours on their screen go wild |
+| Matka wie? (does your mum know?) | The colours on their screen go wild and the background flashes |
 
 **Purple: affects everyone**
 

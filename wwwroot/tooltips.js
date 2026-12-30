@@ -29,7 +29,7 @@ const EFFECTS = [
   { effect: "Przeskakujesz następną linię, w którą wjedziesz. Po lądowaniu przez 2 s Tobą buja.", seconds: 10, atMost: true },
   { effect: "Znikają wszystkie power-upy, które leżą na planszy." },
   { effect: "Wszyscy, Ty też, dostają ten sam losowy efekt: dobry albo zły." },
-  { effect: "Kolory na ich ekranie ciągle się zmieniają.", seconds: 6 },
+  { effect: "Kolory na ich ekranie ciągle się zmieniają, a tło miga.", seconds: 6 },
   { effect: "Wszyscy, Ty też, jadą dużo szybciej.", seconds: 4 },
   { effect: "Jeden zmarły ziom z Twojej drużyny schodzi z nieba i gra dalej. Po lądowaniu przez 2 s jest nieśmiertelny. Bez zmarłego w drużynie tego nie zbierzesz." },
   { effect: "Linie i efekty znikają, a gracze trafiają parami do zamkniętych boksów. Stoją tam 3 s, a potem walczą przez najwyżej 8 s. Kto w drużynach nie ma pary, przesypia walkę." },

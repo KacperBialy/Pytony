@@ -26,6 +26,12 @@ public class GameHub(Game game) : Hub
 
     public void SetTeam(int team) => game.SetTeam(Context.ConnectionId, team);
 
+    public void AssignTeam(int playerId, int team) => game.AssignTeam(Context.ConnectionId, playerId, team);
+
+    public void ShuffleTeams() => game.ShuffleTeams(Context.ConnectionId);
+
+    public void SetHostPicksTeams(bool enabled) => game.SetHostPicksTeams(Context.ConnectionId, enabled);
+
     public void SetSkin(int skin) => game.SetSkin(Context.ConnectionId, skin);
 
     public void SetTeamMode(bool enabled) => game.SetTeamMode(Context.ConnectionId, enabled);
@@ -43,6 +49,8 @@ public class GameHub(Game game) : Hub
     public void SetBotLevel(BotLevel level) => game.SetBotLevel(Context.ConnectionId, level);
 
     public void SetTarget(int target) => game.SetTarget(Context.ConnectionId, target);
+
+    public void SetAutoTarget() => game.SetAutoTarget(Context.ConnectionId);
 
     public void Start() => game.Start(Context.ConnectionId);
 

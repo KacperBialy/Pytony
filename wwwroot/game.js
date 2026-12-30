@@ -18,6 +18,9 @@ const TEAMS = [
   { name: "Żółci", shades: ["#ffd02e", "#ffe993", "#d19a00", "#fff4c9"] },
 ];
 
+const NO_TEAM = -1;
+const NO_TEAM_COLOR = "#adadad";
+
 const stars = Array.from({ length: 12 }, (_, star) => {
   const x = 12 + Math.cos(star * Math.PI / 6) * 9;
   const y = 12 + Math.sin(star * Math.PI / 6) * 9;
@@ -185,7 +188,7 @@ let frozenUntil = 0;
 let nextFreezeAt = 0;
 let jumping = [];
 let hurt = [];
-let pickerOpen = false;
+let lobbyTab = "game";
 const positions = new Map();
 const dusted = new Set();
 
@@ -418,7 +421,8 @@ function skinOf(id) {
 }
 
 function teamColor(id) {
-  return TEAMS[state.players.find(p => p.id === id)?.team ?? 0].shades[0];
+  const { team = 0 } = state.players.find(p => p.id === id) ?? {};
+  return team === NO_TEAM ? NO_TEAM_COLOR : TEAMS[team].shades[0];
 }
 
 function textureOf(skin, id) {
@@ -497,6 +501,7 @@ function drawPreview(texture, length, vertical) {
 function colorOf(id) {
   const player = state.players.find(p => p.id === id);
   if (!player || !state.teamMode) return skinOf(id).colors[0];
+  if (player.team === NO_TEAM) return NO_TEAM_COLOR;
   const teammates = state.players.filter(p => p.team === player.team);
   const { shades } = TEAMS[player.team];
   return shades[teammates.indexOf(player) % shades.length];
@@ -517,12 +522,12 @@ function render() {
   const inLobby = state.phase === "Lobby";
   const isHost = myId !== 0 && state.hostId === myId;
   const me = state.players.find(p => p.id === myId);
-  const teamsReady = new Set(state.players.map(p => p.team)).size > 1;
+  const allHaveTeams = state.players.every(p => p.team !== NO_TEAM);
+  const teamsReady = allHaveTeams && new Set(state.players.map(p => p.team)).size > 1;
 
   $("join").hidden = myId !== 0;
-  pickerOpen &&= inLobby && myId !== 0 && !!state.powerUps;
-  $("lobby").hidden = myId === 0 || !inLobby || pickerOpen;
-  $("picker").hidden = !pickerOpen;
+  $("lobby").hidden = myId === 0 || !inLobby;
+  renderLobbyTabs(me, teamsReady);
   $("stop").hidden = !isHost || inLobby;
   if ($("stop").hidden) $("stop-dialog").close();
   document.body.classList.toggle("in-game", !inLobby);
@@ -531,7 +536,12 @@ function render() {
   $("mvp").textContent = state.mvp ? `🏆 ${state.mvp}` : "";
   $("mode-solo").classList.toggle("on", !state.teamMode);
   $("mode-teams").classList.toggle("on", state.teamMode);
-  $("team-row").hidden = !state.teamMode;
+  $("team-picker-row").hidden = !state.teamMode || state.hostPicksTeams === undefined;
+  $("host-picks").classList.toggle("on", !!state.hostPicksTeams);
+  $("players-pick").classList.toggle("on", !state.hostPicksTeams);
+  $("lineups").hidden = !state.teamMode || !state.hostPicksTeams || !isHost;
+  if (!$("lineups").hidden) renderLineup();
+  $("team-row").hidden = !state.teamMode || !$("lineups").hidden;
   $("team-count-row").hidden = !state.teamMode || state.teamCount === undefined;
   $("bots-row").hidden = state.bots === undefined;
   $("bot-level-row").hidden = !state.bots;
@@ -542,15 +552,17 @@ function render() {
     button.classList.toggle("on", level === state.botLevel);
     button.disabled = !isHost;
   });
-  $("skin-row").hidden = me?.skin === undefined;
   $("power-ups-row").hidden = state.powerUps === undefined;
   $("power-ups").checked = !!state.powerUps;
   renderPowerUpChoice(isHost);
   $("legend-side").textContent = state.teamMode && state.teamCount !== undefined ? "Twoja drużyna" : "Ty";
-  for (const id of ["mode-solo", "mode-teams", "power-ups", "target"]) $(id).disabled = !isHost;
+  for (const id of ["mode-solo", "mode-teams", "host-picks", "players-pick", "power-ups", "target", "auto-target"]) $(id).disabled = !isHost;
+  $("auto-target").classList.toggle("on", state.autoTarget);
+  $("auto-target").setAttribute("aria-pressed", state.autoTarget);
   if (document.activeElement !== $("target")) $("target").value = state.target;
   [...$("teams").children].forEach((button, team) => {
     button.classList.toggle("on", me?.team === team);
+    button.disabled = !!state.hostPicksTeams;
     button.hidden = team >= (state.teamCount ?? TEAMS.length);
   });
   for (const button of $("team-count").children) {
@@ -569,9 +581,7 @@ function render() {
 
   $("start").hidden = !isHost;
   $("start").disabled = state.teamMode && !teamsReady;
-  $("lobby-hint").textContent = !isHost
-    ? `Grę rozpocznie ${state.players.find(p => p.id === state.hostId)?.name ?? "host"}.`
-    : state.teamMode && !teamsReady ? "Gracze muszą być w co najmniej dwóch drużynach." : "";
+  $("lobby-hint").textContent = lobbyHint(isHost, me, allHaveTeams, teamsReady);
 
   $("round").textContent = inLobby ? "Gracze" : `Runda ${state.round}`;
   const goal = inLobby ? state.target : pointsToWin();
@@ -582,18 +592,86 @@ function render() {
   $("scores").replaceChildren(...rows);
 }
 
+function renderLobbyTabs(me, teamsReady) {
+  if (lobbyTab === "lineups" && !state.teamMode) lobbyTab = "game";
+  for (const button of $("lobby-tabs").children) {
+    const { tab } = button.dataset;
+    button.setAttribute("aria-current", tab === lobbyTab);
+    if (tab === "lineups") {
+      button.hidden = !state.teamMode;
+      button.classList.toggle("todo", !teamsReady);
+    }
+    if (tab === "skins") button.hidden = me?.skin === undefined;
+  }
+  for (const section of document.querySelectorAll("#lobby > section")) section.hidden = section.dataset.tab !== lobbyTab;
+}
+
+function lobbyHint(isHost, me, allHaveTeams, teamsReady) {
+  if (!isHost) {
+    const start = `Grę rozpocznie ${state.players.find(p => p.id === state.hostId)?.name ?? "host"}.`;
+    return state.teamMode && me?.team === NO_TEAM ? `Nie masz jeszcze drużyny, przydzieli ją host. ${start}` : start;
+  }
+  if (!state.teamMode || teamsReady) return "";
+  return allHaveTeams ? "Gracze muszą być w co najmniej dwóch drużynach." : "Każdy gracz musi mieć drużynę.";
+}
+
+// Rows are rebuilt only when the players change, so that a tap or the keyboard focus isn't lost on every state.
+function renderLineup() {
+  const list = $("lineup");
+  const key = JSON.stringify([state.teamCount, state.players.map(p => [p.id, p.name])]);
+  if (list.dataset.key !== key) {
+    list.dataset.key = key;
+    list.style.setProperty("--teams", state.teamCount);
+    list.replaceChildren(...state.players.map(lineupRow));
+  }
+  state.players.forEach((player, index) => {
+    for (const button of list.children[index].querySelectorAll("button")) {
+      const isOn = Number(button.dataset.team) === player.team;
+      button.classList.toggle("on", isOn);
+      button.setAttribute("aria-pressed", isOn);
+    }
+  });
+}
+
+function lineupRow({ id, name }) {
+  const row = document.createElement("li");
+  const label = document.createElement("span");
+  const buttons = document.createElement("div");
+  label.textContent = name;
+  buttons.className = "team-buttons";
+  const none = teamButton("Bez drużyny", NO_TEAM_COLOR, () => connection.send("AssignTeam", id, NO_TEAM));
+  none.className = "none";
+  none.textContent = "✕";
+  none.dataset.team = NO_TEAM;
+  buttons.append(...TEAMS.slice(0, state.teamCount).map((team, index) => {
+    const button = teamButton(team.name, team.shades[0], () => connection.send("AssignTeam", id, index));
+    button.dataset.team = index;
+    return button;
+  }), none);
+  for (const button of buttons.children) button.setAttribute("aria-label", `${name}: ${button.title}`);
+  row.append(label, buttons);
+  return row;
+}
+
+function teamButton(title, color, onClick) {
+  const button = document.createElement("button");
+  button.title = title;
+  button.style.setProperty("--color", color);
+  button.onclick = onClick;
+  return button;
+}
+
 function renderPowerUpChoice(isHost) {
   const allowed = new Set(state.allowedPowerUps ?? POWER_UPS.keys());
   const count = `${allowed.size} z ${POWER_UPS.length}`;
   $("frequency-row").hidden = state.powerUpFrequency === undefined;
-  $("picker-row").hidden = state.allowedPowerUps === undefined;
-  for (const id of ["frequency-row", "picker-row"]) $(id).classList.toggle("off", !state.powerUps);
-  $("picker-open").disabled = !state.powerUps;
+  $("frequency-row").classList.toggle("off", !state.powerUps);
+  $("picker").hidden = !state.powerUps || state.allowedPowerUps === undefined;
   [...$("frequency").children].forEach((button, frequency) => {
     button.classList.toggle("on", frequency === state.powerUpFrequency);
     button.disabled = !isHost || !state.powerUps;
   });
-  $("picker-open").textContent = $("picker-count").textContent = count;
+  $("picker-count").textContent = count;
   $("picker-all").hidden = !isHost;
   $("picker-select").disabled = allowed.size === POWER_UPS.length;
   $("picker-clear").disabled = allowed.size === 0;
@@ -640,7 +718,7 @@ function scoreRows(goal) {
 
   if (!state.teamMode) return [...state.players].sort(byScore).map(playerRow);
 
-  return TEAMS
+  const teamRows = TEAMS
     .map((team, index) => ({ ...team, index, members: state.players.filter(p => p.team === index).sort(byScore) }))
     .filter(team => team.members.length > 0)
     .map(team => ({ ...team, score: state.teamScores[team.index], gain: state.teamGains?.[team.index] }))
@@ -650,6 +728,12 @@ function scoreRows(goal) {
       header.className = "team";
       return [header, ...team.members.map(playerRow)];
     });
+
+  const teamless = state.players.filter(p => p.team === NO_TEAM);
+  if (teamless.length === 0) return teamRows;
+  const header = scoreRow("Bez drużyny", { score: "" }, goal, NO_TEAM_COLOR);
+  header.className = "team";
+  return [...teamRows, header, ...teamless.map(playerRow)];
 }
 
 function scoreRow(name, { score, gain }, goal, color, barColor = color, stripe = color) {
@@ -1182,11 +1266,8 @@ for (const type of ["pointerdown", "keydown", "click"]) addEventListener(type, (
 addEventListener("contextmenu", event => event.preventDefault());
 
 TEAMS.forEach((team, index) => {
-  const button = document.createElement("button");
-  button.title = team.name;
+  const button = teamButton(team.name, team.shades[0], () => connection.send("SetTeam", index));
   button.setAttribute("aria-label", `Drużyna: ${team.name}`);
-  button.style.setProperty("--color", team.shades[0]);
-  button.onclick = () => connection.send("SetTeam", index);
   $("teams").append(button);
 });
 
@@ -1277,12 +1358,12 @@ POWER_UPS.forEach(({ label }, kind) => {
   row.dataset.kind = choice.dataset.kind = kind;
 });
 
-function openPicker(open) {
-  pickerOpen = open;
-  render();
+for (const button of $("lobby-tabs").children) {
+  button.onclick = () => {
+    lobbyTab = button.dataset.tab;
+    render();
+  };
 }
-$("picker-open").onclick = () => openPicker(true);
-$("picker-done").onclick = () => openPicker(false);
 $("picker-select").onclick = () => connection.send("AllowPowerUps", [...POWER_UPS.keys()], true);
 $("picker-clear").onclick = () => connection.send("AllowPowerUps", [...POWER_UPS.keys()], false);
 
@@ -1293,10 +1374,18 @@ $("join").onsubmit = event => {
 };
 $("mode-solo").onclick = () => connection.send("SetTeamMode", false);
 $("mode-teams").onclick = () => connection.send("SetTeamMode", true);
+$("host-picks").onclick = () => connection.send("SetHostPicksTeams", true);
+$("players-pick").onclick = () => connection.send("SetHostPicksTeams", false);
+$("shuffle").onclick = () => connection.send("ShuffleTeams");
 $("bots-fewer").onclick = () => connection.send("SetBots", state.bots - 1);
 $("bots-more").onclick = () => connection.send("SetBots", state.bots + 1);
 $("power-ups").onchange = event => connection.send("SetPowerUps", event.target.checked);
-$("target").onchange = event => connection.send("SetTarget", Math.round(event.target.valueAsNumber) || 20);
+$("target").onchange = event => {
+  const target = Math.round(event.target.valueAsNumber);
+  if (target) connection.send("SetTarget", target);
+  else connection.send("SetAutoTarget");
+};
+$("auto-target").onclick = () => connection.send("SetAutoTarget");
 $("start").onclick = () => {
   document.activeElement.blur();
   connection.send("Start");

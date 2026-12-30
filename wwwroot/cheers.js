@@ -170,8 +170,10 @@ const pickCheer = (() => {
   }
 
   function roundStart(state) {
-    const top = Math.max(...sideScores(state).values());
-    return pick(top > 0 && state.target - top <= 2 ? "matchPoint" : "roundStart");
+    const scores = sideScores(state);
+    const top = Math.max(...scores.values());
+    const maxGap = state.teamMode ? scores.size - 1 : 2; // A team gets a point for every team it outlives.
+    return pick(top > 0 && state.target - top <= maxGap ? "matchPoint" : "roundStart");
   }
 
   return (previous, next, myId) => {

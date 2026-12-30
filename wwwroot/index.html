@@ -64,67 +64,89 @@
       <div id="lobby" class="panel" hidden>
         <h1 id="lobby-title">Nowa gra</h1>
         <p id="mvp"></p>
-        <div class="row">
-          <span>Tryb</span>
-          <div class="switch">
-            <button id="mode-solo">Solo</button>
-            <button id="mode-teams">Drużyny</button>
+        <nav id="lobby-tabs" aria-label="Ustawienia gry">
+          <button data-tab="game">Gra</button>
+          <button data-tab="lineups">Składy</button>
+          <button data-tab="power-ups">Power-upy</button>
+          <button data-tab="skins">Skórka</button>
+        </nav>
+        <section data-tab="game">
+          <div class="row">
+            <span>Tryb</span>
+            <div class="switch">
+              <button id="mode-solo">Solo</button>
+              <button id="mode-teams">Drużyny</button>
+            </div>
           </div>
-        </div>
-        <div class="row" id="team-count-row">
-          <span>Liczba drużyn</span>
-          <div class="switch" id="team-count"></div>
-        </div>
-        <div class="row" id="team-row">
-          <span>Twoja drużyna</span>
-          <div id="teams"></div>
-        </div>
-        <div class="row" id="bots-row">
-          <span>Boty</span>
-          <div id="bots">
-            <button id="bots-fewer" aria-label="Mniej botów">−</button>
-            <b id="bots-count"></b>
-            <button id="bots-more" aria-label="Więcej botów">+</button>
+          <div class="row">
+            <label for="target">Punkty do wygranej</label>
+            <div class="switch">
+              <button id="auto-target" title="10 punktów za każdego przeciwnika, a w drużynach za każdą drużynę przeciwną">Auto</button>
+              <input id="target" type="number" min="1" max="500">
+            </div>
           </div>
-        </div>
-        <div class="row" id="bot-level-row">
-          <span>Poziom botów</span>
-          <div class="switch" id="bot-level"></div>
-        </div>
-        <label class="row" id="power-ups-row">
-          <span>Power-upy</span>
-          <input id="power-ups" type="checkbox">
-        </label>
-        <div class="row" id="picker-row">
-          <span>Które</span>
-          <button id="picker-open"></button>
-        </div>
-        <div class="row" id="frequency-row">
-          <span>Jak często</span>
-          <div class="switch" id="frequency"></div>
-        </div>
-        <label class="row">
-          <span>Punkty do wygranej</span>
-          <input id="target" type="number" min="1" max="500">
-        </label>
-        <div id="skin-row">
+          <div class="row" id="bots-row">
+            <span>Boty</span>
+            <div id="bots">
+              <button id="bots-fewer" aria-label="Mniej botów">−</button>
+              <b id="bots-count"></b>
+              <button id="bots-more" aria-label="Więcej botów">+</button>
+            </div>
+          </div>
+          <div class="row" id="bot-level-row">
+            <span>Poziom botów</span>
+            <div class="switch" id="bot-level"></div>
+          </div>
+        </section>
+        <section data-tab="lineups">
+          <div class="row" id="team-count-row">
+            <span>Liczba drużyn</span>
+            <div class="switch" id="team-count"></div>
+          </div>
+          <div class="row" id="team-picker-row">
+            <span>Składy wybiera</span>
+            <div class="switch">
+              <button id="host-picks">Host</button>
+              <button id="players-pick">Gracze</button>
+            </div>
+          </div>
+          <div class="row" id="team-row">
+            <span>Twoja drużyna</span>
+            <div id="teams" class="team-buttons"></div>
+          </div>
+          <div id="lineups">
+            <div class="row"><span>Gracze</span><button id="shuffle">🎲 Losuj</button></div>
+            <ul id="lineup"></ul>
+          </div>
+        </section>
+        <section data-tab="power-ups">
+          <label class="row" id="power-ups-row">
+            <span>Power-upy w grze</span>
+            <input id="power-ups" type="checkbox">
+          </label>
+          <div class="row" id="frequency-row">
+            <span>Jak często</span>
+            <div class="switch" id="frequency"></div>
+          </div>
+          <div id="picker">
+            <div class="row">
+              <span>Wybrane: <b id="picker-count"></b></span>
+              <div id="picker-all">
+                <button id="picker-select" aria-label="Zaznacz wszystkie">Wszystkie</button>
+                <button id="picker-clear" aria-label="Odznacz wszystkie">Żaden</button>
+              </div>
+            </div>
+            <div id="picker-groups"></div>
+          </div>
+        </section>
+        <section data-tab="skins">
           <div class="row"><span>Twoja skórka</span><b id="skin-name"></b></div>
           <div id="skins"></div>
-        </div>
-        <button id="start" class="primary">Start</button>
-        <p id="lobby-hint"></p>
-      </div>
-      <div id="picker" class="panel" hidden>
-        <div class="row">
-          <h1>Power-upy</h1>
-          <b id="picker-count"></b>
-        </div>
-        <div class="row" id="picker-all">
-          <button id="picker-select">Zaznacz wszystkie</button>
-          <button id="picker-clear">Odznacz wszystkie</button>
-        </div>
-        <div id="picker-groups"></div>
-        <button id="picker-done" class="primary">Gotowe</button>
+        </section>
+        <footer>
+          <p id="lobby-hint"></p>
+          <button id="start" class="primary">Start</button>
+        </footer>
       </div>
       <div id="cookies" hidden>
         <b>🍪 Szanujemy Twoją prywatność</b>
