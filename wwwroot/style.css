@@ -77,6 +77,17 @@ canvas { position: absolute; inset: 0; width: 100%; }
   to { filter: hue-rotate(360deg) saturate(1.8); }
 }
 
+/* At most three changes a second, between colours of similar brightness, because fast flashing can trigger seizures. */
+.trip::before { content: ""; position: absolute; inset: 0; animation: trip-background max(2s, var(--trip)) step-end infinite; }
+@keyframes trip-background {
+  0% { background: #57129c; }
+  17% { background: #0a5c2e; }
+  33% { background: #8a1060; }
+  50% { background: #0a4f94; }
+  67% { background: #7a3c00; }
+  83% { background: #005a62; }
+}
+
 #cookies {
   position: absolute;
   width: 46%;
