@@ -64,7 +64,7 @@ The icons, exact times and the power-ups that are gone are in the [power-up hist
 | Pies ogrodnika (dog in the manger) | They can't pick up power-ups |
 | Urwany kabel (cut cable) | They lag: the picture stutters and their steering comes late |
 | Ale urwał! (what a rip!) | The newest piece of each opponent's line is torn off |
-| Matka wie? (does your mum know?) | The colours on their screen go wild |
+| Matka wie? (does your mum know?) | The colours on their screen go wild and the background flashes |
 
 **Purple: affects everyone**
 
