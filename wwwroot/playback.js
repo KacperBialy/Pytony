@@ -1,7 +1,7 @@
 const playback = (() => {
-  const TICK_MS = 1000 / 30;
+  const TICK_MS = 1000 / 60;
   const MAX_DELAY_MS = 120;
-  const SAMPLES = 150;
+  const SAMPLES = 300;
 
   let queue = [];
   let arrivals = [];
