@@ -18,7 +18,7 @@ public class GameHub(Game game) : Hub
 
     public int Join(string token, string name) => game.Join(Context.ConnectionId, token, name);
 
-    public void Turn(int direction) => game.Turn(Context.ConnectionId, direction);
+    public void Turn(int direction, int sentAt) => game.Turn(Context.ConnectionId, direction, sentAt);
 
     public void AcceptCookies() => game.AcceptCookies(Context.ConnectionId);
 

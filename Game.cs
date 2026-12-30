@@ -139,6 +139,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private readonly List<Mop> _mops = [];
     private readonly List<int[]> _holes = [];
     private readonly List<int[]> _piles = [];
+    private readonly List<int[]> _steered = [];
     private readonly List<int[]> _mopped = [];
     private readonly List<int[]> _wiped = [];
     private readonly List<int[]> _ripped = [];
@@ -246,12 +247,16 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         }
     }
 
-    public void Turn(string connectionId, int direction)
+    public void Turn(string connectionId, int direction, int sentAt)
     {
         lock (_lock)
         {
-            if (Find(connectionId) is { } player)
-                Steer(player, Math.Sign(direction));
+            if (Find(connectionId) is not { } player)
+                return;
+
+            Steer(player, Math.Sign(direction));
+            if (_phase == Phase.Playing)
+                _steered.Add([player.Id, sentAt]);
         }
     }
 
@@ -559,6 +564,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         _mops.Clear();
         _holes.Clear();
         _piles.Clear();
+        _steered.Clear();
         _mopped.Clear();
         _wiped.Clear();
         _ripped.Clear();
@@ -1309,6 +1315,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
             moves = moved.Select(PositionMessage).ToArray(),
             holes = _holes.ToArray(),
             piles = _piles.ToArray(),
+            steered = _steered.ToArray(),
             mops = _mopped.ToArray(),
             wiped = _wiped.ToArray(),
             ripped = _ripped.ToArray(),
@@ -1329,6 +1336,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
 
         _holes.Clear();
         _piles.Clear();
+        _steered.Clear();
         _mopped.Clear();
         _wiped.Clear();
         _ripped.Clear();
