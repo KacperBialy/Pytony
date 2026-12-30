@@ -37,7 +37,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private const int JumpTicks = 7 * TicksPerSecond / 10;
     private const int HurtTicks = 2 * TicksPerSecond;
     private const int RipLength = 300;
-    private const double TurnStep = 90.0 / 35 / TicksPerSecond;
+    private const double TurnStep = Speed / 30 / TicksPerSecond;
     private const double TruckTurnFactor = 0.4;
     private const double BeerSwayFactor = 0.8;
     private const double BeerSwayFrequency = 0.12;

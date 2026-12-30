@@ -45,16 +45,16 @@ public partial class Game
     [
         (0, 0, 0),
         .. from first in new[] { -1, 1 }
-           from ticks in new[] { 8, 20, 41, 82 }
+           from ticks in new[] { 7, 16, 33, 67 }
            from second in new[] { 0, -first }
            select (first, ticks, second),
         .. from second in new[] { -1, 1 }
-           from ticks in new[] { 12, 25, 41 }
+           from ticks in new[] { 10, 20, 33 }
            select (0, ticks, second)
     ];
 
     private static readonly (int Turn, int Ticks)[] EscapePaths =
-        [(0, 0), (-1, 20), (1, 20), (-1, 45), (1, 45), (-1, 100), (1, 100)];
+        [(0, 0), (-1, 16), (1, 16), (-1, 37), (1, 37), (-1, 81), (1, 81)];
 
     private readonly bool[] _roomTaken = new bool[RoomColumns * RoomRows];
     private readonly int[] _roomSeen = new int[RoomColumns * RoomRows];
