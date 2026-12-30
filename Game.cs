@@ -27,6 +27,8 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private const int MopHalfHeight = 50;
     private const int MopStep = 8;
     private const double HitTolerance = 1;
+    private const double HeadOnTolerance = 0.05;
+    private const int DeadHeadGraceTicks = TicksPerSecond / 6;
     private const double Speed = 95;
     private const double SickLeaveSpeedFactor = 0.6;
     private const double GrannySpeedFactor = 0.5;
@@ -748,7 +750,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     {
         foreach (var victim in crashed.Where(p => !p.WasRevived && (IgnoresWalls(p) || !HitsWall(p))))
         {
-            var hit = CellsAround(victim.X, victim.Y, RadiusOf(victim) - HitTolerance).First(cell => IsObstacle(cell, victim));
+            var hit = TrailsHitBy(victim).First();
             if (_players.Find(p => p.Id == _owner[hit]) is { } owner && Side(owner) != Side(victim))
                 owner.Takedowns++;
         }
@@ -760,8 +762,25 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         return player.X < radius || player.Y < radius || player.X > Width - radius || player.Y > Height - radius;
     }
 
-    private bool HitsTrail(Player player) =>
-        CellsAround(player.X, player.Y, RadiusOf(player) - HitTolerance).Any(cell => IsObstacle(cell, player));
+    private bool HitsTrail(Player player) => TrailsHitBy(player).Any();
+
+    private IEnumerable<int> TrailsHitBy(Player player)
+    {
+        var rammedBy = _players.Where(other => IsRammedBy(player, other)).ToList();
+        return CellsAround(player.X, player.Y, RadiusOf(player) - HitTolerance)
+            .Where(cell => IsObstacle(cell, player) && !rammedBy.Any(other => IsHeadOf(other, cell)));
+    }
+
+    private bool IsHeadOf(Player player, int cell) =>
+        _owner[cell] == player.Id && _travelled[player.Id] - _stampedAt[cell] <= 2 * RadiusOf(player);
+
+    private bool IsRammedBy(Player player, Player other) =>
+        other != player
+        && (other.Alive ? LeavesTrail(player) && !IgnoresTrails(other) : _tick - other.DiedAt <= DeadHeadGraceTicks)
+        && Aim(other, player) - Aim(player, other) > HeadOnTolerance;
+
+    private static double Aim(Player player, Player other) =>
+        Math.Cos(Math.Atan2(other.Y - player.Y, other.X - player.X) - player.Angle);
 
     private bool IsObstacle(int cell, Player player) =>
         _owner[cell] != 0 && (_owner[cell] != player.Id || _travelled[player.Id] - _stampedAt[cell] > OwnTrailGrace);
@@ -1249,7 +1268,10 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private void Kill(List<Player> crashed)
     {
         foreach (var player in crashed)
+        {
             player.Alive = false;
+            player.DiedAt = _tick;
+        }
 
         // Bringing a teammate back must not cost points, so only the first crash in a round counts.
         var scoring = crashed.Where(p => !p.WasRevived).ToList();
