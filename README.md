@@ -12,9 +12,9 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 - Everyone leaves a line behind. Hit a line or a wall and you are out for the round.
 - Lines have small gaps you can slip through.
 - You score a point for every opponent who crashes while you are still alive.
-- In teams, the team scores one point for every opponent who crashes while at least one of its players is still alive.
-- A player brought back by Wskrzeszenie doesn't give anyone points for crashing again in the same round.
-- The first player or team to reach the target score with a lead of at least 2 points wins. Without that lead, the game goes on.
+- In teams, the team that wins the round scores one point, no matter how many opponents crashed. A draw gives no points.
+- A player brought back by Wskrzeszenie doesn't give other players points for crashing again in the same round.
+- The first player or team to reach the target score with a lead of at least 2 points wins: 20 points solo and 10 in teams, unless the host changes it. Without that lead, the game goes on.
 
 Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams, each skin gets an edge in the team colour. A ring marks your own snake at the start of a round and after everyone swaps places.
 
