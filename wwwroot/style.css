@@ -301,6 +301,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #scores.teams span:first-child { color: var(--color); }
 #scores li.team { color: var(--color); font-weight: 900; text-transform: uppercase; }
 #scores li.team::before { display: none; }
+#scores.teams li:not(.team) { background-image: none; }
 
 #actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 #stop { flex: 1 0 100%; }
