@@ -58,6 +58,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private const int MaxPlayers = 16;
     private const int SkinCount = 22;
     private const int WinningLead = 2;
+    private const int PointsPerOpposingSide = 10;
     private const int NoTeam = -1;
     private static readonly string[] TeamNames = ["Czerwoni", "Niebiescy", "Zieloni", "Żółci"];
     private static readonly PowerUpKind[] PowerUpKinds = Enum.GetValues<PowerUpKind>();
@@ -152,8 +153,8 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private int[][] _startPositions = [];
     private int _nextPowerUpId;
     private int _ticksToPowerUp;
-    private int _soloTarget = 20;
-    private int _teamTarget = 10;
+    private int? _hostTarget;
+    private int _targetAtStart;
     private string _banner = "";
     private int _round;
     private int _tick;
@@ -457,11 +458,19 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
             if (!IsHostInLobby(connectionId))
                 return;
 
-            if (_teamMode)
-                _teamTarget = Math.Clamp(target, 1, 500);
-            else
-                _soloTarget = Math.Clamp(target, 1, 500);
+            _hostTarget = Math.Clamp(target, 1, 500);
+            SendState();
+        }
+    }
 
+    public void SetAutoTarget(string connectionId)
+    {
+        lock (_lock)
+        {
+            if (!IsHostInLobby(connectionId))
+                return;
+
+            _hostTarget = null;
             SendState();
         }
     }
@@ -474,6 +483,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
                 return;
 
             ResetScores();
+            _targetAtStart = Target;
             _round = 0;
             StartRound();
         }
@@ -496,7 +506,12 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private bool IsHostInLobby(string connectionId) =>
         _phase == Phase.Lobby && Host?.ConnectionId == connectionId;
 
-    private int Target => _teamMode ? _teamTarget : _soloTarget;
+    private int Target => _phase == Phase.Lobby ? _hostTarget ?? AutoTarget : _targetAtStart;
+
+    // The winner of a round gets a point per opposing side, so this keeps games similarly long for any number of sides.
+    private int AutoTarget => PointsPerOpposingSide * Math.Max(1, SidesInLobby - 1);
+
+    private int SidesInLobby => _players.Where(p => !_teamMode || p.Team != NoTeam).Select(Side).Distinct().Count();
 
     private bool TeamsReady =>
         _players.All(p => p.Team != NoTeam) && _players.Select(p => p.Team).Distinct().Count() > 1;
@@ -1224,12 +1239,18 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
             survivor.Score += scoring.Count(p => Side(p) != Side(survivor));
 
         var sidesLeft = _players.Where(p => p.Alive).GroupBy(Side).ToList();
+
+        // With 4 teams this adds up to 3, 2, 1 and 0 points, from the winner to the first team out.
+        if (_teamMode)
+        {
+            var teamsOut = crashed.Select(p => p.Team).Distinct().Count(team => sidesLeft.All(side => side.Key != team));
+            foreach (var side in sidesLeft)
+                _teamScores[side.Key] += teamsOut;
+        }
+
         var onlyBotsLeft = !sidesLeft.Any(side => _players.Any(p => !p.IsBot && Side(p) == side.Key));
         if (sidesLeft.Count > (_sidesAtStart > 1 ? 1 : 0) && !onlyBotsLeft)
             return;
-
-        if (_teamMode && _sidesAtStart > 1 && sidesLeft.Count == 1)
-            _teamScores[sidesLeft[0].Key]++;
 
         _phase = Phase.RoundEnd;
         _phaseTicksLeft = RoundEndTicks;
@@ -1359,6 +1380,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         teamScores = _teamScores.ToArray(),
         teamGains = _teamScores.Zip(_teamScoresAtRoundStart, (now, before) => now - before).ToArray(),
         target = Target,
+        autoTarget = _hostTarget == null,
         powerUps = _powerUpsEnabled,
         powerUpFrequency = (int)_powerUpFrequency,
         allowedPowerUps = _allowedPowerUps.Order().ToArray(),
