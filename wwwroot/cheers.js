@@ -171,7 +171,8 @@ const pickCheer = (() => {
 
   function roundStart(state) {
     const top = Math.max(...sideScores(state).values());
-    return pick(top > 0 && state.target - top <= 2 ? "matchPoint" : "roundStart");
+    const maxGap = state.teamMode ? 1 : 2; // A team gets only one point per round.
+    return pick(top > 0 && state.target - top <= maxGap ? "matchPoint" : "roundStart");
   }
 
   return (previous, next, myId) => {

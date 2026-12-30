@@ -1253,7 +1253,7 @@ $("mode-teams").onclick = () => connection.send("SetTeamMode", true);
 $("bots-fewer").onclick = () => connection.send("SetBots", state.bots - 1);
 $("bots-more").onclick = () => connection.send("SetBots", state.bots + 1);
 $("power-ups").onchange = event => connection.send("SetPowerUps", event.target.checked);
-$("target").onchange = event => connection.send("SetTarget", Math.round(event.target.valueAsNumber) || 20);
+$("target").onchange = event => connection.send("SetTarget", Math.round(event.target.valueAsNumber) || state.target);
 $("start").onclick = () => {
   document.activeElement.blur();
   connection.send("Start");
