@@ -4,6 +4,8 @@ const RADIUS = 4;
 const SPEED = 95;
 const TICKS_PER_SECOND = 60;
 const MAX_TICK_TURN = .2;
+const TURN_RATE = SPEED / 30;
+const TRUCK_TURN_FACTOR = .4;
 const ARROW_LENGTH = 42;
 const CHEER_MS = 2500;
 const RING_MS = 3000;
@@ -123,9 +125,11 @@ const NAP = 1 << 6;
 const TRACKSUIT = 1 << 7;
 const GRANNY = 1 << 8;
 const BEER = 1 << 9;
+const TRUCK = 1 << 10;
 const COOKIES = 1 << 11;
 const NOKIA = 1 << 12;
 const BLACKOUT = 1 << 13;
+const LEFT_HAND_TRAFFIC = 1 << 15;
 const DRILL = 1 << 16;
 const CAPTCHA = 1 << 21;
 const CUT_CABLE = 1 << CUT_CABLE_KIND;
@@ -134,6 +138,7 @@ const TRIP = 1 << TRIP_KIND;
 const AIRBORNE_SCALE = 1.7;
 const TRIP_SECONDS = [3, 2, 1.4];
 const RESURRECTION = 1 << RESURRECTION_KIND;
+const IGNORES_WALLS = KEBAB | SCHENGEN | NAP | RESURRECTION | 1 << TELEPORT_KIND;
 const TELEPORT_DELAY_MS = 3000;
 const CAPTCHA_KINDS = [0, 1, 9, 10, 12, 16];
 const MOP_HEIGHT = 100;
@@ -208,6 +213,7 @@ connection.on("state", next => {
 
 connection.on("round", ({ start, history }) => {
   playback.reset();
+  prediction.stop();
   ringUntil = 0;
   trails.clearRect(0, 0, 1200, 800);
   positions.clear();
@@ -252,6 +258,7 @@ connection.on("tick", tick => {
     const duelSecondsBefore = duelSeconds();
     const wasHurt = hurt.includes(myId);
     applyTick(tick, shownAt);
+    for (const [id, sentAt] of tick.steered) if (id === myId) prediction.acknowledge(sentAt, shownAt);
     if (teleportSeconds() && teleportSeconds() !== secondsBefore) playSound("countdown");
     if (duelSeconds() !== duelSecondsBefore) playSound(duelSeconds() ? "countdown" : "start");
     if (tick.portals?.length > 0) {
@@ -500,6 +507,7 @@ async function join() {
   myId = await connection.invoke("Join", token, $("name").value);
   if (myId) sessionStorage.joined = "1";
   sentTurn = 0;
+  prediction.clear();
   sendTurn();
   $("join-error").textContent = myId ? "" : "Pokój jest pełny.";
   render();
@@ -708,20 +716,20 @@ function drawHeads(now) {
     const position = positions.get(player.id);
     if (!position || !player.inRound || dusted.has(player.id)) continue;
 
-    const { x, y, turnRate, drawing, radius, speed, effects, percentsLeft, levels, travelled } = position;
-    const lead = player.alive ? secondsAhead * speed : 0;
-    const turned = player.alive ? secondsAhead * turnRate : 0;
-    const angle = position.angle + turned;
-    const leadAngle = position.angle + turned / 2;
-    const headX = x + Math.cos(leadAngle) * lead;
+    const { x, y, drawing, radius, speed, effects, percentsLeft, levels } = position;
+    const route = routeOf(player, position, secondsAhead, now);
+    const { x: headX, y: groundY, angle } = route.at(-1);
     const isAngel = player.alive && !!(effects & RESURRECTION);
     const height = isAngel ? heaven.heightOf(player.id, now) : 0;
-    const headY = y + Math.sin(leadAngle) * lead - height;
+    const headY = groundY - height;
 
-    if (effects & PENDOLINO && !lightMode) drawTail(position, trailTexture(player.id, effects));
-    if (drawing && lead > 0) {
-      paintTrail(heads, trailTexture(player.id, effects), position, { x: headX, y: headY }, radius, travelled + lead);
+    if (effects & PENDOLINO && !lightMode) {
+      drawTail(position, trailTexture(player.id, effects));
+      heads.globalAlpha = .75;
+      drawRoute(position, route, trailTexture(player.id, effects));
+      heads.globalAlpha = 1;
     }
+    if (drawing) drawRoute(position, route, trailTexture(player.id, effects));
     if (teleporting && player.alive) portals.drawOpening(heads, headX, headY, 1 - teleportMs / TELEPORT_DELAY_MS, now, lightMode);
     const airborne = player.alive && jumping.includes(player.id);
     if (airborne) drawShadow(headX, headY, radius);
@@ -855,6 +863,38 @@ function drawMyRing(x, y, radius, now) {
   heads.arc(x, y, radius + age * 40, 0, Math.PI * 2);
   heads.stroke();
   heads.restore();
+}
+
+function routeOf({ id, alive }, position, secondsAhead, now) {
+  const { x, y, angle, turnRate, speed, radius, effects, levels } = position;
+  if (!alive || state.phase !== "Playing") return [position];
+
+  if (id !== myId || effects & CUT_CABLE) {
+    if (id === myId) prediction.stop();
+    const lead = secondsAhead * speed;
+    const turned = secondsAhead * turnRate;
+    return [{ x: x + Math.cos(angle + turned / 2) * lead, y: y + Math.sin(angle + turned / 2) * lead, angle: angle + turned }];
+  }
+
+  const side = effects & COOKIES ? 0 : effects & LEFT_HAND_TRAFFIC ? -1 : 1;
+  const isNokia = !!(effects & NOKIA);
+  const truckFactor = 1 / (1 + (1 / TRUCK_TURN_FACTOR - 1) * (levels[TRUCK] ?? 0));
+  const route = prediction.route(position, isNokia ? 0 : side * truckFactor * TURN_RATE, isNokia ? side * Math.PI / 2 : 0, lastTickAt, now);
+  const within = (value, size) => effects & IGNORES_WALLS ? (value + size) % size : Math.min(Math.max(value, radius), size - radius);
+  return route.map(point => ({ x: within(point.x, 1200), y: within(point.y, 800), angle: point.angle }));
+}
+
+function drawRoute(position, route, texture) {
+  let from = position;
+  let { travelled } = position;
+  for (const to of route) {
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    if (length < 50) {
+      travelled += length;
+      paintTrail(heads, texture, from, to, position.radius, travelled);
+    }
+    from = to;
+  }
 }
 
 function drawTail(position, texture) {
@@ -1108,7 +1148,9 @@ function sendTurn() {
   const turn = [...held.values()].at(-1) ?? 0;
   if (turn === sentTurn || connection.state !== "Connected") return;
   sentTurn = turn;
-  connection.send("Turn", turn);
+  const sentAt = Math.round(performance.now());
+  prediction.send(turn, sentAt);
+  connection.send("Turn", turn, sentAt);
 }
 
 function release(key) {
