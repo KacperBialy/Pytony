@@ -50,6 +50,8 @@ public class GameHub(Game game) : Hub
 
     public void SetTarget(int target) => game.SetTarget(Context.ConnectionId, target);
 
+    public void SetAutoTarget() => game.SetAutoTarget(Context.ConnectionId);
+
     public void Start() => game.Start(Context.ConnectionId);
 
     public void Stop() => game.Stop(Context.ConnectionId);

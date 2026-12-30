@@ -77,10 +77,13 @@
               <button id="mode-teams">Drużyny</button>
             </div>
           </div>
-          <label class="row">
-            <span>Punkty do wygranej</span>
-            <input id="target" type="number" min="1" max="500">
-          </label>
+          <div class="row">
+            <label for="target">Punkty do wygranej</label>
+            <div class="switch">
+              <button id="auto-target" title="10 punktów za każdego przeciwnika, a w drużynach za każdą drużynę przeciwną">Auto</button>
+              <input id="target" type="number" min="1" max="500">
+            </div>
+          </div>
           <div class="row" id="bots-row">
             <span>Boty</span>
             <div id="bots">

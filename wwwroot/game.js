@@ -547,7 +547,9 @@ function render() {
   $("power-ups").checked = !!state.powerUps;
   renderPowerUpChoice(isHost);
   $("legend-side").textContent = state.teamMode && state.teamCount !== undefined ? "Twoja drużyna" : "Ty";
-  for (const id of ["mode-solo", "mode-teams", "host-picks", "players-pick", "power-ups", "target"]) $(id).disabled = !isHost;
+  for (const id of ["mode-solo", "mode-teams", "host-picks", "players-pick", "power-ups", "target", "auto-target"]) $(id).disabled = !isHost;
+  $("auto-target").classList.toggle("on", state.autoTarget);
+  $("auto-target").setAttribute("aria-pressed", state.autoTarget);
   if (document.activeElement !== $("target")) $("target").value = state.target;
   [...$("teams").children].forEach((button, team) => {
     button.classList.toggle("on", me?.team === team);
@@ -1335,7 +1337,12 @@ $("shuffle").onclick = () => connection.send("ShuffleTeams");
 $("bots-fewer").onclick = () => connection.send("SetBots", state.bots - 1);
 $("bots-more").onclick = () => connection.send("SetBots", state.bots + 1);
 $("power-ups").onchange = event => connection.send("SetPowerUps", event.target.checked);
-$("target").onchange = event => connection.send("SetTarget", Math.round(event.target.valueAsNumber) || state.target);
+$("target").onchange = event => {
+  const target = Math.round(event.target.valueAsNumber);
+  if (target) connection.send("SetTarget", target);
+  else connection.send("SetAutoTarget");
+};
+$("auto-target").onclick = () => connection.send("SetAutoTarget");
 $("start").onclick = () => {
   document.activeElement.blur();
   connection.send("Start");
