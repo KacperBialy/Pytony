@@ -258,6 +258,7 @@ button:disabled { cursor: default; opacity: .5; }
 
 .panel p, .help, #legend, #version { color: var(--muted); font-size: .85rem; }
 .panel p:empty { display: none; }
+#mvp { display: block; color: var(--accent); font-size: 1rem; text-transform: none; overflow-wrap: anywhere; }
 
 aside { flex: none; width: var(--side); display: flex; flex-direction: column; gap: .8rem; overflow: auto; scrollbar-width: none; }
 
