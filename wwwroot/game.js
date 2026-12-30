@@ -2,6 +2,9 @@ const FULL_SCALE = 3;
 const LIGHT_SCALE = 1;
 const RADIUS = 4;
 const SPEED = 95;
+const TICKS_PER_SECOND = 60;
+const MAX_TICK_TURN = .2;
+const ARROW_LENGTH = 42;
 const CHEER_MS = 2500;
 const RING_MS = 3000;
 const TEXTURE_SCALE = 10;
@@ -114,7 +117,7 @@ const iconPaths = POWER_UPS.map(({ fill, line }) => ({ fill: new Path2D(fill), l
 const shapePaths = { good: new Path2D(SHAPES.good), bad: new Path2D(SHAPES.bad), neutral: new Path2D(SHAPES.neutral) };
 const KEBAB = 1 << 0;
 const PENDOLINO = 1 << 1;
-const TAIL_LENGTH = 24;
+const TAIL_LENGTH = 48;
 const SCHENGEN = 1 << 5;
 const NAP = 1 << 6;
 const TRACKSUIT = 1 << 7;
@@ -296,8 +299,8 @@ function applyTick({ moves, holes, piles, mops: mopped, wiped, dusted: victims, 
 
 function turnToDust(moves, wiped, now) {
   const victims = moves.map(([id, x, y, , angle, radius]) => ({
-    x: x / 10,
-    y: y / 10,
+    x: x / 100,
+    y: y / 100,
     radius: (radius + 1) * 1.12,
     draw: (context, atX, atY) => drawHead(context, headColors(id), atX, atY, angle / 1000, radius + 1),
   }));
@@ -324,10 +327,12 @@ function moveTo(id, x, y, drawing, angle, radius = RADIUS, speed = SPEED, effect
   const active = activeKinds(effects);
   const percentsLeft = details.slice(0, active.length);
   const levels = Object.fromEntries(active.map((kind, i) => [1 << kind, details[active.length + i] ?? 1]));
-  const next = { x: x / 10, y: y / 10, angle: angle / 1000, drawing, radius, speed, effects, percentsLeft, levels, travelled: 0, tail: [] };
+  const next = { x: x / 100, y: y / 100, angle: angle / 1000, turnRate: 0, drawing, radius, speed, effects, percentsLeft, levels, travelled: 0, tail: [] };
   const previous = positions.get(id);
   if (previous) {
     next.travelled = previous.travelled + Math.hypot(next.x - previous.x, next.y - previous.y);
+    const turned = next.angle - previous.angle;
+    if (Math.abs(turned) < MAX_TICK_TURN) next.turnRate = turned * TICKS_PER_SECOND;
   }
   if (previous && !drawing && effects & KEBAB) eraseTrail(previous, next, radius);
   if (effects & NAP && speed === 0 && !drawing) eraseDot(next.x, next.y, radius);
@@ -703,12 +708,15 @@ function drawHeads(now) {
     const position = positions.get(player.id);
     if (!position || !player.inRound || dusted.has(player.id)) continue;
 
-    const { x, y, angle, drawing, radius, speed, effects, percentsLeft, levels, travelled } = position;
+    const { x, y, turnRate, drawing, radius, speed, effects, percentsLeft, levels, travelled } = position;
     const lead = player.alive ? secondsAhead * speed : 0;
-    const headX = x + Math.cos(angle) * lead;
+    const turned = player.alive ? secondsAhead * turnRate : 0;
+    const angle = position.angle + turned;
+    const leadAngle = position.angle + turned / 2;
+    const headX = x + Math.cos(leadAngle) * lead;
     const isAngel = player.alive && !!(effects & RESURRECTION);
     const height = isAngel ? heaven.heightOf(player.id, now) : 0;
-    const headY = y + Math.sin(angle) * lead - height;
+    const headY = y + Math.sin(leadAngle) * lead - height;
 
     if (effects & PENDOLINO && !lightMode) drawTail(position, trailTexture(player.id, effects));
     if (drawing && lead > 0) {
@@ -737,12 +745,12 @@ function drawHeads(now) {
     if (player.alive && effects & NAP && speed === 0 && !lightMode) drawZzz(headX, headY, now);
     if (player.id === myId && player.alive && effects & BLACKOUT) myDarkHead = { x: headX, y: headY, radius: darknessRadius(position) };
 
-    if (player.alive && speed === 0 && (isAngel || duelSeconds() && !(effects & NAP))) line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
+    if (player.alive && speed === 0 && (isAngel || duelSeconds() && !(effects & NAP))) drawArrow(headX, headY, angle, radius);
 
     if (counting) {
-      line(x, y, x + Math.cos(angle) * 28, y + Math.sin(angle) * 28, 2);
+      drawArrow(x, y, angle, radius);
       heads.font = `${player.id === myId ? 700 : 400} 16px system-ui`;
-      heads.fillText(player.id === myId ? `${player.name} (ty)` : player.name, x, y - 36);
+      heads.fillText(player.id === myId ? `${player.name} (ty)` : player.name, x, Math.sin(angle) < 0 ? y + 44 : y - 32);
     }
   }
 
@@ -958,12 +966,21 @@ function drawTimer(x, y, percentLeft, color) {
   heads.restore();
 }
 
-function line(fromX, fromY, toX, toY, width) {
-  heads.lineWidth = width;
+function drawArrow(x, y, angle, radius) {
+  heads.save();
+  heads.translate(x, y);
+  heads.rotate(angle);
+  heads.lineWidth = 2.5;
   heads.beginPath();
-  heads.moveTo(fromX, fromY);
-  heads.lineTo(toX, toY);
+  heads.moveTo(radius + 5, 0);
+  heads.lineTo(ARROW_LENGTH, 0);
   heads.stroke();
+  heads.beginPath();
+  heads.moveTo(ARROW_LENGTH + 8, 0);
+  heads.lineTo(ARROW_LENGTH - 3, -6);
+  heads.lineTo(ARROW_LENGTH - 3, 6);
+  heads.fill();
+  heads.restore();
 }
 
 const COOKIES_TEXT = "My i nasi 847 partnerów chcemy wiedzieć, dokąd skręcasz.";

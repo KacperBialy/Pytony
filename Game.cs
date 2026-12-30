@@ -10,7 +10,6 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private const int Width = 1200;
     private const int Height = 800;
     private const int TicksPerSecond = 60;
-    private const int TicksPerBroadcast = 2;
     private const double Radius = 4;
     private const double ThickRadius = 8;
     private const double ThickRadiusPerLevel = 2;
@@ -38,7 +37,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private const int JumpTicks = 7 * TicksPerSecond / 10;
     private const int HurtTicks = 2 * TicksPerSecond;
     private const int RipLength = 300;
-    private const double TurnStep = 2.3 / TicksPerSecond;
+    private const double TurnStep = 90.0 / 35 / TicksPerSecond;
     private const double TruckTurnFactor = 0.4;
     private const double BeerSwayFactor = 0.8;
     private const double BeerSwayFrequency = 0.12;
@@ -605,8 +604,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         if (_phase == Phase.Playing && _powerUpsEnabled)
             UpdatePowerUps();
 
-        if (_tick % TicksPerBroadcast == 0 || _phase != Phase.Playing)
-            BroadcastPositions();
+        BroadcastPositions();
 
         if (crashed.Count > 0)
             SendState();
@@ -1263,8 +1261,8 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private int[] PositionMessage(Player player) =>
     [
         player.Id,
-        Tenths(player.X),
-        Tenths(player.Y),
+        Hundredths(player.X),
+        Hundredths(player.Y),
         player.Stamped && !player.Wrapped ? 1 : 0,
         AngleOf(player),
         (int)RadiusOf(player),
@@ -1278,6 +1276,8 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         Math.Max(0, (effect.ExpiresAt - _tick) * 100 / effect.Ticks);
 
     private static int Tenths(double value) => (int)Math.Round(value * 10);
+
+    private static int Hundredths(double value) => (int)Math.Round(value * 100);
 
     private static int AngleOf(Player player) => (int)Math.Round(player.Angle * 1000);
 
