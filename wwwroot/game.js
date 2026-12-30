@@ -528,6 +528,7 @@ function render() {
   document.body.classList.toggle("in-game", !inLobby);
 
   $("lobby-title").textContent = state.banner || "Nowa gra";
+  $("mvp").textContent = state.mvp ? `🏆 ${state.mvp}` : "";
   $("mode-solo").classList.toggle("on", !state.teamMode);
   $("mode-teams").classList.toggle("on", state.teamMode);
   $("team-row").hidden = !state.teamMode;

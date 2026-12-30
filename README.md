@@ -15,6 +15,7 @@ A multiplayer snake-style browser game with very Polish power-ups. Steer your li
 - In teams, the team scores one point for every opponent who crashes while at least one of its players is still alive.
 - A player brought back by Wskrzeszenie doesn't give anyone points for crashing again in the same round.
 - The first player or team to reach the target score with a lead of at least 2 points wins. Without that lead, the game goes on.
+- After the game, the lobby shows the MVP: the player whose line took out the most opponents. A tie goes to the higher score.
 
 Up to 16 players, solo or in 2–4 teams, with 22 skins to choose from. In teams, each skin gets an edge in the team colour. A ring marks your own snake at the start of a round and after everyone swaps places.
 

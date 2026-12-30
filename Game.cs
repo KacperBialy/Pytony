@@ -153,6 +153,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private int _ticksToPowerUp;
     private int _target = 20;
     private string _banner = "";
+    private string _mvp = "";
     private int _round;
     private int _tick;
     private int _phaseTicksLeft;
@@ -591,6 +592,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
             Jump(player);
 
         var crashed = alive.Where(HasCrashed).ToList();
+        CreditTakedowns(crashed);
 
         foreach (var player in alive.Where(p =>
             Has(p, PowerUpKind.Kebab) || (StandsStill(p) && !LeavesTrail(p))))
@@ -664,6 +666,16 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
 
     private bool HasCrashed(Player player) =>
         (!IgnoresWalls(player) && HitsWall(player)) || (!IgnoresTrails(player) && HitsTrail(player));
+
+    private void CreditTakedowns(List<Player> crashed)
+    {
+        foreach (var victim in crashed.Where(p => !p.WasRevived && (IgnoresWalls(p) || !HitsWall(p))))
+        {
+            var hit = CellsAround(victim.X, victim.Y, RadiusOf(victim) - HitTolerance).First(cell => IsObstacle(cell, victim));
+            if (_players.Find(p => p.Id == _owner[hit]) is { } owner && Side(owner) != Side(victim))
+                owner.Takedowns++;
+        }
+    }
 
     private static bool HitsWall(Player player)
     {
@@ -1192,7 +1204,9 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
 
         if (sides[0].Score >= _target && (sides.Count == 1 || sides[0].Score - sides[1].Score >= WinningLead))
         {
+            var mvp = _players.OrderByDescending(p => p.Takedowns).ThenByDescending(p => p.Score).First();
             BackToLobby($"{sides[0].Name} {Wins} grę!");
+            _mvp = mvp.Takedowns > 0 ? $"MVP meczu: {mvp.Name} · skoszeni rywale: {mvp.Takedowns}" : "";
             SendState();
         }
         else
@@ -1210,7 +1224,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     private void ResetScores()
     {
         foreach (var player in _players)
-            player.Score = 0;
+            player.Score = player.Takedowns = 0;
         Array.Clear(_teamScores);
     }
 
@@ -1218,6 +1232,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
     {
         _phase = Phase.Lobby;
         _banner = banner;
+        _mvp = "";
         _players.RemoveAll(p => !p.IsPresent);
         SyncBots();
 
@@ -1312,6 +1327,7 @@ public partial class Game(IHubContext<GameHub> hub, IWebHostEnvironment environm
         maxBots = MaxPlayers - _players.Count(p => !p.IsBot),
         botLevel = (int)_botLevel,
         banner = _banner,
+        mvp = _mvp,
         round = _round,
         startsInMs = _phase == Phase.Countdown ? _phaseTicksLeft * 1000 / TicksPerSecond : 0,
         hostId = Host?.Id ?? 0,
